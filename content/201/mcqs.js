@@ -20314,8 +20314,7 @@ window.practiceQuestions = [
     "id": "must201_res_res201_histo02_020",
     "moduleId": "res",
     "lectureIds": [
-      "201-res-histology-3-bronchi-and-bronchioles-26eb9d6b",
-      "201-res-histology-3-bronchi-and-bronchioles-pptx-456a6ecc"
+      "201-res-histology-3-bronchi-and-bronchioles-26eb9d6b"
     ],
     "topic": "Histology - Respiratory System",
     "showInExamPractice": true,
@@ -20625,8 +20624,7 @@ window.practiceQuestions = [
     "id": "must201_res_res201_histo02_027",
     "moduleId": "res",
     "lectureIds": [
-      "201-res-histology-1-introduction-and-nasal-cavity-8ec65a35",
-      "201-res-histology-1-nasal-cavity-05a1cfdd"
+      "201-res-histology-1-introduction-and-nasal-cavity-8ec65a35"
     ],
     "topic": "Histology - Respiratory System",
     "showInExamPractice": true,
@@ -50849,8 +50847,7 @@ window.practiceQuestions = [
     "id": "must201_him_201_MIC_PARASITO_001_a46apNones1",
     "moduleId": "him",
     "lectureIds": [
-      "201-him-parasitology-8-parasites-causing-anaemia-ef82c47b",
-      "201-him-parasitology-parasites-causing-anaemia-201-pptx-75f6a7b1"
+      "201-him-parasitology-8-parasites-causing-anaemia-ef82c47b"
     ],
     "topic": "Microbiology - Parasitology",
     "showInExamPractice": true,
@@ -51162,8 +51159,7 @@ window.practiceQuestions = [
     "id": "must201_him_201_MIC_PARASITO_009_a46apNones9",
     "moduleId": "him",
     "lectureIds": [
-      "201-him-parasitology-8-parasites-causing-anaemia-ef82c47b",
-      "201-him-parasitology-parasites-causing-anaemia-201-pptx-75f6a7b1"
+      "201-him-parasitology-8-parasites-causing-anaemia-ef82c47b"
     ],
     "topic": "Microbiology - Parasitology",
     "showInExamPractice": true,
@@ -51286,8 +51282,7 @@ window.practiceQuestions = [
     "id": "must201_him_201_MIC_PARASITO_012",
     "moduleId": "him",
     "lectureIds": [
-      "201-him-parasitology-8-parasites-causing-anaemia-ef82c47b",
-      "201-him-parasitology-parasites-causing-anaemia-201-pptx-75f6a7b1"
+      "201-him-parasitology-8-parasites-causing-anaemia-ef82c47b"
     ],
     "topic": "Microbiology - Parasitology",
     "showInExamPractice": true,
@@ -51373,8 +51368,7 @@ window.practiceQuestions = [
     "id": "must201_him_201_MIC_PARASITO_014",
     "moduleId": "him",
     "lectureIds": [
-      "201-him-parasitology-8-parasites-causing-anaemia-ef82c47b",
-      "201-him-parasitology-parasites-causing-anaemia-201-pptx-75f6a7b1"
+      "201-him-parasitology-8-parasites-causing-anaemia-ef82c47b"
     ],
     "topic": "Microbiology - Parasitology",
     "showInExamPractice": true,

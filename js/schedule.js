@@ -4,6 +4,10 @@ const calendarBody = document.getElementById("calendar-body");
 const scheduleControls = document.getElementById("schedule-controls");
 const scheduleHeading = document.getElementById("schedule-heading");
 const scheduleStatus = document.getElementById("schedule-status");
+const eventDetails = document.getElementById("schedule-event-details");
+const eventTitle = document.getElementById("schedule-event-title");
+const eventTime = document.getElementById("schedule-event-time");
+const eventLocation = document.getElementById("schedule-event-location");
 const semesterSelect = document.getElementById("schedule-semester");
 const days = [
   "Saturday",
@@ -94,12 +98,12 @@ function displayControls() {
 }
 
 function getVisibleEntries() {
+  const groups = getGroupsForKind(selectedKind);
   return currentSchedule.entries.filter(entry => {
     if (entry.kind !== selectedKind) {
       return false;
     }
 
-    const groups = getGroupsForKind(selectedKind);
     return groups.length === 0
       || entry.group === selectedGroup
       || entry.group === "common";
@@ -146,12 +150,14 @@ function getDayLayout(entries) {
 }
 
 function createEvent({ entry, start, end, lane }, calendarStart, laneCount) {
-  const event = document.createElement("div");
+  const event = document.createElement("button");
   const title = document.createElement("strong");
   const time = document.createElement("span");
   const location = document.createElement("span");
 
+  event.type = "button";
   event.className = `calendar-event ${entry.kind}`;
+  event.setAttribute("aria-haspopup", "dialog");
   event.style.top = `${(start - calendarStart) * pixelsPerMinute}px`;
   event.style.height = `${(end - start) * pixelsPerMinute}px`;
 
@@ -171,6 +177,14 @@ function createEvent({ entry, start, end, lane }, calendarStart, laneCount) {
   if (entry.location) {
     event.append(location);
   }
+
+  event.addEventListener("click", () => {
+    eventTitle.textContent = entry.subject;
+    eventTime.textContent = `${entry.day}, ${entry.start}–${entry.end}`;
+    eventLocation.textContent = entry.location;
+    eventLocation.hidden = !entry.location;
+    eventDetails.showModal();
+  });
 
   return event;
 }

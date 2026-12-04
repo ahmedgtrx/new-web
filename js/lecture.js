@@ -179,20 +179,15 @@ function renderBlock(block) {
   }
 }
 
-function showLecture(lecture, semester) {
+async function showLecture(lecture, semester) {
   lectureTitle.textContent = lecture.title;
   document.title = `${lecture.title} | Study Go`;
   lectureBack.href = `library.html?from=${encodeURIComponent(lecture.id)}`;
 
-  // A classic script also loads when the site is opened directly from disk.
-  const dataScript = document.createElement("script");
-  dataScript.src = `content/${semester}/lectures/${encodeURIComponent(lecture.id)}.js`;
-  dataScript.addEventListener("load", () => {
+  try {
+    await loadScript(`content/${semester}/lectures/${encodeURIComponent(lecture.id)}.js`);
     const data = window.lectureData;
-    if (data?.id !== lecture.id) {
-      lectureStatus.textContent = "Lecture content could not be loaded.";
-      return;
-    }
+    if (data?.id !== lecture.id) throw new Error("Invalid lecture content.");
 
     const content = document.createDocumentFragment();
     for (const warning of data.contentWarnings) {
@@ -213,11 +208,9 @@ function showLecture(lecture, semester) {
     }
     lectureStatus.textContent = lecture.reviewStatus === "needs-review" ? "Content needs review." : "";
     lectureStatus.hidden = !lectureStatus.textContent;
-  });
-  dataScript.addEventListener("error", () => {
+  } catch {
     lectureStatus.textContent = "Lecture content could not be loaded.";
-  });
-  document.head.append(dataScript);
+  }
 }
 
 async function openLecture() {

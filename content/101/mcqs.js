@@ -1619,7 +1619,7 @@ window.practiceQuestions = [
       }
     ],
     "correctOptionId": "A",
-    "explanation": "The Library lists bile acids, sex hormones, and vitamin D among cholesterol-derived steroids. Vitamin B is the only choice outside that precursor set.",
+    "explanation": "The Library lists bile acids, sex hormones, and vitamin D among cholesterol-derived steroids. Vitamin B is the only choice outside that precursor set. The source PDF lists vitamin B as option A.",
     "sources": [
       {
         "file": "Lipids MCQs.pdf",
@@ -2185,7 +2185,7 @@ window.practiceQuestions = [
       }
     ],
     "correctOptionId": "B",
-    "explanation": "Amylopectin is the branched α-D-glucose polymer; amylose is the linear starch component.",
+    "explanation": "Amylopectin is the branched α-D-glucose polymer; amylose is the linear starch component. Library evidence: “It is a branched polymer of α-D-glucose with α-1,4 glycosidic linkages”.",
     "sources": [
       {
         "file": "Biochemistry Carbohydrates.pdf",
@@ -3433,11 +3433,18 @@ window.practiceQuestions = [
       }
     ],
     "correctOptionId": "B",
-    "explanation": "Chondroitin sulfate is composed of β-glucuronic acid and N-acetyl galactosamine sulfate.",
+    "explanation": "Chondroitin sulfate is composed of β-glucuronic acid and N-acetyl galactosamine sulfate. Library evidence: “Formed of: β-glucuronic acid and N-acetyl galactosamine sulfate. Important: It is a prominent component of cartilage.”.",
     "sources": [
       {
         "file": "Biochemistry Carbohydrates.pdf",
         "page": "unknown",
+        "question": "23",
+        "driveId": "1XK-jhrJGf7zIA4W54HeUoYnZ8iNkvQjz",
+        "label": "امتحانات سنين فاتت مهمه"
+      },
+      {
+        "file": "Biochemistry Carbohydrates.pdf",
+        "page": "24",
         "question": "23",
         "driveId": "1XK-jhrJGf7zIA4W54HeUoYnZ8iNkvQjz",
         "label": "امتحانات سنين فاتت مهمه"
@@ -4853,7 +4860,7 @@ window.practiceQuestions = [
       }
     ],
     "correctOptionId": "B",
-    "explanation": "The carbohydrate reference states that pentoses are important in nucleotides and nucleic acids.",
+    "explanation": "The carbohydrate reference states that pentoses are important in nucleotides and nucleic acids. Library evidence: “Ribose (aldo-pentose)”.",
     "sources": [
       {
         "file": "Biochemistry Carbohydrates.pdf",
@@ -5319,7 +5326,7 @@ window.practiceQuestions = [
       }
     ],
     "correctOptionId": "B",
-    "explanation": "Invert sugar is the glucose and fructose mixture formed by sucrose hydrolysis.",
+    "explanation": "Invert sugar is the glucose and fructose mixture formed by sucrose hydrolysis. Library evidence: “Hydrolysis of sucrose yields a mixture of glucose and fructose”.",
     "sources": [
       {
         "file": "Biochemistry Carbohydrates.pdf",
@@ -7734,66 +7741,6 @@ window.practiceQuestions = [
     ]
   },
   {
-    "id": "must101_bc4dd420afafc8f28c7b",
-    "moduleId": "bio101",
-    "lectureIds": [
-      "101-bio101-biochemistry-carbohydrates-20f9f367",
-      "101-bio101-biochemistry-carbohydrates-and-protein-chemistry-54f6373c",
-      "101-bio101-biochemistry-carbohydrates-of-physiological-significance-dc2b1c0d"
-    ],
-    "topic": "Carbohydrates",
-    "examStages": [],
-    "showInExamPractice": true,
-    "question": "Which pentoses are important in nucleotides and nucleic acids?",
-    "options": [
-      {
-        "id": "A",
-        "text": "Tetroses"
-      },
-      {
-        "id": "B",
-        "text": "Pentoses"
-      },
-      {
-        "id": "C",
-        "text": "Hexoses"
-      },
-      {
-        "id": "D",
-        "text": "Heptoses"
-      }
-    ],
-    "correctOptionId": "B",
-    "explanation": "The lecture wording supports B (Pentoses); competing alternatives A Tetroses, C Hexoses, D Heptoses are not the lecture-supported answer to this specific question. Library evidence: “Ribose (aldo-pentose)”.",
-    "sources": [
-      {
-        "file": "Biochemistry Carbohydrates.pdf",
-        "page": "7",
-        "question": "12",
-        "driveId": "1XK-jhrJGf7zIA4W54HeUoYnZ8iNkvQjz",
-        "label": "امتحانات سنين فاتت مهمه"
-      }
-    ],
-    "importance": 1,
-    "pastExam": true,
-    "subtopic": "Monosaccharides and isomerism",
-    "subtopicOrder": 2,
-    "citations": [
-      {
-        "lectureId": "101-bio101-biochemistry-carbohydrates-20f9f367",
-        "lectureTitle": "Carbohydrates",
-        "blockIndex": 82,
-        "excerpt": "Important of pentose : - Pentoses are present in nucleic acids (DNA& RNA) and many coenzymes: ✓ Ribose found in RNA. ✓ Deoxyribose found in DNA.Ø Disaccharides: The physiologically important disaccharides are maltose, sucrose and lactose."
-      },
-      {
-        "lectureId": "101-bio101-biochemistry-carbohydrates-and-protein-chemistry-54f6373c",
-        "lectureTitle": "Carbohydrates and Protein Chemistry",
-        "blockIndex": 67,
-        "excerpt": "NB Important of pentose:- Pentoses are present in nucleic acids (DNA& RNA) and many coenzymes  Ribose found in RNA  Deoxyribose found in DNA  D-ribitol is a constituent of riboflavin (vitamin B2) and in hydrogen carriers FAD and FMN."
-      }
-    ]
-  },
-  {
     "id": "must101_c2d8980f5db9b2f004ad",
     "moduleId": "bio101",
     "lectureIds": [
@@ -8034,66 +7981,6 @@ window.practiceQuestions = [
     ]
   },
   {
-    "id": "must101_53e9f3eba46b0e10aaeb",
-    "moduleId": "bio101",
-    "lectureIds": [
-      "101-bio101-biochemistry-carbohydrates-20f9f367",
-      "101-bio101-biochemistry-carbohydrates-and-protein-chemistry-54f6373c",
-      "101-bio101-biochemistry-carbohydrates-of-physiological-significance-dc2b1c0d"
-    ],
-    "topic": "Carbohydrates",
-    "examStages": [],
-    "showInExamPractice": true,
-    "question": "What is invert sugar?",
-    "options": [
-      {
-        "id": "A",
-        "text": "A mixture of glucose and galactose"
-      },
-      {
-        "id": "B",
-        "text": "A mixture of glucose and fructose"
-      },
-      {
-        "id": "C",
-        "text": "A mixture of glucose and maltose"
-      },
-      {
-        "id": "D",
-        "text": "A mixture of galactose and fructose"
-      }
-    ],
-    "correctOptionId": "B",
-    "explanation": "The lecture wording supports B (A mixture of glucose and fructose); competing alternatives A A mixture of glucose and galactose, C A mixture of glucose and maltose, D A mixture of galactose and fructose are not the lecture-supported answer to this specific question. Library evidence: “Hydrolysis of sucrose yields a mixture of glucose and fructose”.",
-    "sources": [
-      {
-        "file": "Biochemistry Carbohydrates.pdf",
-        "page": "unknown",
-        "question": "7",
-        "driveId": "1XK-jhrJGf7zIA4W54HeUoYnZ8iNkvQjz",
-        "label": "امتحانات سنين فاتت مهمه"
-      }
-    ],
-    "importance": 1,
-    "pastExam": true,
-    "subtopic": "Disaccharides",
-    "subtopicOrder": 5,
-    "citations": [
-      {
-        "lectureId": "101-bio101-biochemistry-carbohydrates-20f9f367",
-        "lectureTitle": "Carbohydrates",
-        "blockIndex": 95,
-        "excerpt": "Hydrolysis of sucrose yields a mixture of glucose and fructose which is called ‘invert sugar’ because strongly levorotatory fructose changes (inverts) the previous dextrorotatory action of sucrose. Sucrose (+66.5) → D-glucose (+52.5) + D-fructose (-92.3)Ø Polysaccharides: Homogeneous polysaccharides: On hydrolysis they give the same type of sugar."
-      },
-      {
-        "lectureId": "101-bio101-biochemistry-carbohydrates-and-protein-chemistry-54f6373c",
-        "lectureTitle": "Carbohydrates and Protein Chemistry",
-        "blockIndex": 78,
-        "excerpt": "On hydrolysis by sucrase it gives: α-glucose and ẞ-fructose. Non-reducing sugar have no free aldehyde group or ketone group. Invert sugar: Hydrolysis of sucrose yields a mixture of glucose and fructose which is called “invert sugar' because the strongly levorotatory fructose changes (inverts) the previous dextrorotatory action of sucrose. Sucrose (+66.5)→ D-glucose (+52.5) + D-fructose (-92.3)"
-      }
-    ]
-  },
-  {
     "id": "must101_9ff54ee1869c2f5cb0a9",
     "moduleId": "bio101",
     "lectureIds": [
@@ -8150,66 +8037,6 @@ window.practiceQuestions = [
         "lectureTitle": "Carbohydrates and Protein Chemistry",
         "blockIndex": 78,
         "excerpt": "On hydrolysis by sucrase it gives: α-glucose and ẞ-fructose. Non-reducing sugar have no free aldehyde group or ketone group. Invert sugar: Hydrolysis of sucrose yields a mixture of glucose and fructose which is called “invert sugar' because the strongly levorotatory fructose changes (inverts) the previous dextrorotatory action of sucrose. Sucrose (+66.5)→ D-glucose (+52.5) + D-fructose (-92.3)"
-      }
-    ]
-  },
-  {
-    "id": "must101_528f73a31e6fd6fa170c",
-    "moduleId": "bio101",
-    "lectureIds": [
-      "101-bio101-biochemistry-carbohydrates-20f9f367",
-      "101-bio101-biochemistry-carbohydrates-and-protein-chemistry-54f6373c",
-      "101-bio101-biochemistry-carbohydrates-of-physiological-significance-dc2b1c0d"
-    ],
-    "topic": "Carbohydrates",
-    "examStages": [],
-    "showInExamPractice": true,
-    "question": "Which of the following is a branched polymer of α-D-glucose?",
-    "options": [
-      {
-        "id": "A",
-        "text": "Amylose"
-      },
-      {
-        "id": "B",
-        "text": "Amylopectin"
-      },
-      {
-        "id": "C",
-        "text": "Cellulose"
-      },
-      {
-        "id": "D",
-        "text": "Inulin"
-      }
-    ],
-    "correctOptionId": "B",
-    "explanation": "The lecture wording supports B (Amylopectin); competing alternatives A Amylose, C Cellulose, D Inulin are not the lecture-supported answer to this specific question. Library evidence: “It is a branched polymer of α-D-glucose with α-1,4 glycosidic linkages”.",
-    "sources": [
-      {
-        "file": "Biochemistry Carbohydrates.pdf",
-        "page": "20",
-        "question": "6",
-        "driveId": "1XK-jhrJGf7zIA4W54HeUoYnZ8iNkvQjz",
-        "label": "امتحانات سنين فاتت مهمه"
-      }
-    ],
-    "importance": 1,
-    "pastExam": true,
-    "subtopic": "Polysaccharides",
-    "subtopicOrder": 6,
-    "citations": [
-      {
-        "lectureId": "101-bio101-biochemistry-carbohydrates-and-protein-chemistry-54f6373c",
-        "lectureTitle": "Carbohydrates and Protein Chemistry",
-        "blockIndex": 85,
-        "excerpt": "It is the major storage form of glucose in animals. It found mainly in liver and muscle. It is a homopolymer of α-D-glucose. It is a highly branched form of Amylopectin: is a branched polymer of"
-      },
-      {
-        "lectureId": "101-bio101-biochemistry-carbohydrates-of-physiological-significance-dc2b1c0d",
-        "lectureTitle": "Carbohydrates of Physiological Significance",
-        "blockIndex": 42,
-        "excerpt": "GAGs / Proteoglycans Highly charged carbohydrate chains bind water, occupy space and help cushion or lubricate connective tissues.Source: Starch: is a homopolymer of glucose forming an α-glucosidic chain, called a glucosan or glucan, different architecture 19 Amylose • ~13–20% of starch Linear, unbranched α-glucose chain G G G G G G G α(1→4) linkages Tends to coil into a helix No branch points Amylopectin • ~80–87% ..."
       }
     ]
   },
@@ -8330,66 +8157,6 @@ window.practiceQuestions = [
         "lectureTitle": "Carbohydrates and Protein Chemistry",
         "blockIndex": 94,
         "excerpt": "These are (complex) heteropolysaccharides. Characterized by their content of amino sugars and uronic acids. When attached to a protein molecule, the result is a proteoglycan. Proteoglycans provide the ground or packing substance of connective tissues."
-      }
-    ]
-  },
-  {
-    "id": "must101_da3b44e6b65d4d510b04",
-    "moduleId": "bio101",
-    "lectureIds": [
-      "101-bio101-biochemistry-carbohydrates-20f9f367",
-      "101-bio101-biochemistry-carbohydrates-and-protein-chemistry-54f6373c",
-      "101-bio101-biochemistry-carbohydrates-of-physiological-significance-dc2b1c0d"
-    ],
-    "topic": "Carbohydrates",
-    "examStages": [],
-    "showInExamPractice": true,
-    "question": "Chondroitin sulfate is formed of:",
-    "options": [
-      {
-        "id": "A",
-        "text": "β-glucuronic acid and N-acetyl glucosamine"
-      },
-      {
-        "id": "B",
-        "text": "β-glucuronic acid and N-acetyl galactosamine sulfate"
-      },
-      {
-        "id": "C",
-        "text": "α-glucuronic acid and N-acetyl glucosamine"
-      },
-      {
-        "id": "D",
-        "text": "α-glucuronic acid and N-acetyl galactosamine sulfate"
-      }
-    ],
-    "correctOptionId": "B",
-    "explanation": "The lecture wording supports B (β-glucuronic acid and N-acetyl galactosamine sulfate); competing alternatives A β-glucuronic acid and N-acetyl glucosamine, C α-glucuronic acid and N-acetyl glucosamine, D α-glucuronic acid and N-acetyl galactosamine sulfate are not the lecture-supported answer to this specific question. Library evidence: “Formed of: β-glucuronic acid and N-acetyl galactosamine sulfate. Important: It is a prominent component of cartilage.”.",
-    "sources": [
-      {
-        "file": "Biochemistry Carbohydrates.pdf",
-        "page": "24",
-        "question": "23",
-        "driveId": "1XK-jhrJGf7zIA4W54HeUoYnZ8iNkvQjz",
-        "label": "امتحانات سنين فاتت مهمه"
-      }
-    ],
-    "importance": 1,
-    "pastExam": true,
-    "subtopic": "Glycosaminoglycans and glycoproteins",
-    "subtopicOrder": 7,
-    "citations": [
-      {
-        "lectureId": "101-bio101-biochemistry-carbohydrates-20f9f367",
-        "lectureTitle": "Carbohydrates",
-        "blockIndex": 116,
-        "excerpt": "Formed of: β-glucuronic acid and N-acetyl galactosamine sulfate. Important: It is a prominent component of cartilage."
-      },
-      {
-        "lectureId": "101-bio101-biochemistry-carbohydrates-and-protein-chemistry-54f6373c",
-        "lectureTitle": "Carbohydrates and Protein Chemistry",
-        "blockIndex": 100,
-        "excerpt": "Formed of: B-glucuronic acid and N-acetyl galactosamine sulfate. Important: It is a prominent component of cartilage."
       }
     ]
   },
@@ -8954,57 +8721,6 @@ window.practiceQuestions = [
         "lectureTitle": "Lipids of Physiologic Significance (Part1)",
         "blockIndex": 33,
         "excerpt": "Most abundant: palmitic (C16), then stearic (C18) Common name C atoms Occurrence Acetic 2 Major end product of carbohydrate fermentation by rumen organisms Propionic 3 — Butyric 4 Small amounts in certain fats (especially butter); rumen fermentation product Valeric 5 — Caproic 6 — Lauric 12 Spermaceti, cinnamon, palm kernel, coconut oils, laurels, butter Myristic 14 Nutmeg, palm kernel, coconut oils, myrtles, butter ..."
-      }
-    ]
-  },
-  {
-    "id": "must101_5341987ab6bc2c8b3952",
-    "moduleId": "bio101",
-    "lectureIds": [
-      "101-bio101-biochemistry-lipids-79bf318c",
-      "101-bio101-biochemistry-lipids-of-physiologic-significance-part1-66368d8e"
-    ],
-    "topic": "Lipids",
-    "examStages": [],
-    "showInExamPractice": true,
-    "question": "FOR WHICH OF THE FOLLOWING COMPOUNDS CHOLESTEROL DOES NOT SERVE AS A PRECURSOR",
-    "options": [
-      {
-        "id": "A",
-        "text": "Vitamin B"
-      },
-      {
-        "id": "B",
-        "text": "Bile salts"
-      },
-      {
-        "id": "C",
-        "text": "Vitamin D"
-      },
-      {
-        "id": "D",
-        "text": "Sex hormones"
-      }
-    ],
-    "correctOptionId": "A",
-    "explanation": "Vitamin B is recovered as option A in the source PDF; bile salts, vitamin D3 and sex hormones are cholesterol derivatives in the teaching notes, unlike vitamin B.",
-    "sources": [
-      {
-        "file": "Lipids MCQs.pdf",
-        "page": "6",
-        "question": "29",
-        "driveId": "1kNjb8hBiPvw3C2DCzIcaBhnIwdSj5LDm",
-        "label": "مهمه جدا"
-      }
-    ],
-    "importance": 2,
-    "pastExam": false,
-    "citations": [
-      {
-        "lectureId": "101-bio101-biochemistry-lipids-79bf318c",
-        "lectureTitle": "Lipids",
-        "blockIndex": 155,
-        "excerpt": "It occurs in plants and yeast It is a precursor of vitamin D211"
       }
     ]
   },

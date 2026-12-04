@@ -867,7 +867,9 @@ window.practiceQuestions = [
   {
     "id": "msk1022_bone05_025",
     "moduleId": "msk102-2",
-    "lectureIds": [],
+    "lectureIds": [
+      "102-msk102-2-bone-disorders-i-cec26119"
+    ],
     "topic": "Bone diseases and osteomyelitis",
     "showInExamPractice": true,
     "question": "Rickets is a:",
@@ -894,12 +896,17 @@ window.practiceQuestions = [
       }
     ],
     "correctOptionId": "C",
-    "explanation": "Answer taken from the source file's own marked answer: Metabolic disorder",
+    "explanation": "Answer taken from the source file's own marked answer: Metabolic disorder. The second source has no answer key. Its answer was checked against the lecture. Lecture: Bone Disorders I. Rickets is listed under metabolic (dystrophic) bone diseases.",
     "sources": [
       {
         "file": "⭐️ - 05 - Pathology - Bone Diseases and Osteomyelitis - Scanned MCQs.pdf",
         "question": "25",
         "driveId": "1Mqrvv750e_A7ECxTdDcdXWzCxO6kRXNQ"
+      },
+      {
+        "file": "03 - Pathology - MSK Questions - MCQs.pdf",
+        "question": "1301",
+        "driveId": "1nmkLJqxgSvnakxn54oQMZ_nSHxo7KmBE"
       }
     ],
     "importance": 1
@@ -947,7 +954,9 @@ window.practiceQuestions = [
   {
     "id": "msk1022_bone05_027",
     "moduleId": "msk102-2",
-    "lectureIds": [],
+    "lectureIds": [
+      "102-msk102-2-bone-disorders-i-cec26119"
+    ],
     "topic": "Bone diseases and osteomyelitis",
     "showInExamPractice": true,
     "question": "The cause of rickets is:",
@@ -974,12 +983,17 @@ window.practiceQuestions = [
       }
     ],
     "correctOptionId": "C",
-    "explanation": "Answer taken from the source file's own marked answer: Vitamin D deficiency",
+    "explanation": "Answer taken from the source file's own marked answer: Vitamin D deficiency. The second source has no answer key. Its answer was checked against the lecture. Lecture: Bone Disorders I. Rickets is due to vitamin D deficiency.",
     "sources": [
       {
         "file": "⭐️ - 05 - Pathology - Bone Diseases and Osteomyelitis - Scanned MCQs.pdf",
         "question": "27",
         "driveId": "1Mqrvv750e_A7ECxTdDcdXWzCxO6kRXNQ"
+      },
+      {
+        "file": "03 - Pathology - MSK Questions - MCQs.pdf",
+        "question": "1303",
+        "driveId": "1nmkLJqxgSvnakxn54oQMZ_nSHxo7KmBE"
       }
     ],
     "importance": 1
@@ -1107,7 +1121,9 @@ window.practiceQuestions = [
   {
     "id": "msk1022_bone05_031",
     "moduleId": "msk102-2",
-    "lectureIds": [],
+    "lectureIds": [
+      "102-msk102-2-bone-disorders-i-cec26119"
+    ],
     "topic": "Bone diseases and osteomyelitis",
     "showInExamPractice": true,
     "question": "Craniotabes is a characteristic feature of:",
@@ -1134,12 +1150,17 @@ window.practiceQuestions = [
       }
     ],
     "correctOptionId": "B",
-    "explanation": "Answer taken from the source file's own marked answer: Rickets",
+    "explanation": "Answer taken from the source file's own marked answer: Rickets. The second source has no answer key. Its answer was checked against the lecture. Lecture: Bone Disorders I. Craniotabes is listed under rickets of the skull.",
     "sources": [
       {
         "file": "⭐️ - 05 - Pathology - Bone Diseases and Osteomyelitis - Scanned MCQs.pdf",
         "question": "31",
         "driveId": "1Mqrvv750e_A7ECxTdDcdXWzCxO6kRXNQ"
+      },
+      {
+        "file": "03 - Pathology - MSK Questions - MCQs.pdf",
+        "question": "1307",
+        "driveId": "1nmkLJqxgSvnakxn54oQMZ_nSHxo7KmBE"
       }
     ],
     "importance": 1
@@ -1227,7 +1248,9 @@ window.practiceQuestions = [
   {
     "id": "msk1022_bone05_034",
     "moduleId": "msk102-2",
-    "lectureIds": [],
+    "lectureIds": [
+      "102-msk102-2-bone-disorders-i-cec26119"
+    ],
     "topic": "Bone diseases and osteomyelitis",
     "showInExamPractice": true,
     "question": "Paget's disease is characterised by:",
@@ -1250,12 +1273,17 @@ window.practiceQuestions = [
       }
     ],
     "correctOptionId": "D",
-    "explanation": "Answer taken from the source file's own marked answer: Marked thickening of bone",
+    "explanation": "Answer taken from the source file's own marked answer: Marked thickening of bone. The second source has no answer key. Its answer was checked against the lecture. Lecture: Bone Disorders I. Paget: enlarged bone, thick trabeculae of abnormal bone.",
     "sources": [
       {
         "file": "⭐️ - 05 - Pathology - Bone Diseases and Osteomyelitis - Scanned MCQs.pdf",
         "question": "34",
         "driveId": "1Mqrvv750e_A7ECxTdDcdXWzCxO6kRXNQ"
+      },
+      {
+        "file": "03 - Pathology - MSK Questions - MCQs.pdf",
+        "question": "1312",
+        "driveId": "1nmkLJqxgSvnakxn54oQMZ_nSHxo7KmBE"
       }
     ],
     "importance": 1
@@ -1539,7 +1567,9 @@ window.practiceQuestions = [
   {
     "id": "msk1022_bone05_042",
     "moduleId": "msk102-2",
-    "lectureIds": [],
+    "lectureIds": [
+      "102-msk102-2-bone-disorders-i-cec26119"
+    ],
     "topic": "Bone diseases and osteomyelitis",
     "showInExamPractice": true,
     "question": "Osteoporosis is a:",
@@ -1566,12 +1596,17 @@ window.practiceQuestions = [
       }
     ],
     "correctOptionId": "C",
-    "explanation": "Answer taken from the source file's own marked answer: Metabolic disorder",
+    "explanation": "Answer taken from the source file's own marked answer: Metabolic disorder. The second source has no answer key. Its answer was checked against the lecture. Lecture: Bone Disorders I. Lecture lists osteoporosis under metabolic (dystrophic) bone diseases.",
     "sources": [
       {
         "file": "⭐️ - 05 - Pathology - Bone Diseases and Osteomyelitis - Scanned MCQs.pdf",
         "question": "42",
         "driveId": "1Mqrvv750e_A7ECxTdDcdXWzCxO6kRXNQ"
+      },
+      {
+        "file": "03 - Pathology - MSK Questions - MCQs.pdf",
+        "question": "1300",
+        "driveId": "1nmkLJqxgSvnakxn54oQMZ_nSHxo7KmBE"
       }
     ],
     "importance": 1
@@ -1579,7 +1614,9 @@ window.practiceQuestions = [
   {
     "id": "msk1022_bone05_043",
     "moduleId": "msk102-2",
-    "lectureIds": [],
+    "lectureIds": [
+      "102-msk102-2-bone-disorders-i-cec26119"
+    ],
     "topic": "Bone diseases and osteomyelitis",
     "showInExamPractice": true,
     "question": "Thin cortex of long bones with loss of cancellous bone is a characteristic feature of:",
@@ -1606,12 +1643,17 @@ window.practiceQuestions = [
       }
     ],
     "correctOptionId": "A",
-    "explanation": "Answer taken from the source file's own marked answer: Osteoporosis",
+    "explanation": "Answer taken from the source file's own marked answer: Osteoporosis. The second source has no answer key. Its answer was checked against the lecture. Lecture: Bone Disorders I. Lecture describes osteoporosis as porous, reduced bone density. 'Thin cortex' is not stated. Note: Fits osteoporosis, but exact wording is not in the lecture.",
     "sources": [
       {
         "file": "⭐️ - 05 - Pathology - Bone Diseases and Osteomyelitis - Scanned MCQs.pdf",
         "question": "43",
         "driveId": "1Mqrvv750e_A7ECxTdDcdXWzCxO6kRXNQ"
+      },
+      {
+        "file": "03 - Pathology - MSK Questions - MCQs.pdf",
+        "question": "1306",
+        "driveId": "1nmkLJqxgSvnakxn54oQMZ_nSHxo7KmBE"
       }
     ],
     "importance": 1
@@ -11465,88 +11507,6 @@ window.practiceQuestions = [
     ]
   },
   {
-    "id": "msk1022_patho03lec_023",
-    "moduleId": "msk102-2",
-    "lectureIds": [
-      "102-msk102-2-bone-disorders-i-cec26119"
-    ],
-    "topic": "Bone disorders (answer from lecture)",
-    "showInExamPractice": true,
-    "question": "Osteoporosis is a:",
-    "options": [
-      {
-        "id": "A",
-        "text": "Congenital disease"
-      },
-      {
-        "id": "B",
-        "text": "Inflammatory disease"
-      },
-      {
-        "id": "C",
-        "text": "Metabolic disorder"
-      },
-      {
-        "id": "D",
-        "text": "Inherited disorder"
-      },
-      {
-        "id": "E",
-        "text": "Neoplastic disorder"
-      }
-    ],
-    "correctOptionId": "C",
-    "explanation": "Lecture-derived answer (the source file has no answer key). Lecture: Bone Disorders I. Lecture lists osteoporosis under metabolic (dystrophic) bone diseases.",
-    "sources": [
-      {
-        "file": "03 - Pathology - MSK Questions - MCQs.pdf",
-        "question": "1300",
-        "driveId": "1nmkLJqxgSvnakxn54oQMZ_nSHxo7KmBE"
-      }
-    ]
-  },
-  {
-    "id": "msk1022_patho03lec_024",
-    "moduleId": "msk102-2",
-    "lectureIds": [
-      "102-msk102-2-bone-disorders-i-cec26119"
-    ],
-    "topic": "Bone disorders (answer from lecture)",
-    "showInExamPractice": true,
-    "question": "Rickets is a:",
-    "options": [
-      {
-        "id": "A",
-        "text": "Congenital disease"
-      },
-      {
-        "id": "B",
-        "text": "Inflammatory disease"
-      },
-      {
-        "id": "C",
-        "text": "Metabolic disorder"
-      },
-      {
-        "id": "D",
-        "text": "Inherited disorder"
-      },
-      {
-        "id": "E",
-        "text": "Neoplastic disorder"
-      }
-    ],
-    "correctOptionId": "C",
-    "explanation": "Lecture-derived answer (the source file has no answer key). Lecture: Bone Disorders I. Rickets is listed under metabolic (dystrophic) bone diseases.",
-    "sources": [
-      {
-        "file": "03 - Pathology - MSK Questions - MCQs.pdf",
-        "question": "1301",
-        "driveId": "1nmkLJqxgSvnakxn54oQMZ_nSHxo7KmBE"
-      }
-    ]
-  },
-  {
     "id": "msk1022_patho03lec_025",
     "moduleId": "msk102-2",
     "lectureIds": [
@@ -11588,47 +11548,6 @@ window.practiceQuestions = [
     ]
   },
   {
-    "id": "msk1022_patho03lec_026",
-    "moduleId": "msk102-2",
-    "lectureIds": [
-      "102-msk102-2-bone-disorders-i-cec26119"
-    ],
-    "topic": "Bone disorders (answer from lecture)",
-    "showInExamPractice": true,
-    "question": "The cause of rickets is:",
-    "options": [
-      {
-        "id": "A",
-        "text": "Immobilization of bones"
-      },
-      {
-        "id": "B",
-        "text": "Endocrine disorders"
-      },
-      {
-        "id": "C",
-        "text": "Vitamin D deficiency"
-      },
-      {
-        "id": "D",
-        "text": "Primary biliary cirrhosis"
-      },
-      {
-        "id": "E",
-        "text": "Hyperparathyroidism"
-      }
-    ],
-    "correctOptionId": "C",
-    "explanation": "Lecture-derived answer (the source file has no answer key). Lecture: Bone Disorders I. Rickets is due to vitamin D deficiency.",
-    "sources": [
-      {
-        "file": "03 - Pathology - MSK Questions - MCQs.pdf",
-        "question": "1303",
-        "driveId": "1nmkLJqxgSvnakxn54oQMZ_nSHxo7KmBE"
-      }
-    ]
-  },
-  {
     "id": "msk1022_patho03lec_027",
     "moduleId": "msk102-2",
     "lectureIds": [
@@ -11665,84 +11584,6 @@ window.practiceQuestions = [
       {
         "file": "03 - Pathology - MSK Questions - MCQs.pdf",
         "question": "1305",
-        "driveId": "1nmkLJqxgSvnakxn54oQMZ_nSHxo7KmBE"
-      }
-    ]
-  },
-  {
-    "id": "msk1022_patho03lec_028",
-    "moduleId": "msk102-2",
-    "lectureIds": [
-      "102-msk102-2-bone-disorders-i-cec26119"
-    ],
-    "topic": "Bone disorders (answer from lecture)",
-    "showInExamPractice": true,
-    "question": "Craniotabes is a characteristic feature of:",
-    "options": [
-      {
-        "id": "A",
-        "text": "Osteoporosis"
-      },
-      {
-        "id": "B",
-        "text": "Rickets"
-      },
-      {
-        "id": "C",
-        "text": "Osteomalacia"
-      },
-      {
-        "id": "D",
-        "text": "Osteitis fibrosa cystica"
-      },
-      {
-        "id": "E",
-        "text": "Paget's disease"
-      }
-    ],
-    "correctOptionId": "B",
-    "explanation": "Lecture-derived answer (the source file has no answer key). Lecture: Bone Disorders I. Craniotabes is listed under rickets of the skull.",
-    "sources": [
-      {
-        "file": "03 - Pathology - MSK Questions - MCQs.pdf",
-        "question": "1307",
-        "driveId": "1nmkLJqxgSvnakxn54oQMZ_nSHxo7KmBE"
-      }
-    ]
-  },
-  {
-    "id": "msk1022_patho03lec_029",
-    "moduleId": "msk102-2",
-    "lectureIds": [
-      "102-msk102-2-bone-disorders-i-cec26119"
-    ],
-    "topic": "Bone disorders (answer from lecture)",
-    "showInExamPractice": true,
-    "question": "Paget's disease is characterised by:",
-    "options": [
-      {
-        "id": "A",
-        "text": "Decrease in the total mass of bone"
-      },
-      {
-        "id": "B",
-        "text": "Deficient mineralisation of bone"
-      },
-      {
-        "id": "C",
-        "text": "Decreased bone density"
-      },
-      {
-        "id": "D",
-        "text": "Marked thickening of bone"
-      }
-    ],
-    "correctOptionId": "D",
-    "explanation": "Lecture-derived answer (the source file has no answer key). Lecture: Bone Disorders I. Paget: enlarged bone, thick trabeculae of abnormal bone.",
-    "sources": [
-      {
-        "file": "03 - Pathology - MSK Questions - MCQs.pdf",
-        "question": "1312",
         "driveId": "1nmkLJqxgSvnakxn54oQMZ_nSHxo7KmBE"
       }
     ]
@@ -11903,47 +11744,6 @@ window.practiceQuestions = [
       {
         "file": "03 - Pathology - MSK Questions - MCQs.pdf",
         "question": "1298",
-        "driveId": "1nmkLJqxgSvnakxn54oQMZ_nSHxo7KmBE"
-      }
-    ]
-  },
-  {
-    "id": "msk1022_patho03lec_034",
-    "moduleId": "msk102-2",
-    "lectureIds": [
-      "102-msk102-2-bone-disorders-i-cec26119"
-    ],
-    "topic": "Bone disorders (answer from lecture)",
-    "showInExamPractice": true,
-    "question": "Thin cortex of long bones with loss of cancellous bone is a characteristic feature of:",
-    "options": [
-      {
-        "id": "A",
-        "text": "Osteoporosis"
-      },
-      {
-        "id": "B",
-        "text": "Rickets"
-      },
-      {
-        "id": "C",
-        "text": "Osteomalacia"
-      },
-      {
-        "id": "D",
-        "text": "Osteitis fibrosa cystica"
-      },
-      {
-        "id": "E",
-        "text": "Paget's disease"
-      }
-    ],
-    "correctOptionId": "A",
-    "explanation": "Lecture-derived answer (the source file has no answer key). Lecture: Bone Disorders I. Lecture describes osteoporosis as porous, reduced bone density. 'Thin cortex' is not stated. Note: Fits osteoporosis, but exact wording is not in the lecture.",
-    "sources": [
-      {
-        "file": "03 - Pathology - MSK Questions - MCQs.pdf",
-        "question": "1306",
         "driveId": "1nmkLJqxgSvnakxn54oQMZ_nSHxo7KmBE"
       }
     ]
@@ -38309,6 +38109,11 @@ window.practiceQuestions = [
         "file": "👑 - 01 - Parasitology - Must MSK and Midterm MCQs.pdf",
         "question": "MCQ question 31",
         "driveId": "1Fqiz3mk-VDdhiGSoStoll1PpRbdVWWCE"
+      },
+      {
+        "file": "👑 - 01 - Parasitology - Must MSK and Midterm MCQs.pdf",
+        "question": "MCQ question 38",
+        "driveId": "1Fqiz3mk-VDdhiGSoStoll1PpRbdVWWCE"
       }
     ],
     "pastExam": true
@@ -38528,42 +38333,6 @@ window.practiceQuestions = [
       {
         "file": "👑 - 01 - Parasitology - Must MSK and Midterm MCQs.pdf",
         "question": "MCQ question 37",
-        "driveId": "1Fqiz3mk-VDdhiGSoStoll1PpRbdVWWCE"
-      }
-    ],
-    "pastExam": true
-  },
-  {
-    "id": "msk1022_paras_038",
-    "moduleId": "msk102-2",
-    "lectureIds": [],
-    "topic": "Parasitology (mites, filariae and vectors)",
-    "showInExamPractice": true,
-    "question": "What is the microfilaricidal drug used in the treatment of loiasis and onchocerciasis?",
-    "options": [
-      {
-        "id": "A",
-        "text": "Permethrin"
-      },
-      {
-        "id": "B",
-        "text": "Ivermectin"
-      },
-      {
-        "id": "C",
-        "text": "Albendazole"
-      },
-      {
-        "id": "D",
-        "text": "Suramin"
-      }
-    ],
-    "correctOptionId": "B",
-    "explanation": "Answer taken from the source file's own marked answer: Ivermectin",
-    "sources": [
-      {
-        "file": "👑 - 01 - Parasitology - Must MSK and Midterm MCQs.pdf",
-        "question": "MCQ question 38",
         "driveId": "1Fqiz3mk-VDdhiGSoStoll1PpRbdVWWCE"
       }
     ],
@@ -39079,7 +38848,7 @@ window.practiceQuestions = [
     "lectureIds": [],
     "topic": "Parasitology (mites, filariae and vectors)",
     "showInExamPractice": true,
-    "question": "The mode of transmission is ......",
+    "question": "An 18-year-old Sudanese came with fever, facial pain, and a nearby local swelling that disappeared after 2 days. Lab examination revealed 250 µm long parasitic stages with nuclei reaching the tip of the tail. What is the mode of transmission?",
     "options": [
       {
         "id": "A",
@@ -39255,7 +39024,7 @@ window.practiceQuestions = [
     "lectureIds": [],
     "topic": "Parasitology (mites, filariae and vectors)",
     "showInExamPractice": true,
-    "question": "The mode of transmission is ......",
+    "question": "A Yemeni student is complaining of progressive visual deterioration and corneal opacity. Physical examination revealed circumscribed painless firm nodules on the scalp of few cm in diameter. What is the mode of transmission?",
     "options": [
       {
         "id": "A",

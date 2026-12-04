@@ -182,11 +182,38 @@ a.segment-button {
     box-sizing: border-box;
     min-height: 20px;
     padding: 3px 4px;
+    border: 0;
     border-radius: 5px;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    cursor: pointer;
     color: white;
     background-color: #15803d;
+    font-family: inherit;
     font-size: 12px;
+}
+
+.calendar-event:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+}
+
+.schedule-event-details {
+    box-sizing: border-box;
+    max-width: min(32rem, calc(100vw - 2rem));
+    padding: 1.25rem;
+    border: 1px solid #555;
+    border-radius: 12px;
+    background: #1c1c1e;
+    color: white;
+    overflow-wrap: anywhere;
+}
+
+.schedule-event-details::backdrop {
+    background: rgba(0, 0, 0, 0.7);
 }
 
 .calendar-event.practical {

@@ -35,6 +35,7 @@ function createAssignmentItem(assignment, isCompleted) {
 
   checkbox.type = "checkbox";
   checkbox.checked = isCompleted;
+  checkbox.dataset.assignmentId = assignment.id;
   label.append(checkbox, ` ${assignment.title} — Due: ${assignment.dueDate}`);
   item.append(label);
 
@@ -45,8 +46,21 @@ function createAssignmentItem(assignment, isCompleted) {
       completedAssignmentIds.delete(assignment.id);
     }
 
+    const list = item.parentElement;
+    const neighbor = item.nextElementSibling ?? item.previousElementSibling;
+    const nextId = neighbor?.querySelector("input").dataset.assignmentId;
     saveCompletedAssignments();
     displayAssignments();
+
+    if (nextId) {
+      [...list.querySelectorAll("input")].find(input => input.dataset.assignmentId === nextId)?.focus();
+    } else if (checkbox.checked && !completedList.parentElement.open) {
+      completedList.parentElement.querySelector("summary").focus();
+    } else {
+      const destination = checkbox.checked ? completedList : activeList;
+      [...destination.querySelectorAll("input")]
+        .find(input => input.dataset.assignmentId === assignment.id)?.focus();
+    }
   });
 
   return item;

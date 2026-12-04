@@ -1,7 +1,8 @@
 param(
     [ValidatePattern('^\d{3}$')]
     [string]$Semester = '402',
-    [string]$SourceFolder = 'E:\website\app2\app\content\study-library'
+    [string]$SourceFolder = 'E:\website\app2\app\content\study-library',
+    [switch]$DryRun
 )
 
 $ErrorActionPreference = 'Stop'
@@ -36,10 +37,24 @@ $aliases = if (Test-Path -LiteralPath $aliasesFile) {
     @{}
 }
 
-$catalog = foreach ($file in Get-ChildItem -LiteralPath $sourceFolder -Filter "*.json") {
+$existingById = @{}
+if (Test-Path -LiteralPath $outputFile -PathType Leaf) {
+    $existingScript = Get-Content -Raw -Encoding utf8 -LiteralPath $outputFile
+    $existing = ($existingScript -replace '^window\.libraryCatalog = ', '' -replace ';\s*$', '') | ConvertFrom-Json
+    foreach ($entry in $existing.lectures) { $existingById[$entry.id] = $entry }
+}
+
+$catalogById = @{}
+$unpublishedIds = [System.Collections.Generic.HashSet[string]]::new()
+foreach ($file in Get-ChildItem -LiteralPath $sourceFolder -Filter "*.json") {
     $lecture = Get-Content -Raw -Encoding utf8 -LiteralPath $file.FullName | ConvertFrom-Json
-    if ($lecture.publicationStatus -ne 'published') { continue }
+    if ($lecture.publicationStatus -ne 'published') {
+        [void]$unpublishedIds.Add($lecture.id)
+        continue
+    }
+    if ($aliases.Contains($lecture.id)) { continue }
     if ($lecture.section -ne $Semester) { throw "Unexpected section in $($file.Name)" }
+    if ($catalogById.ContainsKey($lecture.id)) { throw "Duplicate lecture ID: $($lecture.id)" }
 
     $branch = $null
     $subject = $subjectsById[$lecture.subject.id]
@@ -52,7 +67,8 @@ $catalog = foreach ($file in Get-ChildItem -LiteralPath $sourceFolder -Filter "*
 
     $entry = [ordered]@{
         id = $lecture.id
-        title = $lecture.title
+        # Published catalog titles can be edited independently of the source filenames.
+        title = $existingById[$lecture.id].title ?? $lecture.title
         subjectId = $lecture.subject.id
         subjectTitle = $lecture.subject.title
         branch = $branch
@@ -64,21 +80,35 @@ $catalog = foreach ($file in Get-ChildItem -LiteralPath $sourceFolder -Filter "*
         $entry.module = $lecture.module | Select-Object id, title, order
     }
     $entry.subject = $lecture.subject | Select-Object id, title, order
-    [pscustomobject]$entry
+    $catalogById[$lecture.id] = [pscustomobject]$entry
+}
+
+# The external source does not contain the locally split and merged editions.
+foreach ($entry in $existingById.Values) {
+    if ($aliases.Contains($entry.id) -or $catalogById.ContainsKey($entry.id) -or
+        $unpublishedIds.Contains($entry.id)) { continue }
+    $bundledLecture = Join-Path $semesterFolder "lectures/$($entry.id).js"
+    if (-not (Test-Path -LiteralPath $bundledLecture -PathType Leaf)) {
+        throw "Lecture $($entry.id) is missing from the source and the bundled library."
+    }
+    $catalogById[$entry.id] = $entry
 }
 
 $catalogData = [ordered]@{ semester = $Semester }
 if ($structure.subjects) {
     $catalogData.subjects = @($structure.subjects)
 }
-$catalogData.lectures = @($catalog | Sort-Object subjectId, order)
+$catalogData.lectures = @($catalogById.Values | Sort-Object subjectId, order, id)
 if ($aliases.Count -gt 0) {
     $sortedAliases = [ordered]@{}
     foreach ($key in ($aliases.Keys | Sort-Object)) {
-        $sortedAliases[$key] = $aliases[$key]
+        $target = $aliases[$key]
+        if (-not $catalogById.ContainsKey($target)) { throw "Lecture alias $key has no catalog target: $target" }
+        $sortedAliases[$key] = $target
     }
     $catalogData.aliases = $sortedAliases
 }
+if ($DryRun) { return $catalogData }
 $json = ConvertTo-Json -InputObject $catalogData -Depth 7
 $javascript = "window.libraryCatalog = $json;`n"
 $utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)

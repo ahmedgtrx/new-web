@@ -37,6 +37,15 @@
           </details>
         </section>
     </main>
+    <dialog id="schedule-event-details" class="schedule-event-details" aria-labelledby="schedule-event-title">
+      <h2 id="schedule-event-title"></h2>
+      <p id="schedule-event-time"></p>
+      <p id="schedule-event-location" hidden></p>
+      <form method="dialog">
+        <button class="segment-button" autofocus>Close</button>
+      </form>
+    </dialog>
+    <script src="js/page-utils.js"></script>
     <script src="js/semester-navigation.js"></script>
     <script src="js/schedule-loader.js"></script>
     <script src="js/assignments-loader.js"></script>

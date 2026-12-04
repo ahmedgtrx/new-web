@@ -30,31 +30,15 @@ function inSelectedModule(lecture) {
 }
 
 function getLectures(subjectId, branchId = null) {
-  return catalog
-    .filter(lecture => (
-      inSelectedModule(lecture)
-      && lecture.subjectId === subjectId
-      && (branchId === null || lecture.branch === branchId)
-    ))
-    .sort((firstLecture, secondLecture) => firstLecture.order - secondLecture.order);
+  return catalog.filter(lecture => (
+    inSelectedModule(lecture)
+    && lecture.subjectId === subjectId
+    && (branchId === null || lecture.branch === branchId)
+  ));
 }
 
 function createLibraryOption(title, count, handleClick) {
-  const button = document.createElement("button");
-  const optionTitle = document.createElement("span");
-  const optionCount = document.createElement("span");
-
-  button.type = "button";
-  button.className = "library-option";
-  optionTitle.className = "library-option-title";
-  optionCount.className = "library-option-count";
-  optionTitle.textContent = title;
-  optionCount.textContent = `${count} lectures`;
-
-  button.append(optionTitle, optionCount);
-  button.addEventListener("click", handleClick);
-
-  return button;
+  return createOptionButton(title, `${count} ${count === 1 ? "lecture" : "lectures"}`, handleClick);
 }
 
 function displayOptions(title, hasParent) {
@@ -152,7 +136,8 @@ function displayBranches() {
 
 function displayLectures() {
   const branchTitle = selectedBranch ? ` / ${selectedBranch.title}` : "";
-  const lectures = getLectures(selectedSubject.id, selectedBranch?.id ?? null);
+  const lectures = getLectures(selectedSubject.id, selectedBranch?.id ?? null)
+    .sort((first, second) => first.order - second.order);
 
   let subjectPath = selectedSubject.title;
   if (selectedModule) {

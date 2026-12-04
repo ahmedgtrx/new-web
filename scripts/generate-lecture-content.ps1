@@ -29,10 +29,19 @@ function Copy-FigureAsset($assetPath) {
 }
 
 [void][System.IO.Directory]::CreateDirectory($outputFolder)
+$generated = 0
+$preserved = 0
 foreach ($entry in $catalog.lectures) {
+    if ($entry.id -notmatch '^[a-z0-9-]+$') { throw "Invalid lecture ID: $($entry.id)" }
     $sourcePath = Join-Path $SourceFolder $entry.file
+    $outputFile = Join-Path $outputFolder "$($entry.id).js"
+    if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf) -and
+        (Test-Path -LiteralPath $outputFile -PathType Leaf)) {
+        $preserved++
+        continue
+    }
     $lecture = Get-Content -Raw -Encoding utf8 -LiteralPath $sourcePath | ConvertFrom-Json
-    if ($lecture.id -ne $entry.id -or $entry.id -notmatch '^[a-z0-9-]+$') {
+    if ($lecture.id -ne $entry.id) {
         throw "Unexpected lecture ID in $sourcePath"
     }
 
@@ -71,9 +80,9 @@ foreach ($entry in $catalog.lectures) {
         blocks = @($blocks)
     }
     $json = $data | ConvertTo-Json -Depth 12 -Compress
-    $outputFile = Join-Path $outputFolder "$($entry.id).js"
     [System.IO.File]::WriteAllText($outputFile, "window.lectureData = $json;`n", $utf8)
+    $generated++
 }
 
-Write-Output "Generated $($catalog.lectures.Count) lecture files."
+Write-Output "Generated $generated lecture files. Preserved $preserved bundled lectures without source files."
 Write-Output "Copied $($copiedAssets.Count) referenced figure files."

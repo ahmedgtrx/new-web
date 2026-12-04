@@ -56,18 +56,6 @@ function createLecturePanel() {
     if (event.source !== frame.contentWindow) return;
     if (event.data?.lecturePanel === "close") close.click();
   });
-  // Back button: the history entry is already gone, so just close the panel.
-  // Forward button: the entry comes back, so bring the same passage up again. The passage
-  // travels in the history state, so Forward still works after a reload empties memory.
-  window.addEventListener("popstate", event => {
-    if (event.state?.lecturePanel) {
-      const citation = event.state.citation ?? lecturePanelCitation;
-      if (citation) openLecturePanel(citation, { fromHistory: true });
-      return;
-    }
-    lecturePanelOpenedFromHistory = false;
-    closeLecturePanel();
-  });
   document.body.append(panel);
   lecturePanel = panel;
   lecturePanelFrame = frame;
@@ -100,10 +88,18 @@ function openLecturePanel(citation, { fromHistory = false } = {}) {
   }
 }
 
-// A reload keeps the history entry but not the open dialog, so land on the passage again
-// when the current entry is a panel entry: that is what makes Forward work after a reload.
-const restoredLecturePanel = history.state?.lecturePanel ? history.state.citation : null;
-if (restoredLecturePanel) openLecturePanel(restoredLecturePanel, { fromHistory: true });
+function restoreLecturePanel(state) {
+  if (state?.lecturePanel) {
+    const citation = state.citation ?? lecturePanelCitation;
+    if (citation) openLecturePanel(citation, { fromHistory: true });
+    return;
+  }
+  lecturePanelOpenedFromHistory = false;
+  closeLecturePanel();
+}
+
+window.addEventListener("popstate", event => restoreLecturePanel(event.state));
+restoreLecturePanel(history.state);
 
 function createCitations(question) {
   if (!Array.isArray(question.citations) || question.citations.length === 0) return null;
@@ -182,27 +178,15 @@ function renderWrittenQuestion(question, index) {
   return card;
 }
 
-function loadPracticeQuestions(semester) {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = `content/${semester}/mcqs.js`;
-    script.addEventListener("load", () => {
-      if (Array.isArray(window.practiceQuestions)) {
-        resolve(window.practiceQuestions);
-        return;
-      }
+async function loadPracticeQuestions(semester) {
+  await loadScript(`content/${semester}/mcqs.js`);
+  if (Array.isArray(window.practiceQuestions)) return window.practiceQuestions;
 
-      const legacyBank = window.lectureMcqs;
-      if (!legacyBank || typeof legacyBank !== "object" || Array.isArray(legacyBank)) {
-        reject(new Error("Invalid MCQ bank."));
-        return;
-      }
-
-      resolve(Object.entries(legacyBank).flatMap(([lectureId, questions]) =>
-        questions.map(question => ({ ...question, lectureIds: [lectureId] }))
-      ));
-    });
-    script.addEventListener("error", reject);
-    document.head.append(script);
-  });
+  const legacyBank = window.lectureMcqs;
+  if (!legacyBank || typeof legacyBank !== "object" || Array.isArray(legacyBank)) {
+    throw new Error("Invalid MCQ bank.");
+  }
+  return Object.entries(legacyBank).flatMap(([lectureId, questions]) =>
+    questions.map(question => ({ ...question, lectureIds: [lectureId] }))
+  );
 }

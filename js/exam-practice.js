@@ -25,16 +25,7 @@ function createTopicSection(topic, questions, startIndex = 0, renderItem = rende
 }
 
 function createTopicPanel(topic, questionCount, onClick) {
-  const panel = document.createElement("button");
-  const title = createTextElement("span", topic);
-  const count = createTextElement("span", `${questionCount} ${questionCount === 1 ? "question" : "questions"}`);
-  panel.type = "button";
-  panel.className = "library-option";
-  title.className = "library-option-title";
-  count.className = "library-option-count";
-  panel.append(title, count);
-  panel.addEventListener("click", () => onClick(panel));
-  return panel;
+  return createOptionButton(topic, `${questionCount} ${questionCount === 1 ? "question" : "questions"}`, onClick);
 }
 
 function displayTopicPanels(groups, collections = []) {
@@ -81,6 +72,17 @@ function displayTopicPanels(groups, collections = []) {
       emptyMessage);
   }
 
+  function addSubtopicPanel(title, count, createPanels) {
+    const topicPanel = createTopicPanel(title, count, () => showSubtopics(examTopicTitle));
+    const panels = createPanels(showSubtopics);
+
+    function showSubtopics(focus) {
+      showPanels(panels, title, () => showTopics(topicPanel), focus);
+    }
+
+    topicPanels.push(topicPanel);
+  }
+
   for (const collection of collections) {
     const { title, questions, subpanels } = collection;
     if (!subpanels) {
@@ -88,12 +90,9 @@ function displayTopicPanels(groups, collections = []) {
       continue;
     }
 
-    const topicPanel = createTopicPanel(title, questions.length, () => showSubpanels(examTopicTitle));
-    const panels = subpanels.map(panel => createCollectionPanel(panel, showSubpanels, "← Back to subtopics"));
-    function showSubpanels(focus) {
-      showPanels(panels, title, () => showTopics(topicPanel), focus);
-    }
-    topicPanels.push(topicPanel);
+    addSubtopicPanel(title, questions.length, back =>
+      subpanels.map(panel => createCollectionPanel(panel, back, "← Back to subtopics"))
+    );
   }
 
   for (const [topic, questions] of groups) {
@@ -112,45 +111,33 @@ function displayTopicPanels(groups, collections = []) {
       subtopics.get(subtopic).push(question);
     }
 
-    const topicPanel = createTopicPanel(topic, questions.length, () => showSubtopics(examTopicTitle));
     const sortedSubtopics = [...subtopics].sort(([, first], [, second]) =>
       (first[0].subtopicOrder ?? Number.MAX_SAFE_INTEGER) - (second[0].subtopicOrder ?? Number.MAX_SAFE_INTEGER)
     );
-    const subtopicPanels = sortedSubtopics.map(([subtopic, items]) =>
-      createQuestionPanel(subtopic, `${topic} / ${subtopic}`, items, "← Back to subtopics", showSubtopics)
-    );
-    if (writtenQuestions.length > 0) {
-      subtopicPanels.push(createQuestionPanel(
-        "Written", `${topic} / Written`, writtenQuestions, "← Back to subtopics", showSubtopics, renderWrittenQuestion
-      ));
-    }
-
-    function showSubtopics(focus) {
-      showPanels(subtopicPanels, topic, () => showTopics(topicPanel), focus);
-    }
-
-    topicPanels.push(topicPanel);
+    addSubtopicPanel(topic, questions.length, back => {
+      const panels = sortedSubtopics.map(([subtopic, items]) =>
+        createQuestionPanel(subtopic, `${topic} / ${subtopic}`, items, "← Back to subtopics", back)
+      );
+      if (writtenQuestions.length > 0) {
+        panels.push(createQuestionPanel(
+          "Written", `${topic} / Written`, writtenQuestions, "← Back to subtopics", back, renderWrittenQuestion
+        ));
+      }
+      return panels;
+    });
   }
 
   examTopicBack.onclick = () => goBack?.();
   showTopics();
 }
 
-function loadSeparateExamQuestions(file) {
-  if (!file) return Promise.resolve([]);
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = file;
-    script.addEventListener("load", () => {
-      if (Array.isArray(window.separateExamQuestions)) {
-        resolve(window.separateExamQuestions);
-      } else {
-        reject(new Error("Invalid separate exam bank."));
-      }
-    });
-    script.addEventListener("error", reject);
-    document.head.append(script);
-  });
+async function loadSeparateExamQuestions(file) {
+  if (!file) return [];
+  await loadScript(file);
+  if (!Array.isArray(window.separateExamQuestions)) {
+    throw new Error("Invalid separate exam bank.");
+  }
+  return window.separateExamQuestions;
 }
 
 async function openExamPractice() {
@@ -196,42 +183,45 @@ async function openExamPractice() {
     examTopicBack.hidden = true;
     examTopicTitle.hidden = true;
     const configuredPanels = showTopics ? panelConfig?.topics : panelConfig?.stages?.[selectedExam.dataset.exam];
-    if (configuredPanels) {
-      const filterByPriority = !showTopics && highPriority.checked;
+    const filterByPriority = !showTopics && highPriority.checked;
 
-      function resolvePanel(panel) {
-        return {
-          ...panel,
-          questions: panel.questionIds
-            .map(id => questionsById.get(id))
-            .filter(question => question && (!filterByPriority ||
-              (panel.examBadge !== null && question.priority === "high")))
-        };
-      }
+    function resolvePanel(panel) {
+      return {
+        ...panel,
+        questions: panel.questionIds
+          .map(id => questionsById.get(id))
+          .filter(question => question && (!filterByPriority ||
+            (panel.examBadge !== null && question.priority === "high")))
+      };
+    }
 
-      function hasQuestions(panel) {
-        return panel.questions.length || (!filterByPriority && panel.emptyMessage);
-      }
+    function hasQuestions(panel) {
+      return panel.questions.length || (!filterByPriority && panel.emptyMessage);
+    }
 
-      const panels = configuredPanels.map(panel => {
-        if (!panel.subpanels) return resolvePanel(panel);
-        const subpanels = panel.subpanels.map(resolvePanel).filter(hasQuestions);
-        const questions = [...new Set(subpanels.flatMap(subpanel => subpanel.questions))];
-        return { ...panel, questions, subpanels };
-      }).filter(hasQuestions);
+    const panels = (configuredPanels ?? []).map(panel => {
+      if (!panel.subpanels) return resolvePanel(panel);
+      const subpanels = panel.subpanels.map(resolvePanel).filter(hasQuestions);
+      const questions = [...new Set(subpanels.flatMap(subpanel => subpanel.questions))];
+      return { ...panel, questions, subpanels };
+    }).filter(hasQuestions);
+
+    if (configuredPanels && !showTopics) {
       if (panels.length) {
         examStatus.textContent = "";
         displayTopicPanels(new Map(), panels);
       } else {
         examQuestions.replaceChildren();
-        examStatus.textContent = showTopics ? "No questions for this module yet." : "No matching questions for this exam.";
+        examStatus.textContent = "No matching questions for this exam.";
       }
       return;
     }
 
     const groups = new Map();
+    const configuredTopicIds = new Set(panels.flatMap(panel => panel.questions.map(question => question.id)));
     for (const question of moduleQuestions) {
       if (showTopics) {
+        if (configuredTopicIds.has(question.id)) continue;
         if (!question.showInExamPractice && !question.showAsWritten && !question.examStages?.length) continue;
       } else {
         if (!question.examStages?.includes(selectedExam.dataset.exam)) continue;
@@ -243,15 +233,16 @@ async function openExamPractice() {
     }
 
     examQuestions.replaceChildren();
-    if (groups.size === 0) {
-      const priority = highPriority.checked ? "high-priority " : "";
-      examStatus.textContent = `No ${priority}${selectedExam.textContent.toLowerCase()} questions for this module yet.`;
+    if (groups.size === 0 && panels.length === 0) {
+      const priority = filterByPriority ? "high-priority " : "";
+      examStatus.textContent = showTopics ? "No questions for this module yet." :
+        `No ${priority}${selectedExam.textContent.toLowerCase()} questions for this module yet.`;
       return;
     }
 
     examStatus.textContent = "";
     if (showTopics) {
-      displayTopicPanels(groups);
+      displayTopicPanels(groups, panels);
       return;
     }
 
@@ -267,7 +258,7 @@ async function openExamPractice() {
     return;
   }
 
-  topicButton.hidden = !(panelConfig ? panelConfig.topics : hasTopicPractice);
+  topicButton.hidden = !(panelConfig?.topics || hasTopicPractice);
   for (const button of examButtons) {
     button.addEventListener("click", () => {
       if (selectedExam === button) return;
