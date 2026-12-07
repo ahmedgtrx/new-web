@@ -6,3 +6,34 @@ async function loadCatalog(semester) {
   }
   return catalog;
 }
+
+function readLectureCompletion() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem("rxflow-lectures")) ?? []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveLectureCompletion(completed) {
+  try {
+    localStorage.setItem("rxflow-lectures", JSON.stringify([...completed]));
+  } catch {
+    // Completion still updates in the current view.
+  }
+}
+
+function createLectureCompletion(id, title, completed, onChange) {
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.dataset.lectureId = id;
+  checkbox.checked = completed.has(id);
+  checkbox.setAttribute("aria-label", `Mark ${title} complete`);
+  checkbox.addEventListener("change", () => {
+    if (checkbox.checked) completed.add(id);
+    else completed.delete(id);
+    saveLectureCompletion(completed);
+    onChange?.(checkbox.checked);
+  });
+  return checkbox;
+}

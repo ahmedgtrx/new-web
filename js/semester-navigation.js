@@ -10,8 +10,17 @@ function isSupportedSemester(semester) {
 }
 
 function getSelectedSemester() {
-  const requestedSemester = new URLSearchParams(location.search).get("semester");
-  return isSupportedSemester(requestedSemester) ? requestedSemester : defaultSemester;
+  const params = new URLSearchParams(location.search);
+  const lectureId = params.get("id") ?? params.get("from");
+  const requestedSemester = params.get("semester") ?? lectureId?.split("-")[0];
+  if (isSupportedSemester(requestedSemester)) return requestedSemester;
+  try {
+    const preferred = localStorage.getItem("rxflow-semester");
+    if (isSupportedSemester(preferred)) return preferred;
+  } catch {
+    // Use the default semester.
+  }
+  return defaultSemester;
 }
 
 function populateSemesterSelect(select, semester) {
@@ -29,11 +38,13 @@ function setNavigationSemester(semester) {
     const page = link.getAttribute("href").split("?")[0];
     link.href = `${page}?semester=${semester}`;
   }
+  const brand = document.querySelector(".app-brand");
+  if (brand) brand.href = `index.html?semester=${semester}#landing`;
 }
 
 
 const navigationIcons = {
-  "index.html": {
+  "home.html": {
     label: "Home",
     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M9.5 20v-5.5h5V20"/></svg>'
   },
@@ -45,6 +56,16 @@ const navigationIcons = {
     label: "News",
     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h12v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5z"/><path d="M16 8h3a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2"/><path d="M7 9h6M7 13h6M7 17h4"/></svg>'
   }
+};
+
+navigationIcons["profile.html"] = {
+  label: "Profile",
+  svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>'
+};
+
+const themeIcons = {
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19.6 15A8.5 8.5 0 0 1 9 4.4 8.5 8.5 0 1 0 19.6 15Z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>'
 };
 
 function applyNavigationIcons() {
@@ -78,9 +99,93 @@ function renderModuleViewSwitch(container, { semester, moduleId, active }) {
     link.title = view.label;
     if (view.key === active) link.setAttribute("aria-current", "page");
     link.innerHTML = view.svg;
+    link.append(document.createTextNode(view.label === "Exam practice" ? "MCQs" : view.label));
     container.append(link);
   }
 }
 
+initializeAppShell();
 setNavigationSemester(getSelectedSemester());
 applyNavigationIcons();
+
+
+function setNightMode(enabled) {
+  document.documentElement.dataset.theme = enabled ? "night" : "paper";
+  const button = document.getElementById("night-toggle");
+  if (button) {
+    button.setAttribute("aria-pressed", String(enabled));
+    button.setAttribute("aria-label", enabled ? "Switch to day mode" : "Switch to night mode");
+    button.innerHTML = enabled ? themeIcons.sun : themeIcons.moon;
+  }
+  const preference = document.getElementById("profile-night");
+  if (preference) preference.checked = enabled;
+  try {
+    localStorage.setItem("rxflow-night-mode", JSON.stringify(enabled));
+  } catch {
+    // Theme still applies when storage is unavailable.
+  }
+}
+
+function initializeAppShell() {
+  let night = false;
+  try {
+    night = localStorage.getItem("rxflow-night-mode") === "true";
+  } catch {
+    // Use the default theme.
+  }
+
+  if (new URLSearchParams(location.search).has("embed")) {
+    document.body.classList.add("embedded");
+    setNightMode(night);
+    return;
+  }
+
+  const nav = document.querySelector(".page-navigation");
+  if (!nav) return;
+
+  const profile = document.createElement("a");
+  profile.className = "navigation-link";
+  profile.href = "profile.html";
+  profile.textContent = "Profile";
+  if (document.body.classList.contains("profile-app")) profile.setAttribute("aria-current", "page");
+  nav.append(profile);
+
+  const header = document.createElement("header");
+  header.className = "app-header";
+  header.innerHTML = `
+    <div class="header-inner">
+      <a class="app-brand" href="index.html" aria-label="RxFlow landing page">
+        <span aria-hidden="true">Rx</span> RxFlow
+      </a>
+      <div class="header-actions">
+        <div class="header-semester"></div>
+        <button type="button" id="night-toggle" class="night-toggle"></button>
+      </div>
+    </div>`;
+  const skip = document.createElement("a");
+  skip.href = "#main";
+  skip.className = "skip-link";
+  skip.textContent = "Skip to content";
+  document.body.prepend(skip, header);
+
+  const semesterControls = header.querySelector(".header-semester");
+  let select = document.querySelector("main select.semester-select");
+  if (select) {
+    const label = document.querySelector(`label[for="${select.id}"]`);
+    if (label) semesterControls.append(label);
+  } else {
+    select = document.createElement("select");
+    select.className = "semester-select";
+    select.setAttribute("aria-label", "Semester");
+    populateSemesterSelect(select, getSelectedSemester());
+    select.addEventListener("change", () => {
+      const page = document.body.classList.contains("profile-app") ? "profile.html" : "library.html";
+      location.href = `${page}?semester=${select.value}`;
+    });
+  }
+  semesterControls.append(select);
+
+  const themeButton = header.querySelector("#night-toggle");
+  themeButton.addEventListener("click", () => setNightMode(themeButton.getAttribute("aria-pressed") !== "true"));
+  setNightMode(night);
+}

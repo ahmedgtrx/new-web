@@ -3,53 +3,35 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>study go</title>
-    <link rel="stylesheet" href="css/style.css">
+    <title>RxFlow</title>
+    <link rel="stylesheet" href="css/landing.css">
+    <script src="js/landing.js" defer></script>
   </head>
   <body>
-    <main>
-      <nav class="page-navigation" aria-label="Main navigation">
-        <a class="navigation-link active" href="index.html" aria-current="page">Home</a>
-        <a class="navigation-link" href="library.html">Library</a>
-        <a class="navigation-link" href="news.html">News</a>
-      </nav>
-      <div class="schedule-toolbar">
-        <h1 id="schedule-heading">Semester 402</h1>
-        <label for="schedule-semester">Semester</label>
-        <select id="schedule-semester" class="semester-select"></select>
-      </div>
-        <section>
-            <div id="schedule-controls" class="schedule-controls"></div>
-            <p id="schedule-status" class="schedule-status" role="status">Loading schedule…</p>
-            <div class="calendar-scroll">
-              <div id="week-calendar" class="week-calendar">
-                <div id="calendar-days" class="calendar-days"></div>
-                <div id="calendar-body" class="calendar-body"></div>
-              </div>
-            </div>
-        </section>
-        <section>
-          <h2>Assignments</h2>
-          <ul id="active-assignments"></ul>
-          <details>
-            <summary>Completed ✅</summary>
-            <ul id="completed-assignments"></ul>
-          </details>
-        </section>
-    </main>
-    <dialog id="schedule-event-details" class="schedule-event-details" aria-labelledby="schedule-event-title">
-      <h2 id="schedule-event-title"></h2>
-      <p id="schedule-event-time"></p>
-      <p id="schedule-event-location" hidden></p>
-      <form method="dialog">
-        <button class="segment-button" autofocus>Close</button>
-      </form>
-    </dialog>
-    <script src="js/page-utils.js"></script>
-    <script src="js/semester-navigation.js"></script>
-    <script src="js/schedule-loader.js"></script>
-    <script src="js/assignments-loader.js"></script>
-    <script src="js/assignments.js"></script>
-    <script src="js/schedule.js"></script>
+    <div class="landing">
+      <header class="landing-top">
+        <a class="landing-wordmark" href="./" aria-label="RxFlow">
+          <svg viewBox="0 0 30 20" width="27" height="18" fill="none" aria-hidden="true">
+            <path d="M15 10C11 4 3 3 3 10s8 6 12 0 12-7 12 0-8 6-12 0Z" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+          <span>RxFlow<span class="wordmark-period">.</span></span>
+        </a>
+        <span class="landing-student">Built for medical students.</span>
+      </header>
+      <main class="premium-hero">
+        <div class="premium-copy">
+          <p class="hero-kicker">YOUR CALM STUDY SPACE</p>
+          <h1>Medicine is complex.<br><em>Studying shouldn’t be.</em></h1>
+          <p class="hero-description">Lectures, schedules, assignments and updates, all in one place. Less searching. More learning.</p>
+          <a class="premium-cta" href="home.html">Find your flow</a>
+          <p class="hero-credit">Made by a medical student, for medical students.</p>
+        </div>
+        <img class="premium-visual" src="assets/rxflow-illustration.jpeg" width="1280" height="720" alt="Hand-drawn study resources flowing through RxFlow to a student wearing headphones.">
+      </main>
+      <footer class="premium-footer">
+        <strong>RxFlow<span class="wordmark-period">.</span></strong>
+        <span>Everything in its flow.</span>
+      </footer>
+    </div>
   </body>
 </html>

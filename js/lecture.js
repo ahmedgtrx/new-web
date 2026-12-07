@@ -34,7 +34,7 @@ function setupLectureViews(semester, lectureId) {
         status.textContent = "No MCQs for this lecture yet.";
         return;
       }
-      const items = questions.map(renderQuestion);
+      const items = questions.map((question, index) => renderQuestion(question, index));
       mcqPanel.replaceChildren(...items);
     } catch {
       status.textContent = "MCQs could not be loaded.";
@@ -181,7 +181,7 @@ function renderBlock(block) {
 
 async function showLecture(lecture, semester) {
   lectureTitle.textContent = lecture.title;
-  document.title = `${lecture.title} | Study Go`;
+  document.title = `${lecture.title} | RxFlow`;
   lectureBack.href = `library.html?from=${encodeURIComponent(lecture.id)}`;
 
   try {
@@ -235,6 +235,16 @@ async function openLecture() {
   if (!lecture) {
     lectureStatus.textContent = "Lecture not found.";
     return;
+  }
+  const completion = document.getElementById("lecture-completion");
+  if (!document.body.classList.contains("embedded")) {
+    const completed = readLectureCompletion();
+    const text = createTextElement("span", completed.has(lecture.id) ? "Completed" : "Mark as complete");
+    const checkbox = createLectureCompletion(lecture.id, lecture.title, completed, checked => {
+      text.textContent = checked ? "Completed" : "Mark as complete";
+    });
+    completion.append(checkbox, text);
+    completion.hidden = false;
   }
   showLecture(lecture, semester);
   setupLectureViews(semester, lecture.id);

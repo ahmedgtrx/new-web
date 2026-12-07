@@ -1,209 +1,250 @@
-const libraryOptions = document.getElementById("library-options");
-const libraryLectures = document.getElementById("library-lectures");
-const libraryPath = document.getElementById("library-path");
-const libraryBack = document.getElementById("library-back");
-const libraryViewSwitch = document.getElementById("library-view-switch");
-const semesterSelect = document.getElementById("library-semester");
-const params = new URLSearchParams(location.search);
-const returnId = params.get("from");
-const requestedSemester = params.get("semester") ?? returnId?.split("-")[0];
-const semester = isSupportedSemester(requestedSemester) ? requestedSemester : defaultSemester;
-setNavigationSemester(semester);
+(() => {
+  const params = new URLSearchParams(location.search);
+  const semester = getSelectedSemester();
+  const semesterSelect = document.getElementById("library-semester");
+  const status = document.getElementById("library-status");
+  const moduleList = document.getElementById("library-modules");
+  const semesterProgress = document.getElementById("library-progress");
+  const progressText = document.getElementById("library-progress-text");
+  const progressBar = document.getElementById("library-progress-bar");
+  const progressPercent = document.getElementById("library-percent");
+  const quiz = document.getElementById("module-quiz");
+  const completed = readLectureCompletion();
+  const progressUpdates = [];
+  let practiceRequest;
 
-let selectedSubject = null;
-let selectedBranch = null;
-let selectedModule = null;
-let catalog = [];
-let catalogSubjects = [];
+  populateSemesterSelect(semesterSelect, semester);
+  semesterSelect.addEventListener("change", () => {
+    location.href = `library.html?semester=${semesterSelect.value}`;
+  });
 
-function getGroups(lectures, field) {
-  const groups = new Map();
-  for (const lecture of lectures) {
-    const group = lecture[field];
-    groups.set(group.id, group);
-  }
-  return [...groups.values()].sort((first, second) => first.order - second.order);
-}
-
-function inSelectedModule(lecture) {
-  return selectedModule === null || lecture.module?.id === selectedModule.id;
-}
-
-function getLectures(subjectId, branchId = null) {
-  return catalog.filter(lecture => (
-    inSelectedModule(lecture)
-    && lecture.subjectId === subjectId
-    && (branchId === null || lecture.branch === branchId)
-  ));
-}
-
-function createLibraryOption(title, count, handleClick) {
-  return createOptionButton(title, `${count} ${count === 1 ? "lecture" : "lectures"}`, handleClick);
-}
-
-function displayOptions(title, hasParent) {
-  selectedSubject = null;
-  selectedBranch = null;
-  libraryPath.textContent = title;
-  libraryBack.hidden = !hasParent;
-  libraryOptions.hidden = false;
-  libraryLectures.hidden = true;
-  libraryOptions.textContent = "";
-  libraryLectures.textContent = "";
-}
-
-function displayModules() {
-  selectModule(null);
-  displayOptions("Modules", false);
-
-  for (const module of getGroups(catalog, "module")) {
-    const count = catalog.filter(lecture => lecture.module.id === module.id).length;
-    libraryOptions.append(createLibraryOption(module.title, count, () => openModule(module)));
-  }
-}
-
-function selectModule(module) {
-  selectedModule = module;
-  libraryViewSwitch.hidden = module === null;
-  // Back on the module list the switch has no module to link to, so drop the
-  // old links instead of leaving the previous module's pair behind.
-  if (module) {
-    renderModuleViewSwitch(libraryViewSwitch, { semester, moduleId: module.id, active: "lectures" });
-  } else {
-    libraryViewSwitch.replaceChildren();
-  }
-}
-
-function openModule(module) {
-  selectModule(module);
-  const subjects = getSubjects();
-  if (subjects.length === 1) {
-    openSubject(subjects[0]);
-  } else {
-    displaySubjects();
-  }
-}
-
-function getSubjects() {
-  if (!selectedModule && catalogSubjects.length > 0) {
-    return catalogSubjects;
+  function groupLectures(lectures, getGroup) {
+    const groups = new Map();
+    for (const lecture of lectures) {
+      const group = getGroup(lecture);
+      if (!groups.has(group.id)) groups.set(group.id, { ...group, lectures: [] });
+      groups.get(group.id).lectures.push(lecture);
+    }
+    return [...groups.values()].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   }
 
-  return getGroups(catalog.filter(inSelectedModule), "subject").map(subject =>
-    catalogSubjects.find(definition => definition.id === subject.id) ?? subject
-  );
-}
-
-function displaySubjects() {
-  displayOptions(selectedModule?.title ?? "Subjects", selectedModule !== null);
-
-  for (const subject of getSubjects()) {
-    const count = getLectures(subject.id).length;
-    const option = createLibraryOption(subject.title, count, () => openSubject(subject));
-
-    libraryOptions.append(option);
+  function countCompleted(lectures) {
+    return lectures.filter(lecture => completed.has(lecture.id)).length;
   }
-}
 
-function openSubject(subject) {
-  selectedSubject = subject;
-  if (subject.branches) {
-    displayBranches();
-  } else {
-    displayLectures();
+  function completionPercent(count, total) {
+    return total ? Math.round(count / total * 100) : 0;
   }
-}
 
-function displayBranches() {
-  selectedBranch = null;
-  libraryPath.textContent = selectedSubject.title;
-  libraryBack.hidden = false;
-  libraryOptions.hidden = false;
-  libraryLectures.hidden = true;
-  libraryOptions.textContent = "";
-  libraryLectures.textContent = "";
+  function recordProgress(lectures, write) {
+    progressUpdates.push(() => write(countCompleted(lectures), lectures.length));
+  }
 
-  for (const branch of selectedSubject.branches) {
-    const count = getLectures(selectedSubject.id, branch.id).length;
-    const option = createLibraryOption(branch.title, count, () => {
-      selectedBranch = branch;
-      displayLectures();
+  function updateProgress() {
+    for (const update of progressUpdates) update();
+  }
+
+  function createDisclosure(title, count, groupName, description) {
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    const heading = createTextElement("span", title);
+    const counter = createTextElement("span", count);
+    const copy = document.createElement("span");
+    const content = document.createElement("div");
+    details.name = groupName;
+    heading.className = "outline-title";
+    counter.className = "outline-count";
+    copy.className = "outline-copy";
+    content.className = "outline-content";
+    copy.append(heading);
+    if (description) copy.append(createTextElement("small", description));
+    summary.append(copy, counter);
+    details.append(summary, content);
+    return { details, content, counter };
+  }
+
+  function createLectureList(lectures) {
+    const list = document.createElement("ul");
+    list.className = "outline-lectures";
+    for (const lecture of [...lectures].sort((a, b) => a.order - b.order)) {
+      const item = document.createElement("li");
+      const link = createTextElement("a", lecture.title);
+      link.href = `lecture.html?id=${encodeURIComponent(lecture.id)}`;
+      item.append(createLectureCompletion(lecture.id, lecture.title, completed, updateProgress), link);
+      list.append(item);
+    }
+    return list;
+  }
+
+  function createSubject(subject, moduleId, returnLecture) {
+    const row = createDisclosure(subject.title, "", `subjects-${moduleId}`);
+    row.details.open = subject.lectures.some(lecture => lecture.id === returnLecture?.id);
+    recordProgress(subject.lectures, (count, total) => { row.counter.textContent = `${count}/${total}`; });
+    if (subject.branches?.length) {
+      for (const branch of subject.branches) {
+        const lectures = subject.lectures.filter(lecture => lecture.branch === branch.id);
+        const branchRow = createDisclosure(branch.title, "", `branches-${subject.id}`);
+        branchRow.details.open = lectures.some(lecture => lecture.id === returnLecture?.id);
+        recordProgress(lectures, (count, total) => { branchRow.counter.textContent = `${count}/${total}`; });
+        branchRow.content.append(createLectureList(lectures));
+        row.content.append(branchRow.details);
+      }
+      const uncategorized = subject.lectures.filter(lecture => !subject.branches.some(branch => branch.id === lecture.branch));
+      if (uncategorized.length) row.content.append(createLectureList(uncategorized));
+    } else {
+      row.content.append(createLectureList(subject.lectures));
+    }
+    return row.details;
+  }
+
+  function loadModuleQuestions() {
+    if (!practiceRequest) {
+      practiceRequest = loadPracticeQuestions(semester).catch(error => {
+        practiceRequest = undefined;
+        throw error;
+      });
+    }
+    return practiceRequest;
+  }
+
+  function createModule(module, returnLecture) {
+    const row = createDisclosure(module.title, "", "modules", `${module.subjects.length} ${module.subjects.length === 1 ? "subject" : "subjects"} · ${module.lectures.length} lectures`);
+    row.details.className = "module-outline";
+    recordProgress(module.lectures, (count, total) => { row.counter.textContent = `${completionPercent(count, total)}%`; });
+
+    const switcher = document.createElement("div");
+    switcher.className = "segmented-control module-switch";
+    switcher.setAttribute("role", "group");
+    switcher.setAttribute("aria-label", `${module.title} content`);
+    const lecturesButton = createTextElement("button", `Lectures ${module.lectures.length}`);
+    const practiceButton = createTextElement("button", "MCQs");
+    for (const [button, icon] of [[lecturesButton, moduleViewIcons.lectures], [practiceButton, moduleViewIcons.examPractice]]) {
+      button.type = "button";
+      button.className = "segment-button";
+      button.insertAdjacentHTML("afterbegin", icon);
+      switcher.append(button);
+    }
+
+    const lecturesPanel = document.createElement("div");
+    const practicePanel = document.createElement("div");
+    practicePanel.className = "practice-setup";
+    for (const subject of module.subjects) {
+      lecturesPanel.append(createSubject(subject, module.id, returnLecture));
+    }
+    row.content.append(switcher, lecturesPanel, practicePanel);
+
+    let setupReady = false;
+    const lectureIds = new Set(module.lectures.map(lecture => lecture.id));
+    async function loadPractice() {
+      if (setupReady) return;
+      practicePanel.textContent = "Loading practice…";
+      try {
+        const bank = await loadModuleQuestions();
+        if (setupReady) return;
+        const records = bank.filter(question => question.moduleId
+          ? question.moduleId === module.id
+          : question.lectureIds?.some(id => lectureIds.has(id)));
+        const questions = records.filter(isSessionQuestion);
+        practiceButton.lastChild.textContent = `MCQs ${questions.length}`;
+        displayPracticeSetup(practicePanel, questions, module.title, quiz, () => {
+          semesterProgress.hidden = moduleList.hidden = false;
+          practiceButton.focus();
+          if (history.state?.moduleQuiz) history.back();
+        }, () => {
+          history.pushState({ moduleQuiz: true }, "", `?${new URLSearchParams({
+            semester, module: module.id, view: "mcqs"
+          })}#practice`);
+          semesterProgress.hidden = moduleList.hidden = true;
+        });
+        if (!module.subjectFallback) {
+          const examLink = createTextElement("a", "Exam banks and written practice");
+          examLink.className = "study-link";
+          examLink.href = `exam-practice.html?${new URLSearchParams({ semester, module: module.id })}`;
+          practicePanel.append(examLink);
+        }
+        setupReady = true;
+      } catch {
+        practicePanel.textContent = "Practice could not be loaded.";
+        const retry = createTextElement("button", "Retry");
+        retry.type = "button";
+        retry.className = "segment-button";
+        retry.addEventListener("click", loadPractice);
+        practicePanel.append(" ", retry);
+      }
+    }
+
+    function selectView(view) {
+      const practice = view === "mcqs";
+      lecturesPanel.hidden = practice;
+      practicePanel.hidden = !practice;
+      for (const [button, active] of [[lecturesButton, !practice], [practiceButton, practice]]) {
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+      if (practice) loadPractice();
+    }
+
+    for (const [button, view] of [[lecturesButton, "lectures"], [practiceButton, "mcqs"]]) {
+      button.addEventListener("click", () => {
+        selectView(view);
+        history.replaceState(null, "", `?${new URLSearchParams({ semester, module: module.id, view })}`);
+      });
+    }
+    row.details.addEventListener("toggle", () => {
+      if (row.details.open) loadPractice();
     });
 
-    libraryOptions.append(option);
+    const requested = params.get("module") === module.id;
+    row.details.open = requested || lectureIds.has(returnLecture?.id);
+    selectView(requested && params.get("view") === "mcqs" ? "mcqs" : "lectures");
+    return row.details;
   }
-}
 
-function displayLectures() {
-  const branchTitle = selectedBranch ? ` / ${selectedBranch.title}` : "";
-  const lectures = getLectures(selectedSubject.id, selectedBranch?.id ?? null)
-    .sort((first, second) => first.order - second.order);
-
-  let subjectPath = selectedSubject.title;
-  if (selectedModule) {
-    subjectPath = selectedModule.title;
-    if (getSubjects().length > 1) {
-      subjectPath += ` / ${selectedSubject.title}`;
+  async function openLibrary() {
+    const catalog = await loadCatalog(semester);
+    const { lectures } = catalog;
+    if (!lectures.length) {
+      status.textContent = `No lectures for Semester ${semester} yet.`;
+      return;
     }
-  }
-  libraryPath.textContent = `${subjectPath}${branchTitle}`;
-  libraryBack.hidden = false;
-  libraryOptions.hidden = true;
-  libraryLectures.hidden = false;
-  libraryLectures.textContent = "";
 
-  for (const lecture of lectures) {
-    const lectureItem = document.createElement("li");
-    const lectureLink = document.createElement("a");
-    lectureItem.className = "library-lecture";
-    lectureLink.href = `lecture.html?id=${encodeURIComponent(lecture.id)}`;
-    lectureLink.textContent = lecture.title;
-    lectureItem.append(lectureLink);
-    libraryLectures.append(lectureItem);
-  }
-}
+    const subjectById = new Map((catalog.subjects ?? []).map(subject => [subject.id, subject]));
+    const getSubject = lecture => subjectById.get(lecture.subjectId) ?? lecture.subject;
+    const groups = groupLectures(lectures, lecture => lecture.module ?? {
+      ...getSubject(lecture),
+      subjectFallback: true
+    });
+    const returnId = params.get("from");
+    const returnLecture = lectures.find(lecture => lecture.id === (catalog.aliases?.[returnId] ?? returnId));
 
-libraryBack.addEventListener("click", () => {
-  if (selectedBranch) {
-    displayBranches();
-  } else if (selectedModule && (!selectedSubject || getSubjects().length === 1)) {
-    displayModules();
-  } else {
-    displaySubjects();
+    recordProgress(lectures, (count, total) => {
+      progressText.textContent = `${count} of ${total} lectures completed`;
+      progressBar.max = total;
+      progressBar.value = count;
+      progressPercent.textContent = `${completionPercent(count, total)}%`;
+    });
+    for (const group of groups) {
+      const subjects = groupLectures(group.lectures, getSubject);
+      moduleList.append(createModule({ ...group, subjects }, returnLecture));
+    }
+    updateProgress();
+    status.hidden = true;
+    semesterProgress.hidden = moduleList.hidden = false;
   }
-});
 
-populateSemesterSelect(semesterSelect, semester);
-semesterSelect.addEventListener("change", () => {
-  location.href = `library.html?semester=${semesterSelect.value}`;
-});
+  openLibrary().catch(() => { status.textContent = "Library could not be loaded."; });
 
-async function openLibrary() {
-  libraryPath.textContent = "Loading library…";
-  const data = await loadCatalog(semester);
-  catalog = data.lectures;
-  catalogSubjects = data.subjects ?? [];
-  if (catalog.length === 0) {
-    displayOptions("No lectures for this semester yet", false);
-    return;
-  }
-  const returnLecture = catalog.find(lecture => lecture.id === returnId);
-  const moduleId = params.get("module");
-  const requestedModule = catalog.find(lecture => lecture.module?.id === moduleId)?.module;
-  if (returnLecture) {
-    selectModule(returnLecture.module ?? null);
-    selectedSubject = getSubjects().find(subject => subject.id === returnLecture.subjectId);
-    selectedBranch = selectedSubject.branches?.find(branch => branch.id === returnLecture.branch) ?? null;
-    displayLectures();
-  } else if (requestedModule) {
-    openModule(requestedModule);
-  } else if (catalog.some(lecture => lecture.module)) {
-    displayModules();
-  } else {
-    displaySubjects();
-  }
-}
+  window.addEventListener("popstate", () => {
+    if (!history.state?.moduleQuiz && !quiz.hidden) quiz.querySelector("button").click();
+  });
 
-openLibrary().catch(() => {
-  libraryPath.textContent = "Library could not be loaded.";
-});
+  window.addEventListener("pageshow", event => {
+    if (!event.persisted) return;
+    completed.clear();
+    for (const id of readLectureCompletion()) completed.add(id);
+    for (const checkbox of moduleList.querySelectorAll("input[data-lecture-id]")) {
+      checkbox.checked = completed.has(checkbox.dataset.lectureId);
+    }
+    updateProgress();
+  });
+})();

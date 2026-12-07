@@ -3,32 +3,36 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Library | Study Go</title>
+    <title>Library | RxFlow</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/rxflow.css">
   </head>
-  <body>
-    <main>
+  <body class="rx-app">
+    <main id="main" class="library-page">
       <nav class="page-navigation" aria-label="Main navigation">
-        <a class="navigation-link" href="index.html">Home</a>
+        <a class="navigation-link" href="home.html">Home</a>
         <a class="navigation-link active" href="library.html" aria-current="page">Library</a>
         <a class="navigation-link" href="news.html">News</a>
       </nav>
-      <h1>Library</h1>
       <label for="library-semester">Semester</label>
       <select id="library-semester" class="semester-select"></select>
-      <section class="library-browser" aria-labelledby="library-path">
-        <div class="library-toolbar">
-          <button id="library-back" class="library-back" type="button" hidden>← Back</button>
-          <h2 id="library-path">Subjects</h2>
-          <div id="library-view-switch" class="segmented-control library-view-switch" role="group" aria-label="Module view" hidden></div>
+      <section id="library-progress" class="rx-panel progress-panel" aria-label="Study progress" hidden>
+        <div>
+          <p class="eyebrow">Study progress</p>
+          <h1 id="library-progress-text">Library</h1>
+          <progress id="library-progress-bar" value="0" max="1" aria-label="Lecture completion"></progress>
         </div>
-        <div id="library-options" class="library-options"></div>
-        <ul id="library-lectures" class="library-lectures" hidden></ul>
+        <strong id="library-percent">0%</strong>
       </section>
+      <p id="library-status" role="status">Loading library…</p>
+      <section id="library-modules" class="rx-panel module-list" aria-label="Library modules" hidden></section>
+      <section id="module-quiz" hidden></section>
     </main>
     <script src="js/page-utils.js"></script>
     <script src="js/semester-navigation.js"></script>
     <script src="js/library-catalog.js"></script>
+    <script src="js/practice.js"></script>
+    <script src="js/module-practice.js"></script>
     <script src="js/library.js"></script>
   </body>
 </html>

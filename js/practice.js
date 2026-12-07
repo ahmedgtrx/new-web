@@ -121,10 +121,12 @@ function createCitations(question) {
   return box;
 }
 
-function renderQuestion(question, index) {
+function renderQuestion(question, index, session) {
   const fieldset = document.createElement("fieldset");
   const legend = createTextElement("legend", `${index + 1}. ${question.question}`);
   const feedback = document.createElement("p");
+  const citations = createCitations(question);
+  const options = [];
   fieldset.className = "mcq-question";
   feedback.className = "mcq-feedback";
   feedback.setAttribute("role", "status");
@@ -132,6 +134,26 @@ function renderQuestion(question, index) {
   const badge = createQuestionBadge(question);
   if (badge) fieldset.append(badge);
 
+  function revealAnswer(value) {
+    if (!question.correctOptionId) {
+      feedback.textContent = question.explanation;
+    } else {
+      const result = value === question.correctOptionId ? "Correct." : "Incorrect.";
+      feedback.textContent = `${result} ${question.explanation ?? ""}`;
+    }
+    if (citations) citations.hidden = false;
+    if (!session) return;
+    for (const input of options) {
+      input.disabled = true;
+      input.checked = input.value === value;
+      input.parentElement.classList.toggle("answer-correct", input.value === question.correctOptionId);
+      input.parentElement.classList.toggle("answer-incorrect",
+        Boolean(question.correctOptionId) && input.checked && input.value !== question.correctOptionId);
+    }
+    if (check) check.hidden = true;
+  }
+
+  let check;
   for (const option of question.options) {
     const label = document.createElement("label");
     const input = document.createElement("input");
@@ -139,25 +161,59 @@ function renderQuestion(question, index) {
     input.name = `question-${index}`;
     input.value = option.id;
     input.addEventListener("change", () => {
-      if (!question.correctOptionId) {
-        feedback.textContent = question.explanation;
-      } else {
-        const result = input.value === question.correctOptionId ? "Correct." : "Incorrect.";
-        feedback.textContent = `${result} ${question.explanation}`;
-      }
-      const box = fieldset.querySelector(".mcq-citations");
-      if (box) box.hidden = false;
+      if (session) check.disabled = false;
+      else revealAnswer(input.value);
     });
     label.append(input, createTextElement("span", option.text));
+    options.push(input);
     fieldset.append(label);
   }
 
+  if (session) {
+    check = createTextElement("button", "Check answer");
+    check.className = "primary-button";
+    check.type = "button";
+    check.disabled = true;
+    check.addEventListener("click", () => {
+      const selected = options.find(input => input.checked);
+      if (!selected) return;
+      revealAnswer(selected.value);
+      session.onAnswer(selected.value);
+    });
+    fieldset.append(check);
+  }
   fieldset.append(feedback);
-  const citations = createCitations(question);
   if (citations) fieldset.append(citations);
+  if (session) {
+    const sources = createQuestionSources(question.sources);
+    if (sources) fieldset.append(sources);
+    if (session.answer !== undefined) revealAnswer(session.answer);
+  }
   return fieldset;
 }
 
+function createQuestionSources(sources) {
+  if (!sources?.length) return null;
+  const details = document.createElement("details");
+  details.className = "question-sources";
+  details.append(createTextElement("summary", "Question sources"));
+  for (const source of sources) {
+    const line = createTextElement("p", [
+      source.file ?? source.label ?? "Source",
+      source.page && `page ${source.page}`,
+      source.question && `question ${source.question}`
+    ].filter(Boolean).join(" · "));
+    if (/^[\w-]+$/.test(source.driveId ?? "")) {
+      const link = createTextElement("a", "Open source");
+      link.href = `https://drive.google.com/open?id=${source.driveId}`;
+      link.target = "_blank";
+      link.rel = "noopener";
+      line.append(" · ", link);
+    }
+    details.append(line);
+  }
+  return details;
+}
 function renderWrittenQuestion(question, index) {
   const card = document.createElement("article");
   card.className = "mcq-question written-question";

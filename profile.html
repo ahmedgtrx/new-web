@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Profile | RxFlow</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/rxflow.css">
+  </head>
+  <body class="rx-app profile-app">
+    <main id="main" class="profile-page">
+      <nav class="page-navigation" aria-label="Main navigation">
+        <a class="navigation-link" href="home.html">Home</a>
+        <a class="navigation-link" href="library.html">Library</a>
+        <a class="navigation-link" href="news.html">News</a>
+      </nav>
+      <header class="profile-hero">
+        <div class="profile-avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+          <img id="profile-avatar" alt="Your profile photo" hidden>
+        </div>
+        <h1>Your profile</h1>
+        <p id="profile-semester-heading"></p>
+        <div class="photo-controls">
+          <label for="profile-photo">Profile photo</label>
+          <input type="file" id="profile-photo" accept="image/*">
+          <button class="segment-button" type="button" id="profile-remove" hidden>Remove</button>
+        </div>
+        <p id="profile-status" role="status"></p>
+      </header>
+      <section class="rx-panel profile-settings" aria-labelledby="preferences-heading">
+        <h2 id="preferences-heading">Preferences</h2>
+        <label class="profile-row">
+          <span><strong>Night mode</strong><small>Use a darker version of RxFlow</small></span>
+          <input type="checkbox" id="profile-night" role="switch">
+        </label>
+        <div class="profile-row">
+          <label for="profile-semester"><strong>Current semester</strong><small>Choose your study semester</small></label>
+          <select id="profile-semester" class="semester-select"></select>
+        </div>
+      </section>
+      <p class="profile-local-note">Your photo and preferences are saved on this device.</p>
+    </main>
+    <script src="js/semester-navigation.js"></script>
+    <script src="js/profile.js"></script>
+  </body>
+</html>
