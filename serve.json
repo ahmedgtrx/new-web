@@ -1,0 +1,13 @@
+{
+  "cleanUrls": false,
+  "rewrites": [
+    { "source": "/home", "destination": "/home.html" },
+    { "source": "/library", "destination": "/library.html" },
+    { "source": "/lecture", "destination": "/lecture.html" },
+    { "source": "/news", "destination": "/news.html" },
+    { "source": "/exams", "destination": "/exams.html" },
+    { "source": "/exam-practice", "destination": "/exam-practice.html" },
+    { "source": "/profile", "destination": "/profile.html" },
+    { "source": "/onboarding", "destination": "/onboarding.html" }
+  ]
+}

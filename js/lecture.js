@@ -256,7 +256,9 @@ async function openLecture() {
   const lectureId = params.get("id");
   const prefix = lectureId?.split("-")[0];
   if (!lectureId) {
-    showMissingLecture(lectureId);
+    // A link with no id at all cannot be resolved. Send the reader back to the
+    // library instead of calling a lecture out of date.
+    location.replace(`library.html?semester=${encodeURIComponent(getSelectedSemester())}`);
     return;
   }
 
