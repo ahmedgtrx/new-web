@@ -1,2 +1,4 @@
 /AGENTS.md
 /.wrangler/
+debug.log
+*.log
