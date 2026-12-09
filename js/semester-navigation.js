@@ -87,18 +87,60 @@ function addExamsNavigationLink() {
   nav.append(link);
 }
 
+const NAV_AVATAR_KEY = "rxflow-avatar";
+
+function readCachedAvatar() {
+  try { return localStorage.getItem(NAV_AVATAR_KEY) || null; } catch { return null; }
+}
+
+function cacheAvatar(url) {
+  try {
+    if (url) localStorage.setItem(NAV_AVATAR_KEY, url);
+    else localStorage.removeItem(NAV_AVATAR_KEY);
+  } catch {
+    // The photo still shows on this page.
+  }
+}
+
+// Swap the photo in only once it has decoded, and never rebuild an image that is
+// already showing the same photo: a new <img> paints blank for a frame, which is
+// the flash. Until the photo is ready the link keeps whatever it is showing.
+function showAvatar(link, photo) {
+  const current = link.querySelector("img.nav-avatar");
+  if (current && current.getAttribute("src") === photo) return;
+  const paint = () => {
+    const shown = link.querySelector("img.nav-avatar");
+    if (shown && shown.getAttribute("src") === photo) return;
+    const img = document.createElement("img");
+    img.className = "nav-avatar";
+    img.alt = "";
+    img.src = photo;
+    link.replaceChildren(img);
+  };
+  const probe = new Image();
+  probe.onload = paint;
+  probe.onerror = () => {
+    // Keep the placeholder rather than showing a broken image.
+  };
+  probe.src = photo;
+}
+
 function applyNavigationIcons() {
-  const photo = typeof rxProfile !== "undefined" ? rxProfile?.avatar_url : null;
+  const accountPhoto = typeof rxProfile !== "undefined" ? rxProfile?.avatar_url : null;
+  if (accountPhoto) cacheAvatar(accountPhoto);
+  const photo = accountPhoto || readCachedAvatar();
   for (const link of document.querySelectorAll(".page-navigation a")) {
     const page = link.getAttribute("href").split("?")[0];
     if (page === "profile.html" && photo) {
       link.setAttribute("aria-label", "Profile");
-      link.innerHTML = `<img class="nav-avatar" src="${photo}" alt="">`;
+      showAvatar(link, photo);
       continue;
     }
+    if (link.querySelector("img.nav-avatar")) continue;
     const icon = navigationIcons[page];
     if (!icon) continue;
     link.setAttribute("aria-label", icon.label);
+    if (link.querySelector("svg")) continue;
     link.innerHTML = icon.svg;
   }
 }
