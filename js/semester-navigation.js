@@ -215,12 +215,18 @@ function initializeAppShell() {
   const nav = document.querySelector(".page-navigation");
   if (!nav) return;
 
-  const profile = document.createElement("a");
-  profile.className = "navigation-link";
-  profile.href = "profile.html";
-  profile.textContent = "Profile";
+  // The dock's profile item is in the markup on every page; only build it if a
+  // page is missing it, so the first paint is never short an item.
+  let profile = nav.querySelector('a[href^="profile.html"]');
+  if (!profile) {
+    profile = document.createElement("a");
+    profile.className = "navigation-link";
+    profile.href = "profile.html";
+    profile.setAttribute("aria-label", "Profile");
+    profile.innerHTML = navigationIcons["profile.html"].svg;
+    nav.append(profile);
+  }
   if (document.body.classList.contains("profile-app")) profile.setAttribute("aria-current", "page");
-  nav.append(profile);
 
   const header = document.createElement("header");
   header.className = "app-header";
