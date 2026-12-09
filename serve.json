@@ -9,5 +9,11 @@
     { "source": "/exam-practice", "destination": "/exam-practice.html" },
     { "source": "/profile", "destination": "/profile.html" },
     { "source": "/onboarding", "destination": "/onboarding.html" }
+  ],
+  "headers": [
+    {
+      "source": "**/*.{html,js,css,json}",
+      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+    }
   ]
 }
