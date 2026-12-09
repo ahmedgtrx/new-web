@@ -184,36 +184,10 @@ function renderQuestion(question, index, session) {
   }
   fieldset.append(feedback);
   if (citations) fieldset.append(citations);
-  if (session) {
-    const sources = createQuestionSources(question.sources);
-    if (sources) fieldset.append(sources);
-    if (session.answer !== undefined) revealAnswer(session.answer);
-  }
+  if (session && session.answer !== undefined) revealAnswer(session.answer);
   return fieldset;
 }
 
-function createQuestionSources(sources) {
-  if (!sources?.length) return null;
-  const details = document.createElement("details");
-  details.className = "question-sources";
-  details.append(createTextElement("summary", "Question sources"));
-  for (const source of sources) {
-    const line = createTextElement("p", [
-      source.file ?? source.label ?? "Source",
-      source.page && `page ${source.page}`,
-      source.question && `question ${source.question}`
-    ].filter(Boolean).join(" · "));
-    if (/^[\w-]+$/.test(source.driveId ?? "")) {
-      const link = createTextElement("a", "Open source");
-      link.href = `https://drive.google.com/open?id=${source.driveId}`;
-      link.target = "_blank";
-      link.rel = "noopener";
-      line.append(" · ", link);
-    }
-    details.append(line);
-  }
-  return details;
-}
 function renderWrittenQuestion(question, index) {
   const card = document.createElement("article");
   card.className = "mcq-question written-question";
