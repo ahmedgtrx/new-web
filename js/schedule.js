@@ -146,10 +146,29 @@ function getDayLayout(entries) {
     block.events.push({ ...event, lane });
   }
 
+  // Back-to-back classes in the same lane read as one continuous column.
+  const lastInLane = new Map();
+
+  for (const block of blocks) {
+    const laneCount = block.laneEnds.length;
+
+    for (const event of block.events) {
+      const laneKey = `${event.lane}/${laneCount}`;
+      const previous = lastInLane.get(laneKey);
+
+      if (previous && previous.end === event.start) {
+        previous.joinsNext = true;
+        event.joinsPrevious = true;
+      }
+
+      lastInLane.set(laneKey, event);
+    }
+  }
+
   return blocks;
 }
 
-function createEvent({ entry, start, end, lane }, calendarStart, laneCount) {
+function createEvent({ entry, start, end, lane, joinsPrevious, joinsNext }, calendarStart, laneCount) {
   const event = document.createElement("button");
   const title = document.createElement("strong");
   const time = document.createElement("span");
@@ -157,6 +176,8 @@ function createEvent({ entry, start, end, lane }, calendarStart, laneCount) {
 
   event.type = "button";
   event.className = `calendar-event ${entry.kind}`;
+  event.classList.toggle("joins-previous", Boolean(joinsPrevious));
+  event.classList.toggle("joins-next", Boolean(joinsNext));
   event.setAttribute("aria-haspopup", "dialog");
   event.style.top = `${(start - calendarStart) * pixelsPerMinute}px`;
   event.style.height = `${(end - start) * pixelsPerMinute}px`;
