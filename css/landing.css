@@ -29,6 +29,7 @@ a:focus-visible { outline: 3px solid #5b7a60; outline-offset: 4px; }
 .premium-cta { display: inline-flex; align-items: center; min-height: 53px; padding: 14px 28px; background: #273d2b; color: white; border-radius: 100px; font-weight: 630; box-shadow: 0 5px 14px #263e2417; transition: .2s; }
 .premium-cta:hover { background: #405d43; transform: translateY(-2px); }
 .hero-credit { color: #666f64; font-size: 13px; margin: 17px 0 0; }
+.hero-session { color: #4a6a4f; font-size: 14px; font-weight: 620; margin: 0 0 14px; }
 .premium-visual { display: block; width: 100%; height: auto; max-height: 75svh; object-fit: contain; }
 .premium-footer { border-top: 1px solid #e1e7dd; padding-top: 13px; color: #647461; font-size: 12px; }
 @media (max-width: 740px) {
@@ -41,6 +42,7 @@ a:focus-visible { outline: 3px solid #5b7a60; outline-offset: 4px; }
   .hero-description { margin: 12px auto 15px; font-size: 15px; line-height: 1.45; }
   .premium-cta { min-height: 43px; padding: 10px 22px; font-size: 14px; }
   .hero-credit { margin-top: 9px; font-size: 11px; }
+  .hero-session { font-size: 12px; margin-bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .premium-cta { transition: none; } }
 
