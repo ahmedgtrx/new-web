@@ -268,3 +268,6 @@
 
 /* Keep the lecture reading text readable on a wide screen without narrowing the page. */
 #lecture-content { max-width: 70ch; margin-inline: auto; }
+
+/* An empty status line should not leave a gap above the schedule. */
+.schedule-panel .schedule-status:empty { display: none; }

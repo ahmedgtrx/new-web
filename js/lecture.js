@@ -214,27 +214,46 @@ async function showLecture(lecture, semester) {
   }
 }
 
+function findLecture(catalog, lectureId) {
+  const canonicalId = catalog.aliases?.[lectureId];
+  const lecture = catalog.lectures.find(entry => entry.id === (canonicalId ?? lectureId));
+  return lecture ? { lecture, canonicalId } : null;
+}
+
+function showMissingLecture(lectureId) {
+  lectureStatus.textContent = "This lecture link is out of date.";
+  const link = createTextElement("a", "Open the library");
+  link.href = "library.html";
+  lectureStatus.append(" ", link, " and pick the lecture again.");
+  if (lectureId) console.warn(`Lecture ${lectureId} is not in the catalog for its semester.`);
+}
+
 async function openLecture() {
   const lectureId = new URLSearchParams(location.search).get("id");
   const semester = lectureId?.split("-")[0];
-  if (!isSupportedSemester(semester)) {
-    lectureStatus.textContent = "Lecture not found.";
+  if (!lectureId || !isSupportedSemester(semester)) {
+    showMissingLecture(lectureId);
     return;
   }
 
   setNavigationSemester(semester);
-  const { lectures, aliases } = await loadCatalog(semester);
-  const canonicalId = aliases?.[lectureId];
-  if (canonicalId) {
+  let found = findLecture(await loadCatalog(semester), lectureId);
+  if (!found) {
+    // A cached catalog can hand out an id this page cannot see; one read that
+    // skips the cache settles whether the link is really dead.
+    found = findLecture(await loadCatalog(semester, { fresh: true }), lectureId);
+  }
+  if (!found) {
+    showMissingLecture(lectureId);
+    return;
+  }
+
+  const { lecture, canonicalId } = found;
+  if (canonicalId && canonicalId !== lectureId) {
     // Merged duplicate: the old ID keeps working and opens the kept lecture.
     const params = new URLSearchParams(location.search);
     params.set("id", canonicalId);
     location.replace(`lecture.html?${params.toString()}`);
-    return;
-  }
-  const lecture = lectures.find(entry => entry.id === lectureId);
-  if (!lecture) {
-    lectureStatus.textContent = "Lecture not found.";
     return;
   }
   const completion = document.getElementById("lecture-completion");

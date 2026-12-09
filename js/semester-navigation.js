@@ -59,10 +59,6 @@ const navigationIcons = {
   "news.html": {
     label: "News",
     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h12v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5z"/><path d="M16 8h3a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2"/><path d="M7 9h6M7 13h6M7 17h4"/></svg>'
-  },
-  "exams.html": {
-    label: "Exams",
-    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>'
   }
 };
 
@@ -75,17 +71,6 @@ const themeIcons = {
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19.6 15A8.5 8.5 0 0 1 9 4.4 8.5 8.5 0 1 0 19.6 15Z"/></svg>',
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>'
 };
-
-function addExamsNavigationLink() {
-  const nav = document.querySelector(".page-navigation");
-  if (!nav || nav.querySelector('[href="exams.html"]')) return;
-  const link = document.createElement("a");
-  link.className = "navigation-link";
-  link.href = "exams.html";
-  link.textContent = "Exams";
-  if (document.body.classList.contains("exams-app")) link.setAttribute("aria-current", "page");
-  nav.append(link);
-}
 
 const NAV_AVATAR_KEY = "rxflow-avatar";
 
@@ -172,7 +157,6 @@ function renderModuleViewSwitch(container, { semester, moduleId, active }) {
 }
 
 initializeAppShell();
-addExamsNavigationLink();
 setNavigationSemester(getSelectedSemester());
 applyNavigationIcons();
 

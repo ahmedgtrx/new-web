@@ -13,4 +13,6 @@
 .exam-card-details { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
 .exam-card-tag { flex: none; padding: 5px 9px; border-radius: 999px; background: var(--soft); color: var(--accent); font-size: 12px; font-weight: 650; }
 .exams-footnote { margin: 12px 4px 0; }
+.exam-empty { margin: 0; padding: 16px 19px; color: var(--muted); }
+.exam-empty a { color: var(--accent); }
 @media (max-width: 520px) { .exam-card { padding: 12px; } .exam-card h3 { font-size: 15px; } }
