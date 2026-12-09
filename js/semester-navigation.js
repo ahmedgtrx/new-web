@@ -179,6 +179,9 @@ if (typeof rxAuthReady !== "undefined") rxAuthReady.then(applyNavigationIcons);
 document.addEventListener("change", (event) => {
   const select = event.target;
   if (!select?.matches?.("select.semester-select")) return;
+  // The header switcher writes and navigates itself, so the change is not lost
+  // to the reload.
+  if (select.id === "header-semester") return;
   if (typeof setSemester !== "function") return;
   void setSemester(select.value);
 });
@@ -265,40 +268,41 @@ function initializeAppShell() {
   }
 
   const semesterControls = header.querySelector(".header-semester");
-  const actions = header.querySelector(".header-actions");
-  // The profile page keeps its picker inside the Change semester dialog.
-  const pageSelect = document.querySelector("main select.semester-select");
-  const select = pageSelect && !pageSelect.closest("dialog") ? pageSelect : null;
-  const pageLabel = select ? document.querySelector(`label[for="${select.id}"]`) : null;
+  // The switcher is in the page markup with its value already set, and the
+  // markup also decides whether this account sees it. Nothing here builds,
+  // moves or un-hides it on the way to the first frame.
+  let semesterSelect = semesterControls?.querySelector("select.semester-select") ?? null;
+  if (semesterControls && !semesterSelect) {
+    semesterSelect = document.createElement("select");
+    semesterSelect.id = "header-semester";
+    semesterSelect.className = "semester-select";
+    semesterSelect.setAttribute("aria-label", "Semester");
+    semesterControls.append(semesterSelect);
+  }
+  if (semesterSelect) {
+    if (!semesterSelect.options.length) populateSemesterSelect(semesterSelect, getSelectedSemester());
+    semesterSelect.value = getSelectedSemester();
+    semesterSelect.addEventListener("change", async () => {
+      const value = semesterSelect.value;
+      const page = document.body.classList.contains("profile-app") ? "profile.html" : "library.html";
+      // Write first: a reload that outran the write would lose the change.
+      if (typeof setSemester === "function") {
+        try { await setSemester(value); } catch { /* the page still switches */ }
+      }
+      location.href = `${page}?semester=${value}`;
+    });
+  }
 
-  // Hidden until the owner check lands: the session arrives after first paint.
-  if (select) select.hidden = true;
-  if (pageLabel) pageLabel.hidden = true;
-  semesterControls.remove();
-
-  const showSemesterSwitcher = () => {
-    if (!isOwnerAccount()) return;
-    let ownerSelect = select;
-    if (ownerSelect) {
-      ownerSelect.hidden = false;
-      if (pageLabel) pageLabel.hidden = false;
-    } else {
-      ownerSelect = document.createElement("select");
-      ownerSelect.className = "semester-select";
-      ownerSelect.setAttribute("aria-label", "Semester");
-      populateSemesterSelect(ownerSelect, getSelectedSemester());
-      ownerSelect.addEventListener("change", () => {
-        const page = document.body.classList.contains("profile-app") ? "profile.html" : "library.html";
-        location.href = `${page}?semester=${ownerSelect.value}`;
-      });
-    }
-    if (pageLabel) semesterControls.append(pageLabel);
-    semesterControls.append(ownerSelect);
-    actions.prepend(semesterControls);
+  // The stored session marked this account before paint. If the live session
+  // disagrees, take the switcher away once and leave it gone.
+  const settleSemesterSwitcher = () => {
+    if (isOwnerAccount()) return;
+    // Only a stale stored session can put the switcher on screen; the markup
+    // keeps it hidden for every other account, so there is nothing to undo.
+    delete document.documentElement.dataset.semesterOwner;
   };
-
-  if (typeof rxAuthReady !== "undefined") rxAuthReady.then(showSemesterSwitcher);
-  else showSemesterSwitcher();
+  if (typeof rxAuthReady !== "undefined") rxAuthReady.then(settleSemesterSwitcher);
+  else settleSemesterSwitcher();
 
   const themeButton = header.querySelector("#night-toggle");
   themeButton.addEventListener("click", () => setNightMode(themeButton.getAttribute("aria-pressed") !== "true"));

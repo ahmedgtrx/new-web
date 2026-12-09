@@ -6,6 +6,31 @@
     <title>Lecture | RxFlow</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/rxflow.css">
+    <script>
+      // Everything the shell needs to look right is decided here, before the first
+      // paint: the semester this page shows and whether this account gets the
+      // header switcher. Both are readable now (the URL, and the stored session),
+      // so nothing has to appear, move or un-hide after paint.
+      (function () {
+        var params = new URLSearchParams(location.search);
+        var lectureId = params.get("id") || params.get("from");
+        var semester = params.get("semester") || (lectureId ? lectureId.split("-")[0] : "");
+        var supported = ["101", "102", "201", "202", "301", "302", "401", "402", "501", "502"];
+        document.documentElement.dataset.semester =
+          supported.indexOf(semester) === -1 ? "402" : semester;
+        var owner = false;
+        try {
+          var raw = localStorage.getItem("sb-sfqdacmxhaiokoberqoz-auth-token");
+          var email = raw ? (JSON.parse(raw).user || {}).email : "";
+          owner = String(email || "").trim().toLowerCase() === "01030469634ee@gmail.com";
+          var avatar = localStorage.getItem("rxflow-avatar");
+          if (avatar) document.documentElement.dataset.navAvatar = avatar;
+        } catch (error) {
+          owner = false;
+        }
+        if (owner) document.documentElement.dataset.semesterOwner = "";
+      })();
+    </script>
   </head>
   <body class="rx-app">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -15,7 +40,25 @@
           <span aria-hidden="true">Rx</span> RxFlow
         </a>
         <div class="header-actions">
-          <div class="header-semester"></div>
+                    <div class="header-semester">
+            <label for="header-semester">Semester</label>
+            <select id="header-semester" class="semester-select" aria-label="Semester">
+              <option value="101">101</option>
+              <option value="102">102</option>
+              <option value="201">201</option>
+              <option value="202">202</option>
+              <option value="301">301</option>
+              <option value="302">302</option>
+              <option value="401">401</option>
+              <option value="402">402</option>
+              <option value="501">501</option>
+              <option value="502">502</option>
+            </select>
+          </div>
+          <script>
+            document.getElementById("header-semester").value =
+              document.documentElement.dataset.semester || "402";
+          </script>
           <button type="button" id="night-toggle" class="night-toggle" aria-pressed="false" aria-label="Switch to night mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19.6 15A8.5 8.5 0 0 1 9 4.4 8.5 8.5 0 1 0 19.6 15Z"/></svg></button>
         </div>
       </div>
@@ -27,6 +70,21 @@
         <a class="navigation-link" href="news.html" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h12v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5z"/><path d="M16 8h3a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2"/><path d="M7 9h6M7 13h6M7 17h4"/></svg></a>
         <a class="navigation-link" href="profile.html" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></a>
       </nav>
+      <script>
+        // The dock's photo comes from the last known URL, so the item paints as the
+        // photo instead of swapping from the icon once the image decodes.
+        (function () {
+          var url = document.documentElement.dataset.navAvatar;
+          var link = document.querySelector('.page-navigation a[href^="profile.html"]');
+          if (!url || !link) return;
+          var img = document.createElement("img");
+          img.className = "nav-avatar";
+          img.alt = "";
+          img.referrerPolicy = "no-referrer";
+          img.src = url;
+          link.replaceChildren(img);
+        })();
+      </script>
       <a id="lecture-back" class="lecture-back" href="library.html">← Library</a>
       <header class="reader-header">
         <h1 id="lecture-title">Lecture</h1>

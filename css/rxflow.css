@@ -73,7 +73,12 @@
 }
 .app-brand { display: inline-flex; align-items: center; gap: 9px; font-size: 25px; font-weight: 720; letter-spacing: -.07em; color: var(--text); text-decoration: none; }
 .app-brand span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; font-size: 16px; background: var(--accent); color: var(--accent-text); }
-.header-actions, .header-semester { display: flex; align-items: center; gap: 9px; }
+.header-actions { display: flex; align-items: center; gap: 9px; }
+/* Owner-only switcher. The markup marks the account from the stored session
+   before the first paint, so the header is either right from the first frame or
+   never shows the switcher at all. */
+.header-semester { display: none; align-items: center; gap: 9px; }
+html[data-semester-owner] .header-semester { display: flex; }
 .header-actions { flex-wrap: nowrap; min-width: 0; }
 .header-semester { min-width: 0; }
 
