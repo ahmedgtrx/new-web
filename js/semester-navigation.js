@@ -5,6 +5,15 @@ const websiteSemesters = [
 
 const defaultSemester = "402";
 
+// The only account that gets the fast semester switcher in the header.
+// Everyone else changes semester from the profile page.
+const ownerEmail = "01030469634ee@gmail.com";
+
+function isOwnerAccount() {
+  const email = typeof rxSession !== "undefined" ? rxSession?.user?.email : null;
+  return String(email ?? "").trim().toLowerCase() === ownerEmail;
+}
+
 function isSupportedSemester(semester) {
   return websiteSemesters.includes(semester);
 }
@@ -232,21 +241,40 @@ function initializeAppShell() {
   document.body.prepend(skip, header);
 
   const semesterControls = header.querySelector(".header-semester");
-  let select = document.querySelector("main select.semester-select");
-  if (select) {
-    const label = document.querySelector(`label[for="${select.id}"]`);
-    if (label) semesterControls.append(label);
-  } else {
-    select = document.createElement("select");
-    select.className = "semester-select";
-    select.setAttribute("aria-label", "Semester");
-    populateSemesterSelect(select, getSelectedSemester());
-    select.addEventListener("change", () => {
-      const page = document.body.classList.contains("profile-app") ? "profile.html" : "library.html";
-      location.href = `${page}?semester=${select.value}`;
-    });
-  }
-  semesterControls.append(select);
+  const actions = header.querySelector(".header-actions");
+  // The profile page keeps its picker inside the Change semester dialog.
+  const pageSelect = document.querySelector("main select.semester-select");
+  const select = pageSelect && !pageSelect.closest("dialog") ? pageSelect : null;
+  const pageLabel = select ? document.querySelector(`label[for="${select.id}"]`) : null;
+
+  // Hidden until the owner check lands: the session arrives after first paint.
+  if (select) select.hidden = true;
+  if (pageLabel) pageLabel.hidden = true;
+  semesterControls.remove();
+
+  const showSemesterSwitcher = () => {
+    if (!isOwnerAccount()) return;
+    let ownerSelect = select;
+    if (ownerSelect) {
+      ownerSelect.hidden = false;
+      if (pageLabel) pageLabel.hidden = false;
+    } else {
+      ownerSelect = document.createElement("select");
+      ownerSelect.className = "semester-select";
+      ownerSelect.setAttribute("aria-label", "Semester");
+      populateSemesterSelect(ownerSelect, getSelectedSemester());
+      ownerSelect.addEventListener("change", () => {
+        const page = document.body.classList.contains("profile-app") ? "profile.html" : "library.html";
+        location.href = `${page}?semester=${ownerSelect.value}`;
+      });
+    }
+    if (pageLabel) semesterControls.append(pageLabel);
+    semesterControls.append(ownerSelect);
+    actions.prepend(semesterControls);
+  };
+
+  if (typeof rxAuthReady !== "undefined") rxAuthReady.then(showSemesterSwitcher);
+  else showSemesterSwitcher();
 
   const themeButton = header.querySelector("#night-toggle");
   themeButton.addEventListener("click", () => setNightMode(themeButton.getAttribute("aria-pressed") !== "true"));

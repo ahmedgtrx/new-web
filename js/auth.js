@@ -82,10 +82,9 @@ async function signOutNow() {
 async function setSemester(value) {
   saveSemesterCache(value);
   if (!rxSession) return false;
-  const { error } = await supabaseClient
-    .from("profiles")
-    .update({ semester: value, updated_at: new Date().toISOString() })
-    .eq("id", rxSession.user.id);
+  // The column is locked in the database (supabase/owner-only-semester.sql):
+  // this function is the only way to write it.
+  const { error } = await supabaseClient.rpc("set_my_semester", { p_semester: value });
   if (error) {
     console.warn("Could not save the semester:", error.message);
     return false;
