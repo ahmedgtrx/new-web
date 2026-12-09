@@ -42,6 +42,38 @@ async function syncLectureCompletionFromAccount() {
   }
 }
 
+// The account is the real store. localStorage stays as the first paint and as
+// the fallback when nobody is signed in, so a tick has to reach both.
+async function saveLectureProgressToAccount(lectureId, isCompleted) {
+  if (typeof supabaseClient === "undefined" || !supabaseClient) return;
+  if (typeof rxAuthReady !== "undefined") {
+    try { await rxAuthReady; } catch { /* the guard already redirected */ }
+  }
+  if (typeof rxSession === "undefined" || !rxSession) return;
+
+  if (isCompleted) {
+    const { error } = await supabaseClient
+      .from("lecture_progress")
+      .upsert(
+        {
+          user_id: rxSession.user.id,
+          lecture_id: lectureId,
+          semester: String(lectureId).split("-")[0]
+        },
+        { onConflict: "user_id,lecture_id", ignoreDuplicates: true }
+      );
+    if (error) console.warn("Could not save lecture progress:", error.message);
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("lecture_progress")
+    .delete()
+    .eq("user_id", rxSession.user.id)
+    .eq("lecture_id", lectureId);
+  if (error) console.warn("Could not clear lecture progress:", error.message);
+}
+
 function createLectureCompletion(id, title, completed, onChange) {
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
@@ -52,6 +84,7 @@ function createLectureCompletion(id, title, completed, onChange) {
     if (checkbox.checked) completed.add(id);
     else completed.delete(id);
     saveLectureCompletion(completed);
+    void saveLectureProgressToAccount(id, checkbox.checked);
     onChange?.(checkbox.checked);
   });
   return checkbox;
