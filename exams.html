@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Exams | RxFlow</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/rxflow.css">
+    <link rel="stylesheet" href="css/exams.css">
+  </head>
+  <body class="rx-app exams-app">
+    <main id="main">
+      <nav class="page-navigation" aria-label="Main navigation">
+        <a class="navigation-link" href="home.html">Home</a>
+        <a class="navigation-link" href="library.html">Library</a>
+        <a class="navigation-link" href="news.html">News</a>
+        <a class="navigation-link active" href="exams.html" aria-current="page">Exams</a>
+      </nav>
+      <div class="schedule-toolbar">
+        <h1 id="exams-heading">Semester 402 exams</h1>
+        <label for="exams-semester">Semester</label>
+        <select id="exams-semester" class="semester-select"></select>
+      </div>
+      <section class="rx-panel exams-panel" aria-labelledby="exams-title">
+        <div class="panel-heading">
+          <h2 id="exams-title">Exam schedule</h2>
+          <div class="segmented-control" role="group" aria-label="Exam type">
+            <button class="segment-button active" type="button" data-exam-type="midterm" aria-pressed="true">Midterm</button>
+            <button class="segment-button" type="button" data-exam-type="finals" aria-pressed="false">Finals</button>
+          </div>
+        </div>
+        <p id="exams-status" class="schedule-status" role="status" aria-live="polite"></p>
+        <div id="exam-days" class="exam-days" aria-live="polite"></div>
+      </section>
+      <p class="muted small exams-footnote">Exam dates will appear here when they are added to the schedule.</p>
+    </main>
+    <script src="js/page-utils.js"></script>
+    <script src="js/semester-navigation.js"></script>
+    <script src="js/exams.js"></script>
+  </body>
+</html>
