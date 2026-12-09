@@ -9,6 +9,8 @@
   --soft: #e5efe6;
   --highlight: #795916;
   --dock: #293e30;
+  --dock-gap: 20px;
+  --dock-height: 64px;
   --dock-active: #415a45;
   --dock-fg: #b5c6b6;
   --dock-current: #f4fbf2;
@@ -58,7 +60,8 @@
   color: var(--text);
   font: inherit;
 }
-.rx-app main { padding: 32px clamp(20px, 2.5vw, 40px) calc(100px + env(safe-area-inset-bottom, 0px)); }
+/* The dock floats over the page, so the content ends above it: gap + dock + margin. */
+.rx-app main { padding: 32px clamp(20px, 2.5vw, 40px) calc(var(--dock-gap) + var(--dock-height) + 24px + env(safe-area-inset-bottom, 0px)); }
 .app-header { border-bottom: 1px solid var(--line); }
 .header-inner {
   margin: auto;
@@ -81,7 +84,7 @@
 .skip-link { position: absolute; left: 8px; top: 8px; transform: translateY(-200%); padding: 8px; background: var(--surface); color: var(--accent); z-index: 30; }
 .skip-link:focus { transform: none; }
 .rx-app .page-navigation {
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom, 0px));
   z-index: 25;
   gap: 4px;
   padding: 5px;
@@ -249,7 +252,8 @@
   .header-semester label { display: none; }
   .app-brand { font-size: 22px; }
   .rx-app main { padding-inline: 15px; padding-top: 21px; }
-  .rx-app .page-navigation { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .rx-app { --dock-gap: 16px; --dock-height: 60px; }
+  .rx-app .page-navigation { bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom, 0px)); }
   .rx-app .navigation-link { width: clamp(44px, 15vw, 60px); height: 48px; }
   .progress-panel { padding: 14px; gap: 10px; }
   .outline-content { padding-inline: 12px; }
@@ -271,3 +275,5 @@
 
 /* An empty status line should not leave a gap above the schedule. */
 .schedule-panel .schedule-status:empty { display: none; }
+
+.lecture-missing-id { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }

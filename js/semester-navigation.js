@@ -116,17 +116,16 @@ function applyNavigationIcons() {
   const photo = accountPhoto || readCachedAvatar();
   for (const link of document.querySelectorAll(".page-navigation a")) {
     const page = link.getAttribute("href").split("?")[0];
-    if (page === "profile.html" && photo) {
-      link.setAttribute("aria-label", "Profile");
-      showAvatar(link, photo);
-      continue;
-    }
-    if (link.querySelector("img.nav-avatar")) continue;
     const icon = navigationIcons[page];
     if (!icon) continue;
-    link.setAttribute("aria-label", icon.label);
-    if (link.querySelector("svg")) continue;
-    link.innerHTML = icon.svg;
+    if (link.querySelector("img.nav-avatar")) continue;
+    // Draw the icon first so a dock item is never a word: the photo replaces it
+    // once it decodes, and a photo that never arrives leaves the icon in place.
+    if (!link.querySelector("svg")) {
+      link.setAttribute("aria-label", icon.label);
+      link.innerHTML = icon.svg;
+    }
+    if (page === "profile.html" && photo) showAvatar(link, photo);
   }
 }
 

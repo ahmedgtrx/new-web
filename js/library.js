@@ -84,7 +84,7 @@
     for (const lecture of [...lectures].sort((a, b) => a.order - b.order)) {
       const item = document.createElement("li");
       const link = createTextElement("a", lecture.title);
-      link.href = `lecture.html?id=${encodeURIComponent(lecture.id)}`;
+      link.href = `lecture.html?id=${encodeURIComponent(lecture.id)}&semester=${encodeURIComponent(semester)}`;
       item.append(createLectureCompletion(lecture.id, lecture.title, completed, updateProgress), link);
       list.append(item);
     }

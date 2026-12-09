@@ -220,33 +220,78 @@ function findLecture(catalog, lectureId) {
   return lecture ? { lecture, canonicalId } : null;
 }
 
+// A link can carry an id whose prefix disagrees with the catalog that holds it,
+// or an id from a semester the page is not pointed at. Every catalog is small,
+// so look in the others before calling the link dead.
+async function findLectureElsewhere(lectureId, tried = []) {
+  for (const semester of websiteSemesters) {
+    if (tried.includes(semester)) continue;
+    try {
+      const found = findLecture(await loadCatalog(semester), lectureId);
+      if (found) return { ...found, semester };
+    } catch {
+      // That semester has no catalog to read.
+    }
+  }
+  return null;
+}
+
 function showMissingLecture(lectureId) {
   lectureStatus.textContent = "This lecture link is out of date.";
   const link = createTextElement("a", "Open the library");
   link.href = "library.html";
   lectureStatus.append(" ", link, " and pick the lecture again.");
-  if (lectureId) console.warn(`Lecture ${lectureId} is not in the catalog for its semester.`);
+  if (lectureId) {
+    // Shown, not just logged: a dead link is rare now, and the id in it is what
+    // says which link was wrong.
+    const reference = createTextElement("small", lectureId);
+    reference.className = "lecture-missing-id";
+    lectureStatus.append(" ", reference);
+    console.warn(`Lecture ${lectureId} is not in any semester catalog.`);
+  }
 }
 
 async function openLecture() {
-  const lectureId = new URLSearchParams(location.search).get("id");
-  const semester = lectureId?.split("-")[0];
-  if (!lectureId || !isSupportedSemester(semester)) {
+  const params = new URLSearchParams(location.search);
+  const lectureId = params.get("id");
+  const prefix = lectureId?.split("-")[0];
+  if (!lectureId) {
     showMissingLecture(lectureId);
     return;
   }
 
+  // The catalog that drew the link comes first, then the id's own prefix, then
+  // every other catalog: a lecture opens wherever it actually lives.
+  const linkSemester = params.get("semester");
+  const candidates = [linkSemester, prefix]
+    .filter((value, index, all) => isSupportedSemester(value) && all.indexOf(value) === index);
+
+  let semester = null;
+  let found = null;
+  for (const candidate of candidates) {
+    found = findLecture(await loadCatalog(candidate), lectureId);
+    if (!found) {
+      // A cached catalog can hand out an id this page cannot see; one read that
+      // skips the cache settles whether the link is really dead.
+      found = findLecture(await loadCatalog(candidate, { fresh: true }), lectureId);
+    }
+    if (found) {
+      semester = candidate;
+      break;
+    }
+  }
+  if (!found) {
+    const elsewhere = await findLectureElsewhere(lectureId, candidates);
+    if (!elsewhere) {
+      showMissingLecture(lectureId);
+      return;
+    }
+    semester = elsewhere.semester;
+    found = elsewhere;
+  }
   setNavigationSemester(semester);
-  let found = findLecture(await loadCatalog(semester), lectureId);
-  if (!found) {
-    // A cached catalog can hand out an id this page cannot see; one read that
-    // skips the cache settles whether the link is really dead.
-    found = findLecture(await loadCatalog(semester, { fresh: true }), lectureId);
-  }
-  if (!found) {
-    showMissingLecture(lectureId);
-    return;
-  }
+  const semesterPicker = document.querySelector(".header-semester select");
+  if (semesterPicker) semesterPicker.value = semester;
 
   const { lecture, canonicalId } = found;
   if (canonicalId && canonicalId !== lectureId) {
