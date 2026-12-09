@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="RxFlow">
+  <rect width="48" height="48" rx="12" fill="#273d2b"/>
+  <g transform="translate(24 24) scale(1.45) translate(-15 -10)">
+    <path d="M15 10C11 4 3 3 3 10s8 6 12 0 12-7 12 0-8 6-12 0Z" fill="none" stroke="#f4fbf2" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>
