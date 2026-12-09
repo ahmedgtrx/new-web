@@ -26,10 +26,35 @@ let currentSchedule = null;
 let selectedKind = "lecture";
 let selectedGroup = "";
 let loadRequest = 0;
+let currentCalendarStart = null;
+let currentCalendarEnd = null;
 
 function timeToMinutes(time) {
   const [hours, minutes] = time.split(":").map(Number);
   return hours * 60 + minutes;
+}
+
+function formatTime(minutes) {
+  const hours24 = Math.floor(minutes / 60) % 24;
+  const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+  return `${hours12} ${hours24 < 12 ? "AM" : "PM"}`;
+}
+
+function formatRange(start, end) {
+  return `${formatTime(start)}–${formatTime(end)}`;
+}
+
+function getNowMinutes() {
+  const now = new Date();
+  return now.getHours() * 60 + now.getMinutes();
+}
+
+function getTodayIndex() {
+  return (new Date().getDay() + 1) % 7;
+}
+
+function showsCurrentWeek() {
+  return Boolean(currentSchedule) && currentSchedule.semester === defaultSemester;
 }
 
 function getGroupsForKind(kind) {
@@ -110,17 +135,23 @@ function getVisibleEntries() {
   });
 }
 
-function getCalendarRange() {
-  if (currentSchedule.entries.length === 0) {
-    return { start: 9 * 60, end: 18 * 60 };
+function getCalendarRange(entries, nowMinutes) {
+  let start = 9 * 60;
+  let end = 18 * 60;
+
+  if (entries.length > 0) {
+    const starts = entries.map(entry => timeToMinutes(entry.start));
+    const ends = entries.map(entry => timeToMinutes(entry.end));
+    start = Math.floor(Math.min(...starts) / 60) * 60;
+    end = Math.ceil(Math.max(...ends) / 60) * 60;
   }
 
-  const starts = currentSchedule.entries.map(entry => timeToMinutes(entry.start));
-  const ends = currentSchedule.entries.map(entry => timeToMinutes(entry.end));
-  return {
-    start: Math.floor(Math.min(...starts) / 60) * 60,
-    end: Math.ceil(Math.max(...ends) / 60) * 60
-  };
+  if (nowMinutes !== null) {
+    start = Math.min(start, Math.floor(nowMinutes / 60) * 60);
+    end = Math.max(end, Math.ceil(nowMinutes / 60) * 60);
+  }
+
+  return { start, end };
 }
 
 function getDayLayout(entries) {
@@ -146,29 +177,10 @@ function getDayLayout(entries) {
     block.events.push({ ...event, lane });
   }
 
-  // Back-to-back classes in the same lane read as one continuous column.
-  const lastInLane = new Map();
-
-  for (const block of blocks) {
-    const laneCount = block.laneEnds.length;
-
-    for (const event of block.events) {
-      const laneKey = `${event.lane}/${laneCount}`;
-      const previous = lastInLane.get(laneKey);
-
-      if (previous && previous.end === event.start) {
-        previous.joinsNext = true;
-        event.joinsPrevious = true;
-      }
-
-      lastInLane.set(laneKey, event);
-    }
-  }
-
   return blocks;
 }
 
-function createEvent({ entry, start, end, lane, joinsPrevious, joinsNext }, calendarStart, laneCount) {
+function createEvent({ entry, start, end, lane }, calendarStart, laneCount) {
   const event = document.createElement("button");
   const title = document.createElement("strong");
   const time = document.createElement("span");
@@ -176,8 +188,7 @@ function createEvent({ entry, start, end, lane, joinsPrevious, joinsNext }, cale
 
   event.type = "button";
   event.className = `calendar-event ${entry.kind}`;
-  event.classList.toggle("joins-previous", Boolean(joinsPrevious));
-  event.classList.toggle("joins-next", Boolean(joinsNext));
+  event.classList.toggle("compact", end - start <= 60);
   event.setAttribute("aria-haspopup", "dialog");
   event.style.top = `${(start - calendarStart) * pixelsPerMinute}px`;
   event.style.height = `${(end - start) * pixelsPerMinute}px`;
@@ -190,7 +201,7 @@ function createEvent({ entry, start, end, lane, joinsPrevious, joinsNext }, cale
 
   title.textContent = entry.subject;
   time.className = "event-time";
-  time.textContent = `${entry.start}–${entry.end}`;
+  time.textContent = formatRange(start, end);
   location.className = "event-location";
   location.textContent = entry.location;
   event.append(title, time);
@@ -201,7 +212,7 @@ function createEvent({ entry, start, end, lane, joinsPrevious, joinsNext }, cale
 
   event.addEventListener("click", () => {
     eventTitle.textContent = entry.subject;
-    eventTime.textContent = `${entry.day}, ${entry.start}–${entry.end}`;
+    eventTime.textContent = `${entry.day}, ${formatRange(start, end)}`;
     eventLocation.textContent = entry.location;
     eventLocation.hidden = !entry.location;
     eventDetails.showModal();
@@ -222,7 +233,10 @@ function displaySchedule() {
   weekCalendar.style.setProperty("--calendar-width", `${timeColumnWidth + totalLanes * minDayWidth}px`);
   weekCalendar.style.setProperty("--calendar-columns", columns.join(" "));
 
-  const { start: calendarStart, end: calendarEnd } = getCalendarRange();
+  const nowMinutes = showsCurrentWeek() ? getNowMinutes() : null;
+  const { start: calendarStart, end: calendarEnd } = getCalendarRange(visibleEntries, nowMinutes);
+  currentCalendarStart = calendarStart;
+  currentCalendarEnd = calendarEnd;
   const calendarHeight = (calendarEnd - calendarStart) * pixelsPerMinute;
   const hourHeight = 60 * pixelsPerMinute;
 
@@ -252,7 +266,7 @@ function displaySchedule() {
     const label = document.createElement("span");
     label.className = "time-label";
     label.style.top = `${(minutes - calendarStart) * pixelsPerMinute}px`;
-    label.textContent = `${minutes / 60}:00`;
+    label.textContent = formatTime(minutes);
     timeColumn.append(label);
   }
 
@@ -269,6 +283,53 @@ function displaySchedule() {
     }
 
     calendarBody.append(dayColumn);
+  }
+
+  markOverflowingCards();
+  displayNowLine(nowMinutes);
+}
+
+// A short card that still runs out of room drops the time line rather than clipping it.
+function markOverflowingCards() {
+  for (const card of calendarBody.querySelectorAll(".calendar-event.compact")) {
+    if (card.scrollHeight > card.clientHeight + 1) {
+      card.classList.add("tight");
+    }
+  }
+}
+
+function displayNowLine(nowMinutes) {
+  const existing = calendarBody.querySelector(".now-line");
+  existing?.remove();
+
+  if (nowMinutes === null) {
+    return;
+  }
+
+  const column = calendarBody.querySelectorAll(".day-column")[getTodayIndex()];
+  if (!column) {
+    return;
+  }
+
+  const line = document.createElement("div");
+  line.className = "now-line";
+  line.setAttribute("aria-hidden", "true");
+  line.style.top = `${(nowMinutes - currentCalendarStart) * pixelsPerMinute}px`;
+  column.append(line);
+}
+
+function updateNowLine() {
+  const line = calendarBody.querySelector(".now-line");
+  if (!line || currentCalendarStart === null) {
+    return;
+  }
+
+  const nowMinutes = getNowMinutes();
+  const outsideRange = nowMinutes < currentCalendarStart || nowMinutes > currentCalendarEnd;
+  line.hidden = outsideRange || !showsCurrentWeek();
+
+  if (!line.hidden) {
+    line.style.top = `${(nowMinutes - currentCalendarStart) * pixelsPerMinute}px`;
   }
 }
 
@@ -309,6 +370,8 @@ async function openSemester(semester) {
     }
   }
 }
+
+setInterval(updateNowLine, 60000);
 
 const initialScheduleSemester = getSelectedSemester();
 populateSemesterSelect(semesterSelect, initialScheduleSemester);

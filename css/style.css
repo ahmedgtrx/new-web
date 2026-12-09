@@ -117,7 +117,8 @@ a.segment-button {
 
 .calendar-scroll {
     max-width: 100%;
-    overflow-x: auto;
+    max-height: min(72vh, 34rem);
+    overflow: auto;
     margin-top: 16px;
 }
 
@@ -125,7 +126,7 @@ a.segment-button {
     min-width: var(--calendar-width, 960px);
     border: 1px solid var(--line);
     border-radius: 8px;
-    overflow: hidden;
+    overflow: clip;
 }
 
 .calendar-days,
@@ -135,6 +136,9 @@ a.segment-button {
 }
 
 .calendar-days {
+    position: sticky;
+    top: 0;
+    z-index: 3;
     background-color: var(--bg);
     border-bottom: 1px solid var(--line);
 }
@@ -180,6 +184,9 @@ a.segment-button {
     left: 4px;
     right: 4px;
     box-sizing: border-box;
+    /* Every class keeps its true start and end; the card is clipped a few pixels
+       short at the bottom so back-to-back classes read as separate cards. */
+    clip-path: inset(0 0 4px 0 round 5px);
     min-height: 20px;
     padding: 3px 4px;
     border: 0;
@@ -218,6 +225,48 @@ a.segment-button {
 
 .calendar-event.practical {
     background-color: #2563b8;
+}
+
+.calendar-event.compact .event-location {
+    display: none;
+}
+
+.time-label:first-child {
+    transform: none;
+}
+
+.time-label:last-child {
+    transform: translateY(-100%);
+}
+
+.calendar-event.tight .event-time {
+    display: none;
+}
+
+.now-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    height: 2px;
+    background: #d9432f;
+    pointer-events: none;
+}
+
+.now-line::before {
+    content: "";
+    position: absolute;
+    left: -3px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: inherit;
+    transform: translateY(-50%);
+}
+
+.now-line[hidden] {
+    display: none;
 }
 
 .event-time,
