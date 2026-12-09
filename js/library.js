@@ -59,7 +59,7 @@
     for (const update of progressUpdates) update();
   }
 
-  function createDisclosure(title, count, groupName, description) {
+  function createDisclosure(title, count, groupName, description, withBar) {
     const details = document.createElement("details");
     const summary = document.createElement("summary");
     const heading = createTextElement("span", title);
@@ -73,9 +73,20 @@
     content.className = "outline-content";
     copy.append(heading);
     if (description) copy.append(createTextElement("small", description));
+    let bar = null;
+    if (withBar) {
+      // Each module carries its own bar, so the row says how far that module is
+      // without opening it or doing the arithmetic from the overall number.
+      bar = document.createElement("progress");
+      bar.className = "outline-bar";
+      bar.max = 1;
+      bar.value = 0;
+      bar.setAttribute("aria-hidden", "true");
+      copy.append(bar);
+    }
     summary.append(copy, counter);
     details.append(summary, content);
-    return { details, content, counter };
+    return { details, content, counter, bar };
   }
 
   function createLectureList(lectures) {
@@ -123,9 +134,15 @@
   }
 
   function createModule(module, returnLecture) {
-    const row = createDisclosure(module.title, "", "modules", `${module.subjects.length} ${module.subjects.length === 1 ? "subject" : "subjects"} · ${module.lectures.length} lectures`);
+    const row = createDisclosure(module.title, "", "modules", `${module.subjects.length} ${module.subjects.length === 1 ? "subject" : "subjects"} · ${module.lectures.length} lectures`, true);
     row.details.className = "module-outline";
-    recordProgress(module.lectures, (count, total) => { row.counter.textContent = `${completionPercent(count, total)}%`; });
+    recordProgress(module.lectures, (count, total) => {
+      row.counter.textContent = `${completionPercent(count, total)}%`;
+      row.bar.max = total || 1;
+      row.bar.value = count;
+      row.details.dataset.completed = String(count);
+      row.details.dataset.total = String(total);
+    });
 
     const switcher = document.createElement("div");
     switcher.className = "segmented-control module-switch";

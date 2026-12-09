@@ -152,11 +152,14 @@
 .assignment-panel li label { display: flex; align-items: baseline; gap: 8px; }
 .news-app #news-status:not(:empty), .news-item { padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .news-app .news-item + .news-item { margin-top: 12px; }
-.progress-panel { display: flex; align-items: center; gap: 22px; padding: 20px 22px; margin-bottom: 18px; }
+/* The overall bar is a summary strip now, not the headline: the modules below
+   each carry their own bar. */
+.progress-panel { display: flex; align-items: center; gap: 14px; padding: 13px 18px; margin-bottom: 14px; }
 .progress-panel > div { flex: 1; }
-.progress-panel .eyebrow, .progress-panel h1 { margin: 0 0 8px; }
-.progress-panel h1 { font-size: clamp(1.15rem, 3vw, 1.55rem); }
-.progress-panel > strong { color: var(--accent); font-size: clamp(1.45rem, 4vw, 2.25rem); font-variant-numeric: tabular-nums; }
+.progress-panel .eyebrow { margin: 0 0 3px; font-size: 10px; }
+.progress-panel h1 { margin: 0 0 7px; font-size: 15px; font-weight: 620; }
+.progress-panel > strong { color: var(--accent); font-size: 15px; font-variant-numeric: tabular-nums; }
+.rx-app .outline-bar { margin-top: 9px; }
 .rx-app progress { display: block; width: 100%; height: 8px; border: 0; border-radius: 20px; background: var(--line); appearance: none; }
 .rx-app progress::-webkit-progress-bar { background: var(--line); border-radius: inherit; }
 .rx-app progress::-webkit-progress-value { background: var(--accent); border-radius: inherit; }
