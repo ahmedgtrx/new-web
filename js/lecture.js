@@ -37,6 +37,7 @@ function setupLectureViews(semester, lectureId) {
       const items = questions.map((question, index) => renderQuestion(question, index));
       mcqPanel.replaceChildren(...items);
     } catch {
+      questionsRequested = false;
       status.textContent = "MCQs could not be loaded.";
     }
   }
