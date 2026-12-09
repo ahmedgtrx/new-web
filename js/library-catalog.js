@@ -23,6 +23,24 @@ function saveLectureCompletion(completed) {
   }
 }
 
+async function syncLectureCompletionFromAccount() {
+  if (typeof supabaseClient === "undefined" || !supabaseClient) return null;
+  if (typeof rxSession === "undefined" || !rxSession) return null;
+  try {
+    const { data, error } = await supabaseClient
+      .from("lecture_progress")
+      .select("lecture_id")
+      .eq("user_id", rxSession.user.id);
+    if (error || !Array.isArray(data)) return null;
+    const completed = readLectureCompletion();
+    for (const row of data) if (row?.lecture_id) completed.add(row.lecture_id);
+    saveLectureCompletion(completed);
+    return completed;
+  } catch {
+    return null;
+  }
+}
+
 function createLectureCompletion(id, title, completed, onChange) {
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";

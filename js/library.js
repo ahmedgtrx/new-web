@@ -10,15 +10,20 @@
   const progressPercent = document.getElementById("library-percent");
   const quiz = document.getElementById("module-quiz");
   const completed = readLectureCompletion();
-  syncLectureCompletionFromAccount().then((fresh) => {
-    if (!fresh) return;
-    completed.clear();
-    for (const id of fresh) completed.add(id);
-    for (const checkbox of moduleList.querySelectorAll("input[data-lecture-id]")) {
-      checkbox.checked = completed.has(checkbox.dataset.lectureId);
-    }
-    updateProgress();
-  });
+  try {
+    Promise.resolve(syncLectureCompletionFromAccount())
+      .then((fresh) => {
+        if (!fresh) return;
+        for (const id of fresh) completed.add(id);
+        for (const checkbox of moduleList.querySelectorAll("input[data-lecture-id]")) {
+          checkbox.checked = completed.has(checkbox.dataset.lectureId);
+        }
+        updateProgress();
+      })
+      .catch(() => {});
+  } catch {
+    // Account sync is optional; the library still renders from local completion.
+  }
   const progressUpdates = [];
   let practiceRequest;
 
