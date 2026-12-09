@@ -223,6 +223,11 @@
 #module-quiz fieldset label.answer-correct { border-color: var(--success); color: var(--success); }
 #module-quiz fieldset label.answer-incorrect { border-color: var(--error); color: var(--error); }
 #module-quiz .mcq-feedback:not(:empty) { padding: 12px; border-radius: 8px; background: var(--soft); }
+.mcq-feed-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 14px; padding: 10px 0 12px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.mcq-feed-count { font-size: 14px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#module-quiz .mcq-feed-bar progress { flex: 1; margin: 0; }
+.mcq-feed-topic { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.mcq-feed-sentinel { height: 1px; }
 .quiz-summary { padding: 25px; text-align: center; }
 .quiz-score-ring { width: 100px; height: 100px; border-radius: 50%; display: grid; place-items: center; margin: auto; font-size: 24px; color: var(--accent); background: radial-gradient(closest-side, var(--surface) 85%, transparent 86%), conic-gradient(var(--accent) var(--score), var(--line) 0); }
 .quiz-results { display: flex; justify-content: center; flex-wrap: wrap; gap: 22px; }
