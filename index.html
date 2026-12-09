@@ -6,6 +6,22 @@
     <title>RxFlow</title>
     <meta name="description" content="Everything you need. One place. Your lectures, schedules, assignments and updates, organized in one place. No more switching between apps or wondering what you've missed.">
     <link rel="stylesheet" href="css/landing.css">
+    <script>
+      // The button must never paint a label it may have to retract. The last
+      // visit's answer is in storage, so the right label is in the first frame;
+      // with no answer yet the button holds a neutral, fixed-size state.
+      (function () {
+        var known = { find: 1, continue: 1, finish: 1 };
+        var state = "unknown";
+        try {
+          var saved = localStorage.getItem("rxflow-landing-cta");
+          if (saved && known[saved]) state = saved;
+        } catch (error) {
+          // Storage blocked: stay neutral until the session answers.
+        }
+        document.documentElement.setAttribute("data-cta", state);
+      })();
+    </script>
   </head>
   <body>
     <div class="landing">
@@ -22,8 +38,12 @@
           <p class="hero-kicker">YOUR CALM STUDY SPACE</p>
           <h1>Medicine is complex.<br><em>Studying shouldn’t be.</em></h1>
           <p class="hero-description">Everything you need. One place. Your lectures, schedules, assignments and updates, organized in one place. No more switching between apps or wondering what you've missed.</p>
-          <p class="hero-session" id="hero-session" hidden></p>
-          <button class="premium-cta" type="button" id="start-btn">Find your flow</button>
+          <p class="hero-session" id="hero-session" aria-live="polite"></p>
+          <button class="premium-cta" type="button" id="start-btn">
+            <span class="cta-label" data-for="find">Find your flow</span>
+            <span class="cta-label" data-for="continue">Continue to your dashboard</span>
+            <span class="cta-label" data-for="finish">Finish setting up</span>
+          </button>
           <p class="hero-credit">Made by a medical student, for medical students.</p>
         </div>
         <img class="premium-visual" src="assets/rxflow-illustration.jpeg" width="1280" height="720" alt="Hand-drawn study resources flowing through RxFlow to a student wearing headphones.">
