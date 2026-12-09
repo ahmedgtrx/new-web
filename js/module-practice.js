@@ -3,6 +3,7 @@ function isSessionQuestion(question) {
 }
 
 const UNLABELLED_COLLECTION = "NL";
+const FEED_CHUNK = 20;
 
 function collectionName(question) {
   return question.subtopic || UNLABELLED_COLLECTION;
@@ -143,8 +144,8 @@ function displayPracticeList(panel, groups, moduleTitle, quiz, { makeDisclosure,
 
 function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
   let questions = selection;
-  let index = 0;
   let answers = new Map();
+  let feedObserver = null;
   quiz.hidden = false;
 
   function button(label, action, className = "segment-button") {
@@ -173,6 +174,10 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
   }
 
   function showSummary() {
+    if (feedObserver) {
+      feedObserver.disconnect();
+      feedObserver = null;
+    }
     const heading = openHeading("Practice complete");
     const correct = questions.filter(isCorrect).length;
     const incorrect = questions.filter(question => question.correctOptionId && answers.has(question) && !isCorrect(question)).length;
@@ -207,50 +212,91 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
 
   function restart(nextQuestions) {
     questions = nextQuestions;
-    index = 0;
     answers = new Map();
-    showQuestion();
+    showFeed();
   }
 
-  function showQuestion() {
-    const question = questions[index];
+  function showFeed() {
+    if (feedObserver) {
+      feedObserver.disconnect();
+      feedObserver = null;
+    }
+
     const heading = openHeading("MCQ practice");
     const top = document.createElement("div");
     top.className = "quiz-top";
-    const title = createTextElement("span", options.topicOf ? `${moduleTitle} · ${options.topicOf(question)}` : moduleTitle);
-    top.append(title, button("End session", showSummary));
-    const status = createTextElement("p", `Question ${index + 1} of ${questions.length} · ${answers.size} answered`);
+    top.append(createTextElement("span", moduleTitle), button("See results", showSummary));
+
+    const bar = document.createElement("div");
+    bar.className = "mcq-feed-bar";
+    const count = createTextElement("span", `0 of ${questions.length} answered`);
+    count.className = "mcq-feed-count";
     const progress = document.createElement("progress");
     progress.max = questions.length;
-    progress.value = answers.size;
+    progress.value = 0;
     progress.setAttribute("aria-label", "Questions answered");
-    const controls = document.createElement("div");
-    controls.className = "quiz-controls";
-    const previous = button("Previous", () => { index--; showQuestion(); });
-    previous.disabled = index === 0;
-    const next = button(index === questions.length - 1 ? "See results" : "Next question", () => {
-      if (index === questions.length - 1) showSummary();
-      else { index++; showQuestion(); }
-    }, "primary-button");
-    const skip = button("Skip question", () => next.click());
-    skip.hidden = answers.has(question);
-    next.hidden = !answers.has(question);
-    controls.append(previous, skip, next);
-    const card = renderQuestion(question, index, {
-      answer: answers.get(question),
-      onAnswer(value) {
-        answers.set(question, value);
-        progress.value = answers.size;
-        status.textContent = `Question ${index + 1} of ${questions.length} · ${answers.size} answered`;
-        next.hidden = false;
-        skip.hidden = true;
-        card.querySelector(".mcq-feedback").tabIndex = -1;
-        card.querySelector(".mcq-feedback").focus();
+    bar.append(count, progress);
+
+    const feed = document.createElement("div");
+    feed.className = "mcq-feed";
+    const sentinel = document.createElement("div");
+    sentinel.className = "mcq-feed-sentinel";
+    sentinel.setAttribute("aria-hidden", "true");
+
+    let rendered = 0;
+
+    function createFeedCard(question, index) {
+      const card = renderQuestion(question, index, {
+        instant: true,
+        answer: answers.get(question),
+        onAnswer(value) {
+          answers.set(question, value);
+          progress.value = answers.size;
+          count.textContent = `${answers.size} of ${questions.length} answered`;
+        }
+      });
+
+      if (options.topicOf) {
+        const topic = createTextElement("p", options.topicOf(question));
+        topic.className = "mcq-feed-topic";
+        const legend = card.querySelector("legend");
+        if (legend) legend.after(topic);
+        else card.prepend(topic);
       }
-    });
-    quiz.append(top, status, progress, card, controls);
+
+      return card;
+    }
+
+    function renderChunk() {
+      const chunk = questions.slice(rendered, rendered + FEED_CHUNK);
+      for (const question of chunk) {
+        feed.append(createFeedCard(question, rendered));
+        rendered += 1;
+      }
+
+      if (rendered >= questions.length) {
+        if (feedObserver) {
+          feedObserver.disconnect();
+          feedObserver = null;
+        }
+        sentinel.remove();
+      }
+    }
+
+    quiz.append(top, bar, feed, sentinel);
+    renderChunk();
+
+    if (typeof IntersectionObserver === "function") {
+      feedObserver = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) renderChunk();
+      }, { rootMargin: "800px 0px" });
+      feedObserver.observe(sentinel);
+    } else {
+      while (rendered < questions.length) renderChunk();
+    }
+
     heading.focus();
   }
 
-  showQuestion();
+  showFeed();
 }

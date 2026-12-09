@@ -161,15 +161,19 @@ function renderQuestion(question, index, session) {
     input.name = `question-${index}`;
     input.value = option.id;
     input.addEventListener("change", () => {
-      if (session) check.disabled = false;
-      else revealAnswer(input.value);
+      if (session && !session.instant) {
+        check.disabled = false;
+        return;
+      }
+      revealAnswer(input.value);
+      if (session) session.onAnswer(input.value);
     });
     label.append(input, createTextElement("span", option.text));
     options.push(input);
     fieldset.append(label);
   }
 
-  if (session) {
+  if (session && !session.instant) {
     check = createTextElement("button", "Check answer");
     check.className = "primary-button";
     check.type = "button";
