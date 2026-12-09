@@ -19,7 +19,6 @@ a:focus-visible { outline: 3px solid #5b7a60; outline-offset: 4px; }
 .landing-wordmark { display: inline-flex; align-items: center; gap: 6px; font-size: 30px; font-weight: 760; letter-spacing: -.075em; }
 .landing-wordmark svg { color: #425e46; transform: rotate(-10deg); }
 .wordmark-period { color: #79967d; }
-.landing-student { color: #697568; font-size: 13px; }
 .premium-hero { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr); align-items: center; }
 .premium-copy { padding-right: 10px; z-index: 1; }
 .hero-kicker { color: #67826b; letter-spacing: .14em; font-size: 12px; font-weight: 650; margin: 0 0 22px; }
@@ -35,7 +34,6 @@ a:focus-visible { outline: 3px solid #5b7a60; outline-offset: 4px; }
 @media (max-width: 740px) {
   .landing { padding: 17px 20px 13px; }
   .landing-wordmark { font-size: 25px; }
-  .landing-student { font-size: 11px; text-align: right; }
   .premium-hero { grid-template-columns: 1fr; align-content: center; text-align: center; padding: 25px 0 8px; }
   .premium-copy { padding: 0; }
   .hero-kicker { font-size: 10px; margin-bottom: 10px; }

@@ -73,8 +73,11 @@
 .app-brand { display: inline-flex; align-items: center; gap: 9px; font-size: 25px; font-weight: 720; letter-spacing: -.07em; color: var(--text); text-decoration: none; }
 .app-brand span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; font-size: 16px; background: var(--accent); color: var(--accent-text); }
 .header-actions, .header-semester { display: flex; align-items: center; gap: 9px; }
+.header-actions { flex-wrap: nowrap; min-width: 0; }
+.header-semester { min-width: 0; }
+.header-semester .semester-select { height: 36px; min-height: 36px; min-width: 0; flex: 1 1 auto; }
 .header-semester label { font-size: 14px; color: var(--muted); }
-.night-toggle { width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); cursor: pointer; }
+.night-toggle { width: 36px; height: 36px; flex: none; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); cursor: pointer; }
 .night-toggle svg { width: 20px; height: 20px; vertical-align: middle; }
 .night-toggle:hover { border-color: var(--accent); color: var(--accent); }
 .skip-link { position: absolute; left: 8px; top: 8px; transform: translateY(-200%); padding: 8px; background: var(--surface); color: var(--accent); z-index: 30; }
