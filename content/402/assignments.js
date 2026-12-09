@@ -11,16 +11,6 @@ window.assignmentDataBySemester["402"] = {
       id: "402-physiology-practice",
       title: "Complete the physiology practice questions",
       dueDate: "2026-11-30"
-    },
-    {
-      id: "402-test-add-new",
-      title: "test add new",
-      dueDate: "2026-11-30"
-    },
-    {
-      id: "402-test-second-add",
-      title: "test 2nd add",
-      dueDate: "2026-11-30"
     }
   ]
 };
