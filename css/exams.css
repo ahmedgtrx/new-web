@@ -1,0 +1,17 @@
+.exams-app main { max-width: 980px; }
+.exams-panel { overflow: hidden; }
+.exams-panel .schedule-status { margin: 14px 19px 18px; }
+.exams-panel .schedule-status:empty { display: none; }
+.exams-panel .segmented-control { flex: none; }
+.exam-days { max-height: min(72vh, 38rem); overflow: auto; border-top: 1px solid var(--line); }
+.exam-day + .exam-day { border-top: 1px solid var(--line); }
+.exam-day-heading { position: sticky; top: 0; z-index: 2; margin: 0; padding: 12px 19px; background: var(--bg); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 650; letter-spacing: .04em; }
+.exam-day-cards { padding: 8px 14px; }
+.exam-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 72px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.exam-card + .exam-card { margin-top: 10px; }
+.exam-card-copy { min-width: 0; }
+.exam-card h3 { margin: 0; font-size: 16px; font-weight: 620; }
+.exam-card-details { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+.exam-card-tag { flex: none; padding: 5px 9px; border-radius: 999px; background: var(--soft); color: var(--accent); font-size: 12px; font-weight: 650; }
+.exams-footnote { margin: 12px 4px 0; }
+@media (max-width: 520px) { .exam-card { padding: 12px; } .exam-card h3 { font-size: 15px; } }
