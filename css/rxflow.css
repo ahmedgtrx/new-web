@@ -264,3 +264,10 @@
 @media (max-width: 375px) {
   .quiz-fields { grid-template-columns: 1fr; }
 }
+
+.rx-app .nav-avatar { width: 25px; height: 25px; border-radius: 50%; object-fit: cover; }
+.semester-choices { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.semester-choices .semester-choice { min-width: 76px; min-height: 46px; border-radius: 100px; border: 1px solid #d7ddd2; background: #fff; font: inherit; font-weight: 620; cursor: pointer; transition: .2s; }
+.semester-choices .semester-choice:hover { background: #273d2b; color: #fff; border-color: #273d2b; }
+.profile-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+.profile-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }

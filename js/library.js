@@ -10,11 +10,21 @@
   const progressPercent = document.getElementById("library-percent");
   const quiz = document.getElementById("module-quiz");
   const completed = readLectureCompletion();
+  syncLectureCompletionFromAccount().then((fresh) => {
+    if (!fresh) return;
+    completed.clear();
+    for (const id of fresh) completed.add(id);
+    for (const checkbox of moduleList.querySelectorAll("input[data-lecture-id]")) {
+      checkbox.checked = completed.has(checkbox.dataset.lectureId);
+    }
+    updateProgress();
+  });
   const progressUpdates = [];
   let practiceRequest;
 
   populateSemesterSelect(semesterSelect, semester);
-  semesterSelect.addEventListener("change", () => {
+  semesterSelect.addEventListener("change", async () => {
+    if (typeof setSemester === "function") await setSemester(semesterSelect.value);
     location.href = `library.html?semester=${semesterSelect.value}`;
   });
 

@@ -245,6 +245,12 @@ async function openLecture() {
       text.textContent = checked ? "Completed" : "Mark as complete";
     });
     completion.append(checkbox, text);
+    syncLectureCompletionFromAccount().then((fresh) => {
+      if (!fresh) return;
+      const done = fresh.has(lecture.id);
+      checkbox.checked = done;
+      text.textContent = done ? "Completed" : "Mark as complete";
+    });
     completion.hidden = false;
   }
   showLecture(lecture, semester);

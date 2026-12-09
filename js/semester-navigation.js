@@ -14,6 +14,10 @@ function getSelectedSemester() {
   const lectureId = params.get("id") ?? params.get("from");
   const requestedSemester = params.get("semester") ?? lectureId?.split("-")[0];
   if (isSupportedSemester(requestedSemester)) return requestedSemester;
+
+  const accountSemester = typeof rxProfile !== "undefined" ? rxProfile?.semester : null;
+  if (isSupportedSemester(accountSemester)) return accountSemester;
+
   try {
     const preferred = localStorage.getItem("rxflow-semester");
     if (isSupportedSemester(preferred)) return preferred;
@@ -84,8 +88,14 @@ function addExamsNavigationLink() {
 }
 
 function applyNavigationIcons() {
+  const photo = typeof rxProfile !== "undefined" ? rxProfile?.avatar_url : null;
   for (const link of document.querySelectorAll(".page-navigation a")) {
     const page = link.getAttribute("href").split("?")[0];
+    if (page === "profile.html" && photo) {
+      link.setAttribute("aria-label", "Profile");
+      link.innerHTML = `<img class="nav-avatar" src="${photo}" alt="">`;
+      continue;
+    }
     const icon = navigationIcons[page];
     if (!icon) continue;
     link.setAttribute("aria-label", icon.label);
@@ -123,6 +133,18 @@ initializeAppShell();
 addExamsNavigationLink();
 setNavigationSemester(getSelectedSemester());
 applyNavigationIcons();
+
+// The Google photo arrives after the first paint, so redraw the bar once it is known.
+if (typeof rxAuthReady !== "undefined") rxAuthReady.then(applyNavigationIcons);
+
+// Any semester control on the site writes the account, so a change made on one
+// device reaches the others. The page's own handler still does the navigation.
+document.addEventListener("change", (event) => {
+  const select = event.target;
+  if (!select?.matches?.("select.semester-select")) return;
+  if (typeof setSemester !== "function") return;
+  void setSemester(select.value);
+});
 
 
 function setNightMode(enabled) {

@@ -1,9 +1,10 @@
-(() => {
-  const params = new URLSearchParams(location.search);
-  // Existing dashboard bookmarks used index.html with a semester query.
-  if (params.has("semester") && location.hash !== "#landing") {
-    location.replace(`home.html${location.search}`);
-  } else if (params.has("semester")) {
-    document.querySelector(".premium-cta").href = `home.html${location.search}`;
-  }
-})();
+// The landing page. Signed in with a semester: go straight in.
+// Not signed in: leave the page alone, the button starts Google.
+
+rxAuthReady.then(() => {
+  if (!rxSession) return;
+  if (rxProfile?.semester) location.replace(`home.html?semester=${rxProfile.semester}`);
+  else location.replace("onboarding.html");
+});
+
+document.getElementById("start-btn").addEventListener("click", () => void signInWithGoogle());

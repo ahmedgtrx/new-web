@@ -43,3 +43,5 @@ a:focus-visible { outline: 3px solid #5b7a60; outline-offset: 4px; }
   .hero-credit { margin-top: 9px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .premium-cta { transition: none; } }
+
+button.premium-cta { border: 0; cursor: pointer; font: inherit; font-weight: 630; }

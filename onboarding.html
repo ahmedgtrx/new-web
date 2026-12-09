@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Choose your semester | RxFlow</title>
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="stylesheet" href="css/rxflow.css">
+  </head>
+  <body class="landing">
+    <main class="premium-hero">
+      <div class="premium-copy">
+        <p class="hero-kicker">ONE STEP</p>
+        <h1>Which semester are you in?</h1>
+        <p class="hero-description">This decides what Home, Library and News open on. You can change it later from your profile.</p>
+        <div id="semester-choices" class="semester-choices"></div>
+        <p id="onboarding-status" role="status" class="hero-credit"></p>
+      </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/semester-navigation.js"></script>
+    <script src="js/onboarding.js"></script>
+  </body>
+</html>
