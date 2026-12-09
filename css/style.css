@@ -360,16 +360,6 @@ a.segment-button {
     line-height: 1.6;
 }
 
-#lecture-content figure {
-    margin: 20px 0;
-}
-
-#lecture-content figure img {
-    display: block;
-    max-width: 100%;
-    height: auto;
-}
-
 #lecture-content p,
 #lecture-content li {
     white-space: pre-wrap;
@@ -542,6 +532,9 @@ main {
 }
 
 #lecture-content figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
     margin-inline: auto;
     border-radius: 8px;
     background-color: var(--text);
