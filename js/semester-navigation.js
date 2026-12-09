@@ -108,10 +108,13 @@ function showAvatar(link, photo) {
     const img = document.createElement("img");
     img.className = "nav-avatar";
     img.alt = "";
+    // Google's photo host answers 403/429 to a request that carries a referrer.
+    img.referrerPolicy = "no-referrer";
     img.src = photo;
     link.replaceChildren(img);
   };
   const probe = new Image();
+  probe.referrerPolicy = "no-referrer";
   probe.onload = paint;
   probe.onerror = () => {
     // Keep the placeholder rather than showing a broken image.

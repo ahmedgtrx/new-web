@@ -251,6 +251,12 @@
 .profile-hero { text-align: center; margin-bottom: 22px; }
 .profile-avatar { width: 68px; height: 68px; display: grid; place-items: center; margin: auto; overflow: hidden; border-radius: 50%; border: 1px solid var(--line); background: var(--soft); color: var(--accent); }
 .profile-avatar svg { width: 34px; height: 34px; }
+/* The heading holds its line before the name arrives, so nothing moves and no
+   placeholder word is ever painted. */
+.profile-name { min-height: 1.15em; }
+/* A long name wraps to two lines on a phone, so the space for two lines is
+   reserved there: the heading never grows when the name arrives. */
+@media (max-width: 740px) { .profile-name { min-height: 2.3em; } }
 .profile-avatar { position: relative; }
 .profile-avatar-fallback { grid-area: 1 / 1; }
 .profile-avatar.has-photo .profile-avatar-fallback { display: none; }

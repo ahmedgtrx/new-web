@@ -12,7 +12,10 @@ function fillProfile() {
   const name = document.getElementById("profile-name");
   const semester = document.getElementById("profile-semester");
   showProfilePhoto(photo, rxProfile?.avatar_url);
+  // Painted once, when the answer is known: the heading never shows a name it
+  // would have to take back.
   name.textContent = rxProfile?.full_name || rxSession.user.email || "Your profile";
+  name.removeAttribute("aria-busy");
   semester.textContent = `Semester ${getSelectedSemester()}`;
 }
 
