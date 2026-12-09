@@ -146,22 +146,42 @@
           : question.lectureIds?.some(id => lectureIds.has(id)));
         const questions = records.filter(isSessionQuestion);
         practiceButton.lastChild.textContent = `MCQs ${questions.length}`;
-        displayPracticeSetup(practicePanel, questions, module.title, quiz, () => {
-          semesterProgress.hidden = moduleList.hidden = false;
-          practiceButton.focus();
-          if (history.state?.moduleQuiz) history.back();
-        }, () => {
-          history.pushState({ moduleQuiz: true }, "", `?${new URLSearchParams({
-            semester, module: module.id, view: "mcqs"
-          })}#practice`);
-          semesterProgress.hidden = moduleList.hidden = true;
-        });
-        if (!module.subjectFallback) {
-          const examLink = createTextElement("a", "Exam banks and written practice");
-          examLink.className = "study-link";
-          examLink.href = `exam-practice.html?${new URLSearchParams({ semester, module: module.id })}`;
-          practicePanel.append(examLink);
+        const subjectByLecture = new Map(module.lectures.map(lecture => [
+          lecture.id,
+          lecture.subject ?? { id: lecture.subjectId, title: lecture.subjectTitle }
+        ]));
+        const groups = module.subjects.map(subject => ({
+          id: subject.id,
+          moduleId: module.id,
+          title: subject.title,
+          questions: questions.filter(question => (question.lectureIds ?? [])
+            .some(id => subjectByLecture.get(id)?.id === subject.id))
+        }));
+        const placed = new Set(groups.flatMap(group => group.questions));
+        const unplaced = questions.filter(question => !placed.has(question));
+        if (unplaced.length) {
+          groups.push({
+            id: "unplaced",
+            moduleId: module.id,
+            title: groups.some(group => group.questions.length) ? "Questions with no subject" : module.title,
+            questions: unplaced
+          });
         }
+        for (const group of groups) group.collections = groupCollections(group.questions);
+        displayPracticeList(practicePanel, groups, module.title, quiz, {
+          makeDisclosure: (title, count, name) => createDisclosure(title, count, name),
+          onExit: () => {
+            semesterProgress.hidden = moduleList.hidden = false;
+            practiceButton.focus();
+            if (history.state?.moduleQuiz) history.back();
+          },
+          onStart: () => {
+            history.pushState({ moduleQuiz: true }, "", `?${new URLSearchParams({
+              semester, module: module.id, view: "mcqs"
+            })}#practice`);
+            semesterProgress.hidden = moduleList.hidden = true;
+          }
+        });
         setupReady = true;
       } catch {
         practicePanel.textContent = "Practice could not be loaded.";

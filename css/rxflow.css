@@ -171,6 +171,24 @@
 .outline-lectures input, #lecture-completion input { width: 17px; height: 17px; flex: none; }
 .outline-lectures a { color: var(--text); text-decoration: none; flex: 1; padding: 9px 1px; overflow-wrap: anywhere; }
 .outline-lectures a:hover { color: var(--accent); text-decoration: underline; }
+.outline-lectures button.collection-row {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 9px 1px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.outline-lectures button.collection-row:hover { color: var(--accent); }
+.collection-row .collection-name { overflow-wrap: anywhere; }
+.collection-row .collection-count { color: var(--muted); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .module-switch { display: flex; gap: 4px; margin: 11px 0 7px; background: var(--bg); }
 .module-switch > button { flex: 1; padding-inline: 5px; }
 .practice-setup { padding: 13px 0; }

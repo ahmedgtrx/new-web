@@ -2,70 +2,62 @@ function isSessionQuestion(question) {
   return !question.showAsWritten && Array.isArray(question.options) && question.options.length > 1;
 }
 
-function displayPracticeSetup(panel, questions, moduleTitle, quiz, onExit, onStart) {
-  if (!questions.length) {
+const UNLABELLED_COLLECTION = "NL";
+
+function collectionName(question) {
+  return question.subtopic || UNLABELLED_COLLECTION;
+}
+
+function groupCollections(questions) {
+  const groups = new Map();
+  for (const question of questions) {
+    const name = collectionName(question);
+    if (!name) continue;
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(question);
+  }
+  return [...groups.entries()]
+    .map(([name, items]) => ({ name, questions: items }))
+    .sort((a, b) => b.questions.length - a.questions.length || a.name.localeCompare(b.name));
+}
+
+function createCollectionRow(collection, moduleTitle, quiz, onExit, onStart) {
+  const item = document.createElement("li");
+  const row = document.createElement("button");
+  const name = createTextElement("span", collection.name);
+  const total = collection.questions.length;
+  const count = createTextElement("span", `${total} ${total === 1 ? "question" : "questions"}`);
+  row.type = "button";
+  row.className = "collection-row";
+  name.className = "collection-name";
+  count.className = "collection-count";
+  row.append(name, count);
+  row.addEventListener("click", () => {
+    onStart();
+    openModuleQuiz(quiz, `${moduleTitle} · ${collection.name}`, collection.questions, onExit);
+  });
+  item.append(row);
+  return item;
+}
+
+function displayPracticeList(panel, groups, moduleTitle, quiz, { makeDisclosure, onExit, onStart }) {
+  panel.replaceChildren();
+  const subjects = groups.filter(group => group.collections.length);
+  if (!subjects.length) {
     panel.textContent = "No MCQs have been posted for this module.";
     return;
   }
-
-  const topicCounts = new Map();
-  const topicOf = question => question.subtopic
-    ? `${question.topic || "General"} / ${question.subtopic}`
-    : question.topic || "General";
-  for (const question of questions) {
-    const topic = topicOf(question);
-    topicCounts.set(topic, (topicCounts.get(topic) ?? 0) + 1);
-  }
-
-  const form = document.createElement("form");
-  const topic = document.createElement("select");
-  const size = document.createElement("select");
-  topic.id = `quiz-topic-${moduleTitle.replace(/\W+/g, "-").toLowerCase()}`;
-  size.id = `quiz-size-${moduleTitle.replace(/\W+/g, "-").toLowerCase()}`;
-  const start = createTextElement("button", "Start practice");
-  const available = createTextElement("p", `${questions.length} questions from this module`);
-  const heading = createTextElement("h3", "Practice MCQs");
-  topic.add(new Option(`All topics (${questions.length})`, ""));
-  for (const [name, count] of topicCounts) topic.add(new Option(`${name} (${count})`, name));
-  for (const value of [10, 20, 30]) size.add(new Option(`${value} questions`, value));
-  size.add(new Option("All questions", "all"));
-  size.value = "20";
-  start.type = "submit";
-  start.className = "primary-button";
-  const fields = document.createElement("div");
-  fields.className = "quiz-fields";
-  for (const [label, control] of [["Topic", topic], ["Session size", size]]) {
-    const field = createTextElement("label", label);
-    field.htmlFor = control.id;
-    field.append(control);
-    fields.append(field);
-  }
-  form.append(fields, start);
-  panel.replaceChildren(heading, available, form);
-  const hint = createTextElement("p", "Answer one question at a time and review the explanation after each answer. Short sessions are randomized.");
-  hint.className = "study-hint";
-  panel.append(hint);
-
-  function updateStartLabel() {
-    const count = topic.value ? topicCounts.get(topic.value) : questions.length;
-    const limit = size.value === "all" ? count : Math.min(count, Number(size.value));
-    start.textContent = `Start practice · ${limit} ${limit === 1 ? "question" : "questions"}`;
-  }
-  form.addEventListener("change", updateStartLabel);
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    const selected = questions.filter(question => !topic.value || topicOf(question) === topic.value);
-    if (size.value !== "all") {
-      for (let index = selected.length - 1; index > 0; index--) {
-        const random = Math.floor(Math.random() * (index + 1));
-        [selected[index], selected[random]] = [selected[random], selected[index]];
-      }
-      selected.length = Math.min(selected.length, Number(size.value));
+  subjects.forEach((group, position) => {
+    const row = makeDisclosure(group.title, `${group.questions.length}`, `mcqs-${group.moduleId}`);
+    const list = document.createElement("ul");
+    list.className = "outline-lectures collection-list";
+    row.details.open = position === 0;
+    for (const collection of group.collections) {
+      list.append(createCollectionRow(collection, moduleTitle, quiz, onExit, onStart));
     }
-    onStart();
-    openModuleQuiz(quiz, moduleTitle, selected, onExit);
+    row.content.append(list);
+    panel.append(row.details);
   });
-  updateStartLabel();
 }
 
 function openModuleQuiz(quiz, moduleTitle, selection, onExit) {
