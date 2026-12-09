@@ -189,6 +189,15 @@
 .outline-lectures button.collection-row:hover { color: var(--accent); }
 .collection-row .collection-name { overflow-wrap: anywhere; }
 .collection-row .collection-count { color: var(--muted); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mixed-form { padding: 4px 0 2px; }
+.mixed-subject { margin: 12px 0 4px; color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.mixed-subject:first-child { margin-top: 0; }
+.mixed-topic { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 1px; border-top: 1px solid var(--line); cursor: pointer; }
+.mixed-topic input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.mixed-name { flex: 1; overflow-wrap: anywhere; }
+.mixed-count { color: var(--muted); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mixed-form .primary-button { margin-top: 12px; width: 100%; }
+.mixed-form .study-hint { min-height: 20px; margin: 8px 0 0; }
 .module-switch { display: flex; gap: 4px; margin: 11px 0 7px; background: var(--bg); }
 .module-switch > button { flex: 1; padding-inline: 5px; }
 .practice-setup { padding: 13px 0; }

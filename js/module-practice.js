@@ -40,6 +40,86 @@ function createCollectionRow(collection, moduleTitle, quiz, onExit, onStart) {
   return item;
 }
 
+function shuffleQuestions(questions) {
+  const shuffled = [...questions];
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const random = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[random]] = [shuffled[random], shuffled[index]];
+  }
+  return shuffled;
+}
+
+function createMixedPractice(subjects, moduleTitle, quiz, onExit, onStart, makeDisclosure) {
+  const topics = [];
+  for (const subject of subjects) {
+    for (const collection of subject.collections) {
+      topics.push({ subject: subject.title, collection });
+    }
+  }
+  const total = topics.reduce((sum, topic) => sum + topic.collection.questions.length, 0);
+  const row = makeDisclosure("Mixed practice", `${total}`, "", "Pick the topics you want mixed into one session");
+  const form = document.createElement("form");
+  const message = createTextElement("p", "");
+  const start = createTextElement("button", "Start practice");
+  const boxes = [];
+  form.className = "mixed-form";
+  message.className = "study-hint";
+  start.type = "submit";
+  start.className = "primary-button";
+
+  let currentSubject = "";
+  for (const topic of topics) {
+    if (topic.subject !== currentSubject) {
+      currentSubject = topic.subject;
+      const heading = createTextElement("p", topic.subject);
+      heading.className = "mixed-subject";
+      form.append(heading);
+    }
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    const name = createTextElement("span", topic.collection.name);
+    const count = createTextElement("span", `${topic.collection.questions.length}`);
+    label.className = "mixed-topic";
+    name.className = "mixed-name";
+    count.className = "mixed-count";
+    box.type = "checkbox";
+    box.value = String(boxes.length);
+    boxes.push({ box, questions: topic.collection.questions });
+    label.append(box, name, count);
+    form.append(label);
+  }
+  form.append(start, message);
+
+  const labelByQuestion = new Map();
+  for (const topic of topics) {
+    for (const question of topic.collection.questions) {
+      if (!labelByQuestion.has(question)) labelByQuestion.set(question, `${topic.subject} · ${topic.collection.name}`);
+    }
+  }
+
+  function selectedQuestions() {
+    return boxes.filter(entry => entry.box.checked).flatMap(entry => entry.questions);
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const picked = boxes.filter(entry => entry.box.checked);
+    if (!picked.length) {
+      message.textContent = "Tick at least one topic first.";
+      return;
+    }
+    message.textContent = "";
+    const questions = shuffleQuestions(selectedQuestions());
+    onStart();
+    openModuleQuiz(quiz, `${moduleTitle} · Mixed practice (${picked.length} ${picked.length === 1 ? "topic" : "topics"})`, questions, onExit, {
+      topicOf: question => labelByQuestion.get(question) ?? question.subtopic ?? "NL"
+    });
+  });
+
+  row.content.append(form);
+  return row.details;
+}
+
 function displayPracticeList(panel, groups, moduleTitle, quiz, { makeDisclosure, onExit, onStart }) {
   panel.replaceChildren();
   const subjects = groups.filter(group => group.collections.length);
@@ -47,6 +127,7 @@ function displayPracticeList(panel, groups, moduleTitle, quiz, { makeDisclosure,
     panel.textContent = "No MCQs have been posted for this module.";
     return;
   }
+  panel.append(createMixedPractice(subjects, moduleTitle, quiz, onExit, onStart, makeDisclosure));
   subjects.forEach((group, position) => {
     const row = makeDisclosure(group.title, `${group.questions.length}`, `mcqs-${group.moduleId}`);
     const list = document.createElement("ul");
@@ -60,7 +141,7 @@ function displayPracticeList(panel, groups, moduleTitle, quiz, { makeDisclosure,
   });
 }
 
-function openModuleQuiz(quiz, moduleTitle, selection, onExit) {
+function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
   let questions = selection;
   let index = 0;
   let answers = new Map();
@@ -136,7 +217,7 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit) {
     const heading = openHeading("MCQ practice");
     const top = document.createElement("div");
     top.className = "quiz-top";
-    const title = createTextElement("span", moduleTitle);
+    const title = createTextElement("span", options.topicOf ? `${moduleTitle} · ${options.topicOf(question)}` : moduleTitle);
     top.append(title, button("End session", showSummary));
     const status = createTextElement("p", `Question ${index + 1} of ${questions.length} · ${answers.size} answered`);
     const progress = document.createElement("progress");

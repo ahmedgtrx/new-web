@@ -51,7 +51,7 @@
     const counter = createTextElement("span", count);
     const copy = document.createElement("span");
     const content = document.createElement("div");
-    details.name = groupName;
+    if (groupName) details.name = groupName;
     heading.className = "outline-title";
     counter.className = "outline-count";
     copy.className = "outline-copy";
@@ -169,7 +169,7 @@
         }
         for (const group of groups) group.collections = groupCollections(group.questions);
         displayPracticeList(practicePanel, groups, module.title, quiz, {
-          makeDisclosure: (title, count, name) => createDisclosure(title, count, name),
+          makeDisclosure: (title, count, name, description) => createDisclosure(title, count, name, description),
           onExit: () => {
             semesterProgress.hidden = moduleList.hidden = false;
             practiceButton.focus();
