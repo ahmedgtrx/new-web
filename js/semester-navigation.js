@@ -228,23 +228,38 @@ function initializeAppShell() {
   }
   if (document.body.classList.contains("profile-app")) profile.setAttribute("aria-current", "page");
 
-  const header = document.createElement("header");
-  header.className = "app-header";
-  header.innerHTML = `
-    <div class="header-inner">
-      <a class="app-brand" href="index.html" aria-label="RxFlow landing page">
-        <span aria-hidden="true">Rx</span> RxFlow
-      </a>
-      <div class="header-actions">
-        <div class="header-semester"></div>
-        <button type="button" id="night-toggle" class="night-toggle"></button>
-      </div>
-    </div>`;
-  const skip = document.createElement("a");
-  skip.href = "#main";
-  skip.className = "skip-link";
-  skip.textContent = "Skip to content";
-  document.body.prepend(skip, header);
+  // The header is in the markup on every page so it paints with the document
+  // and its height is decided before any script runs. Only build the pieces a
+  // page is missing, so nothing here can change the header's height.
+  let header = document.querySelector("header.app-header");
+  if (!header) {
+    header = document.createElement("header");
+    header.className = "app-header";
+    header.innerHTML = `
+      <div class="header-inner">
+        <a class="app-brand" href="index.html" aria-label="RxFlow landing page">
+          <span aria-hidden="true">Rx</span> RxFlow
+        </a>
+        <div class="header-actions">
+          <div class="header-semester"></div>
+          <button type="button" id="night-toggle" class="night-toggle" aria-pressed="false" aria-label="Switch to night mode">${themeIcons.moon}</button>
+        </div>
+      </div>`;
+  }
+  let skip = document.querySelector("a.skip-link");
+  if (!skip) {
+    skip = document.createElement("a");
+    skip.href = "#main";
+    skip.className = "skip-link";
+    skip.textContent = "Skip to content";
+  }
+  if (!skip.isConnected || !header.isConnected || skip.nextElementSibling !== header) {
+    document.body.prepend(skip, header);
+  }
+  if (!header.querySelector("#night-toggle")) {
+    const actions = header.querySelector(".header-actions") ?? header.appendChild(document.createElement("div"));
+    actions.insertAdjacentHTML("beforeend", `<button type="button" id="night-toggle" class="night-toggle" aria-pressed="false" aria-label="Switch to night mode">${themeIcons.moon}</button>`);
+  }
 
   const semesterControls = header.querySelector(".header-semester");
   const actions = header.querySelector(".header-actions");
