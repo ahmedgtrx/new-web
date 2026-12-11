@@ -102,10 +102,8 @@
     return list;
   }
 
-  function createSubject(subject, moduleId, returnLecture) {
-    const row = createDisclosure(subject.title, "", `subjects-${moduleId}`);
-    row.details.open = subject.lectures.some(lecture => lecture.id === returnLecture?.id);
-    recordProgress(subject.lectures, (count, total) => { row.counter.textContent = `${count}/${total}`; });
+  function createSubjectContent(subject, returnLecture) {
+    const host = document.createElement("div");
     if (subject.branches?.length) {
       for (const branch of subject.branches) {
         const lectures = subject.lectures.filter(lecture => lecture.branch === branch.id);
@@ -113,13 +111,21 @@
         branchRow.details.open = lectures.some(lecture => lecture.id === returnLecture?.id);
         recordProgress(lectures, (count, total) => { branchRow.counter.textContent = `${count}/${total}`; });
         branchRow.content.append(createLectureList(lectures));
-        row.content.append(branchRow.details);
+        host.append(branchRow.details);
       }
       const uncategorized = subject.lectures.filter(lecture => !subject.branches.some(branch => branch.id === lecture.branch));
-      if (uncategorized.length) row.content.append(createLectureList(uncategorized));
+      if (uncategorized.length) host.append(createLectureList(uncategorized));
     } else {
-      row.content.append(createLectureList(subject.lectures));
+      host.append(createLectureList(subject.lectures));
     }
+    return host;
+  }
+
+  function createSubject(subject, moduleId, returnLecture) {
+    const row = createDisclosure(subject.title, "", `subjects-${moduleId}`);
+    row.details.open = subject.lectures.some(lecture => lecture.id === returnLecture?.id);
+    recordProgress(subject.lectures, (count, total) => { row.counter.textContent = `${count}/${total}`; });
+    row.content.append(createSubjectContent(subject, returnLecture));
     return row.details;
   }
 
@@ -161,7 +167,11 @@
     const practicePanel = document.createElement("div");
     practicePanel.className = "practice-setup";
     for (const subject of module.subjects) {
-      lecturesPanel.append(createSubject(subject, module.id, returnLecture));
+      // A module that holds one subject would only repeat its own name: put that
+      // subject's contents on the module row instead of a second toggle.
+      lecturesPanel.append(module.subjects.length === 1
+        ? createSubjectContent(subject, returnLecture)
+        : createSubject(subject, module.id, returnLecture));
     }
     row.content.append(switcher, lecturesPanel, practicePanel);
 
