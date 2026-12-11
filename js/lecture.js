@@ -65,6 +65,158 @@ function setupLectureViews(semester, lectureId) {
   viewSwitch.hidden = false;
 }
 
+// Extracted text sometimes carries symbol-font character codes. A source PDF or
+// PowerPoint drew its bullets with a symbol font, so a bullet arrives as a
+// private-use character (U+F0B7 and friends) and prints as an empty box; a few
+// of those codes stand for a letter or a sign inside a word instead.
+const SYMBOL_SIGNS = {
+  "\uF0B0": "°",
+  "\uF0B1": "±",
+  "\uF0B3": "≥",
+  "\uF0A3": "≤",
+  "\uF0B4": "×",
+  "\uF0B5": "∝",
+  "\uF0B6": "∂",
+  "\uF0B8": "÷",
+  "\uF0B9": "≠",
+  "\uF0BB": "≈",
+  "\uF0D7": "·",
+  "\uF0AC": "←",
+  "\uF0AD": "↑",
+  "\uF0AE": "→",
+  "\uF0AF": "↓",
+  "\uF0C5": "⊕",
+  "\uF0C7": "∩",
+  "\uF0C8": "∪",
+  "\uF0CE": "∈",
+  "\uF0D6": "√",
+  "\uF0DE": "⇒",
+};
+
+// Only used where the character sits inside a word ("TNF\uF061 blockers"): a
+// symbol code in that position is a Greek letter, never a bullet.
+const SYMBOL_LETTERS = {
+  "\uF061": "α",
+  "\uF062": "β",
+  "\uF063": "χ",
+  "\uF064": "δ",
+  "\uF065": "ε",
+  "\uF066": "φ",
+  "\uF067": "γ",
+  "\uF06A": "ϕ",
+  "\uF06B": "κ",
+  "\uF06D": "μ",
+  "\uF072": "ρ",
+  "\uF073": "σ",
+  "\uF074": "τ",
+  "\uF077": "ω",
+  "\uF078": "ξ",
+  "\uF079": "ψ",
+  "\uF07A": "ζ",
+};
+
+const SYMBOL_GLYPH = /[\uF000-\uF0FF]/;
+const WORD_CHARACTER = /[0-9A-Za-z\u0370-\u03FF]/;
+
+// A bullet that arrives as a symbol code becomes a real bullet; a code that
+// stands for a sign or a letter becomes that character. Anything else is left
+// alone rather than guessed at: a wrong Greek letter is worse than a box.
+function cleanExtractedText(value, isListItem = false) {
+  const text = String(value ?? "");
+  if (!SYMBOL_GLYPH.test(text)) return text;
+
+  let cleaned = "";
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    const code = character.charCodeAt(0);
+    if (code < 0xf000 || code > 0xf0ff) {
+      cleaned += character;
+      continue;
+    }
+    const previous = text[index - 1] ?? " ";
+    const next = text[index + 1] ?? " ";
+    const insideWord = WORD_CHARACTER.test(previous) || WORD_CHARACTER.test(next);
+    if (SYMBOL_SIGNS[character]) {
+      cleaned += SYMBOL_SIGNS[character];
+    } else if (insideWord) {
+      cleaned += SYMBOL_LETTERS[character] ?? character;
+    } else if (!cleaned.endsWith("• ")) {
+      cleaned += "• ";
+    }
+  }
+  const trimmed = cleaned.replace(/[ \t]{2,}/g, " ");
+  return isListItem ? trimmed.replace(/^\s*•\s*/, "") : trimmed;
+}
+
+// Every string the reader draws goes through the glyph repair above.
+function lectureText(tag, value) {
+  return createTextElement(tag, cleanExtractedText(value, tag === "li"));
+}
+
+// Extraction provenance: the page and slide references, the placeholders for
+// slides whose text never came through, and the extractor's notes about itself.
+// None of it is medicine, so none of it belongs in the reading. A future
+// extraction can emit a block of type "source" and be handled without matching
+// any wording; the rules below cover the lectures already stored, which arrived
+// in seven different vocabularies from seven generations of the pipeline.
+//
+// Returns null for ordinary content, "" for a line that is provenance only, or
+// the replacement text when a marker is attached to a real title.
+function textWithoutSourceMarker(value) {
+  let match = value.match(/^Slide\s*\d+\s*[·]\s*Original PowerPoint\s*$/i);
+  if (match) return "";
+  match = value.match(/^Slide\s*\d+\s*[—–-]\s*(?:Visual-only slide.*|text unavailable|No extractable slide text.*)$/i);
+  if (match) return "";
+  match = value.match(/^Slide\s*\d+\s*[—–-]\s*(.+)$/);
+  if (match) return match[1].trim();
+  match = value.match(/^Slide\s*\d+\s*$/i);
+  if (match) return "";
+  match = value.match(/^Slide\/page\s*\d+\s*:?\s*(.*)$/i);
+  if (match) return match[1].trim();
+  match = value.match(/^Original PDF\s*·\s*page\s*\d+\s*(.*)$/i);
+  if (match) return match[1].trim();
+  match = value.match(/^Open original source\s*[—–-]\s*(?:page|slide)\s*\d+\s*$/i);
+  if (match) return "";
+  match = value.match(/^Page\s*\d+\s*[—–-]\s*\(printed book page\s*\d+\)\s*[—–-]\s*(.+)$/i);
+  if (match) return match[1].trim();
+  match = value.match(/^Page\s*\d+\s*[—–-]\s*(.+)$/i);
+  if (match) return /^(?:Page\s*\d+|text unavailable|Page\s*\d+\s*[—–-]\s*Page\s*\d+)$/i.test(match[1].trim()) ? "" : match[1].trim();
+  match = value.match(/^Page\s*\d+\s*$/i);
+  if (match) return "";
+  if (/^Contains\s+\d+\s+visual element/i.test(value)) return "";
+  if (/^Contains .*image content/i.test(value)) return "";
+  if (/^Pages used\s*:/i.test(value)) return "";
+  if (/^No extractable slide text/i.test(value)) return "";
+  if (/^Diagram\/photo\/table information/i.test(value)) return "";
+  if (/^[\u25B3\u25B2\u26A0]?\s*Visual content:\s*This page/i.test(value)) return "";
+  if (/^Source (?:class|ID|caution|folder)\s*:/i.test(value)) return "";
+  if (/^Slide branding fragment\s*:/i.test(value)) return "";
+  if (/^Slides with speaker notes extracted\s*:/i.test(value)) return "";
+  return null;
+}
+
+// What one block contributes to the reading: text to put in the source note,
+// text to print in its place, or nothing at all.
+function resolveSourceBlock(block) {
+  if (block.type === "source") {
+    const text = block.text ?? (block.items ?? []).join("\n");
+    return text ? { note: text } : { drop: true };
+  }
+  if (block.type === "details") {
+    return block.text ? { note: block.text } : { drop: true };
+  }
+  if (block.type !== "paragraph" && block.type !== "heading" && block.type !== "citation") return null;
+  const value = cleanExtractedText(block.text ?? "").trim();
+  if (!value) return null;
+  const replaced = textWithoutSourceMarker(value);
+  if (replaced === null) {
+    // A citation block is a page or slide reference by type, whatever it says.
+    return block.type === "citation" ? { note: value } : null;
+  }
+  if (replaced === "") return { note: value };
+  return replaced === value ? null : { text: replaced };
+}
+
 function renderTable(block) {
   const wrapper = document.createElement("div");
   const table = document.createElement("table");
@@ -73,14 +225,14 @@ function renderTable(block) {
 
   wrapper.className = "lecture-table";
   for (const column of block.columns) {
-    const cell = createTextElement("th", column);
+    const cell = lectureText("th", column);
     cell.scope = "col";
     header.append(cell);
   }
   for (const values of block.rows) {
     const row = body.insertRow();
     for (const value of values) {
-      row.insertCell().textContent = value;
+      row.insertCell().textContent = cleanExtractedText(value);
     }
   }
   wrapper.append(table);
@@ -91,12 +243,12 @@ function renderBlock(block) {
   switch (block.type) {
     case "heading": {
       const level = Math.min(6, Math.max(2, block.level || 2));
-      return createTextElement(`h${level}`, block.text);
+      return lectureText(`h${level}`, block.text);
     }
     case "paragraph":
-      return createTextElement("p", block.text);
+      return lectureText("p", block.text);
     case "citation": {
-      const citation = createTextElement("p", block.text);
+      const citation = lectureText("p", block.text);
       citation.className = "lecture-citation";
       return citation;
     }
@@ -104,11 +256,11 @@ function renderBlock(block) {
       const list = document.createElement(block.ordered ? "ol" : "ul");
       if (block.layout === "columns") list.className = "lecture-list-columns";
       for (const [index, text] of block.items.entries()) {
-        const item = createTextElement("li", text);
+        const item = lectureText("li", text);
         const nested = block.nested?.[index];
         if (nested?.length) {
           const sublist = document.createElement("ul");
-          for (const subText of nested) sublist.append(createTextElement("li", subText));
+          for (const subText of nested) sublist.append(lectureText("li", subText));
           item.append(sublist);
         }
         const number = block.itemNumbers?.[index];
@@ -124,22 +276,24 @@ function renderBlock(block) {
     case "callout": {
       const box = document.createElement("aside");
       box.className = `lecture-callout lecture-callout-${block.variant || "key"}`;
-      if (block.title) box.append(createTextElement("h2", block.title));
-      if (block.text) box.append(createTextElement("p", block.text));
+      if (block.title) box.append(lectureText("h2", block.title));
+      if (block.text) box.append(lectureText("p", block.text));
       if (block.items) {
         const list = document.createElement("ul");
-        for (const text of block.items) list.append(createTextElement("li", text));
+        for (const text of block.items) list.append(lectureText("li", text));
         box.append(list);
       }
       return box;
     }
-    case "details": {
-      const details = document.createElement("details");
-      details.className = "lecture-details";
-      details.append(createTextElement("summary", block.summary));
-      details.append(createTextElement("p", block.text));
-      return details;
-    }
+    // The old per-lecture extraction dump. It is no longer printed where it sat
+    // in the reading; showLecture moves it into the source note at the end.
+    case "details":
+      return null;
+    // Provenance an extraction wants to keep but never show as body text:
+    // warnings, page and slide references, notes about the source. Anything a
+    // future extraction marks this way lands in the source note.
+    case "source":
+      return null;
     case "figure": {
       const figure = document.createElement("figure");
       const image = document.createElement("img");
@@ -158,7 +312,7 @@ function renderBlock(block) {
       } else {
         figure.append(image);
       }
-      if (block.caption) figure.append(createTextElement("figcaption", block.caption));
+      if (block.caption) figure.append(lectureText("figcaption", block.caption));
       if (block.credit) {
         const credit = document.createElement("small");
         credit.className = "lecture-credit";
@@ -180,6 +334,30 @@ function renderBlock(block) {
   }
 }
 
+// Everything an extraction records about itself: its warnings, the raw text of
+// older lectures, and anything a future extraction marks as source material.
+// It sits at the end of the lecture, collapsed, so the reading starts with the
+// medicine. A lecture with no readable body opens it, because then it is the
+// only thing that explains what happened to the source.
+function createSourceNote(warnings, sourceTexts) {
+  const note = document.createElement("details");
+  note.className = "lecture-source-note";
+  const lineCount = sourceTexts.reduce((count, text) => count + text.split("\n").filter(Boolean).length, 0);
+  const total = lineCount + warnings.length;
+  note.append(createTextElement("summary", total ? `Source note (${total})` : "Source note"));
+  for (const warning of warnings) {
+    const paragraph = createTextElement("p", warning);
+    paragraph.className = "lecture-source-warning";
+    note.append(paragraph);
+  }
+  for (const text of sourceTexts) {
+    const paragraph = createTextElement("p", text);
+    paragraph.className = "lecture-source-text";
+    note.append(paragraph);
+  }
+  return note;
+}
+
 async function showLecture(lecture, semester) {
   lectureTitle.textContent = lecture.title;
   document.title = `${lecture.title} | RxFlow`;
@@ -191,19 +369,47 @@ async function showLecture(lecture, semester) {
     if (data?.id !== lecture.id) throw new Error("Invalid lecture content.");
 
     const content = document.createDocumentFragment();
-    for (const warning of data.contentWarnings) {
-      content.append(createTextElement("p", warning));
-    }
+    const warnings = data.contentWarnings ?? [];
+    const sourceTexts = [];
+    const sourceBlockIndexes = [];
     const renderedBlocks = [];
-    for (const block of data.blocks) {
-      const element = renderBlock(block);
+    let bodyBlocks = 0;
+    for (const [index, block] of data.blocks.entries()) {
+      const resolved = resolveSourceBlock(block);
+      if (resolved?.note) {
+        sourceTexts.push(resolved.note);
+        sourceBlockIndexes.push(index);
+        renderedBlocks.push(null);
+        continue;
+      }
+      if (resolved?.drop) {
+        renderedBlocks.push(null);
+        continue;
+      }
+      const effective = resolved?.text === undefined ? block : { ...block, text: resolved.text };
+      const element = renderBlock(effective);
       renderedBlocks.push(element ?? null);
-      if (element) content.append(element);
+      if (element) {
+        bodyBlocks += 1;
+        content.append(element);
+      }
     }
+
+    let sourceNote = null;
+    if (warnings.length || sourceTexts.length) {
+      sourceNote = createSourceNote(warnings, sourceTexts);
+      // A lecture that is almost all provenance opens the note: on those pages
+      // the slide record is the only thing that explains what is missing.
+      if (bodyBlocks < 3) sourceNote.open = true;
+      content.append(sourceNote);
+      for (const index of sourceBlockIndexes) renderedBlocks[index] = sourceNote;
+    }
+
     lectureContent.append(content);
     const targetBlock = Number(new URLSearchParams(location.search).get("block"));
     const target = renderedBlocks[targetBlock];
     if (target && new URLSearchParams(location.search).has("block")) {
+      if (target === sourceNote) target.open = true;
       target.classList.add("lecture-block-highlight");
       target.scrollIntoView({ block: "center" });
     }
