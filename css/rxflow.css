@@ -517,3 +517,89 @@ html[data-semester-owner] .header-semester { display: flex; }
   .header-search { order: 3; flex: 1 1 100%; max-width: none; }
   .search-results { width: calc(100vw - 30px); }
 }
+
+
+/* News admin: the add, edit and delete controls. Only an account the database
+   calls an admin ever gets them, so this only has to look like the rest of the
+   page. Nothing here keeps anyone out; supabase/news-admin.sql does that. */
+.news-app .admin-status {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--accent);
+  font-size: .875rem;
+  font-weight: 600;
+}
+.news-app .admin-status.is-error { color: var(--error); }
+.news-app .admin-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.news-app .news-entry .admin-controls { margin-left: 28px; }
+.news-app .admin-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.news-app .admin-button:hover:not(:disabled) { border-color: var(--accent); background: var(--soft); color: var(--accent); }
+.news-app .admin-button-danger:hover:not(:disabled) { border-color: var(--error); background: transparent; color: var(--error); }
+.news-app .admin-button:disabled { opacity: .55; cursor: default; }
+.news-app .panel-heading .admin-button { margin-left: auto; }
+.news-app .news-summary .admin-button { flex: none; }
+
+.news-app .admin-form {
+  margin: 12px 19px 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  display: grid;
+  gap: 10px;
+}
+.news-app .admin-form-title { margin: 0; font-size: 1rem; font-weight: 620; }
+.news-app .admin-field { display: grid; gap: 4px; }
+.news-app .admin-field-label { color: var(--muted); font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.news-app .admin-form input,
+.news-app .admin-form select,
+.news-app .admin-form textarea,
+.news-app .admin-add-form input {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: .9375rem;
+}
+.news-app .admin-form textarea { resize: vertical; }
+.news-app .admin-form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.news-app .admin-form-status { margin: 0; color: var(--muted); font-size: .8125rem; min-height: 1em; }
+.news-app .admin-form-status.is-error { color: var(--error); }
+
+.news-app .admin-panel .admin-hint { margin: 0 19px 10px; color: var(--muted); font-size: .875rem; }
+.news-app .admin-list { list-style: none; margin: 0 19px; padding: 0; display: grid; gap: 8px; }
+.news-app .admin-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.news-app .admin-email { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: .9375rem; }
+.news-app .admin-owner-tag { flex: none; padding: 2px 9px; border-radius: 999px; background: var(--soft); color: var(--accent); font-size: .75rem; font-weight: 700; }
+.news-app .admin-add-form { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 19px 18px; }
+.news-app .admin-add-form input { flex: 1 1 200px; width: auto; }
+.news-app .admin-add-form .admin-form-status { flex: 1 1 100%; }
