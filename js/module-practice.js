@@ -4,6 +4,75 @@ function isSessionQuestion(question) {
 
 const FEED_CHUNK = 20;
 
+// Answers belong to a set, not to a page load. The set list already gives every
+// row a stable key (subject, kind, year, topic), so the same row opens the same
+// answers, and a reload, a locked phone or coming back tomorrow keeps them.
+const MCQ_ANSWERS_PREFIX = "rxflow-mcq-answers:";
+
+function readSavedAnswers(storeKey) {
+  if (!storeKey) return {};
+  try {
+    const raw = localStorage.getItem(MCQ_ANSWERS_PREFIX + storeKey);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeSavedAnswers(storeKey, saved) {
+  if (!storeKey) return;
+  try {
+    localStorage.setItem(MCQ_ANSWERS_PREFIX + storeKey, JSON.stringify(saved));
+  } catch {
+    // Storage full or blocked: the session still works, it just is not kept.
+  }
+}
+
+// A question is identified by its own id when the bank has one, and by its text
+// when it does not, so an answer survives a reload either way.
+function questionKey(question) {
+  if (question?.id) return String(question.id);
+  return String(question?.question ?? "").trim().toLowerCase().replace(/\s+/g, " ").slice(0, 140);
+}
+
+function snapshotAnswers(answers) {
+  const saved = {};
+  for (const [question, optionId] of answers) {
+    const option = (question.options ?? []).find(entry => entry.id === optionId);
+    if (!option) continue;
+    // The text is stored with the id: a duplicate option may be dropped later,
+    // and the answer still has to point at the copy that stayed.
+    saved[questionKey(question)] = { id: option.id, text: option.text };
+  }
+  return saved;
+}
+
+function restoreAnswers(questions, storeKey) {
+  const saved = readSavedAnswers(storeKey);
+  const answers = new Map();
+  for (const question of questions) {
+    const entry = saved[questionKey(question)];
+    if (!entry) continue;
+    const options = question.options ?? [];
+    const match = options.find(option => optionKey(option.text) === optionKey(entry.text)) ??
+      options.find(option => option.id === entry.id);
+    if (match) answers.set(question, match.id);
+  }
+  return answers;
+}
+
+// Mixed practice builds a new list every time, so its key comes from the
+// questions themselves rather than from a row in the list.
+function mixedStoreKey(moduleTitle, questions) {
+  const seed = questions.map(questionKey).sort().join("|");
+  let hash = 0;
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = (hash * 31 + seed.charCodeAt(index)) % 2147483647;
+  }
+  return `mixed|${moduleTitle}|${questions.length}|${hash}`;
+}
+
 // One row per set, named "Subject · Topic" from the source names in the bank.
 function groupCollections(questions, subjectTitle, moduleTitle) {
   const groups = new Map();
@@ -11,6 +80,8 @@ function groupCollections(questions, subjectTitle, moduleTitle) {
     const set = describeQuestionSet(question, subjectTitle);
     if (!groups.has(set.key)) {
       groups.set(set.key, {
+        // The key is what the answers are saved under, so the row keeps it.
+        key: set.key,
         kind: set.kind,
         topic: set.topic,
         year: set.year,
@@ -52,7 +123,9 @@ function createCollectionRow(collection, moduleTitle, quiz, onExit, onStart) {
   row.append(main, count);
   row.addEventListener("click", () => {
     onStart();
-    openModuleQuiz(quiz, `${moduleTitle} · ${collection.name}`, collection.questions, onExit);
+    openModuleQuiz(quiz, `${moduleTitle} · ${collection.name}`, collection.questions, onExit, {
+      storeKey: `${moduleTitle}|${collection.key}`,
+    });
   });
   item.append(row);
   return item;
@@ -130,7 +203,8 @@ function createMixedPractice(subjects, moduleTitle, quiz, onExit, onStart, makeD
     const questions = shuffleQuestions(selectedQuestions());
     onStart();
     openModuleQuiz(quiz, `${moduleTitle} · Mixed practice (${picked.length} ${picked.length === 1 ? "topic" : "topics"})`, questions, onExit, {
-      topicOf: question => labelByQuestion.get(question) ?? question.subtopic ?? "NL"
+      topicOf: question => labelByQuestion.get(question) ?? question.subtopic ?? "NL",
+      storeKey: mixedStoreKey(moduleTitle, questions)
     });
   });
 
@@ -161,9 +235,16 @@ function displayPracticeList(panel, groups, moduleTitle, quiz, { makeDisclosure,
 
 function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
   let questions = selection;
-  let answers = new Map();
+  const storeKey = options.storeKey ?? "";
+  // Coming back to a set picks up where it was left: the answers saved against
+  // this row are put back before the first question renders.
+  let answers = restoreAnswers(questions, storeKey);
   let feedObserver = null;
   quiz.hidden = false;
+
+  function remember() {
+    writeSavedAnswers(storeKey, snapshotAnswers(answers));
+  }
 
   function button(label, action, className = "segment-button") {
     const control = createTextElement("button", label);
@@ -198,19 +279,24 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
     const heading = openHeading("Practice complete");
     const correct = questions.filter(isCorrect).length;
     const incorrect = questions.filter(question => question.correctOptionId && answers.has(question) && !isCorrect(question)).length;
-    const skipped = questions.length - answers.size;
-    const unscored = answers.size - correct - incorrect;
+    const answered = questions.filter(question => answers.has(question)).length;
+    const skipped = questions.length - answered;
+    const unscored = answered - correct - incorrect;
     const card = document.createElement("section");
     card.className = "rx-panel quiz-summary";
-    const scoredTotal = questions.filter(question => question.correctOptionId).length;
-    const percent = scoredTotal ? Math.round(correct / scoredTotal * 100) : null;
-    if (percent !== null) {
-      const score = createTextElement("strong", `${percent}%`);
-      score.className = "quiz-score-ring";
-      score.style.setProperty("--score", `${percent}%`);
-      card.append(score);
-    }
+    // The score is over what was answered, not over the whole set. Tapping "See
+    // results" after one question used to read 0%, which looks like a failed
+    // attempt instead of an unfinished one.
+    const scoredAnswered = questions.filter(question => question.correctOptionId && answers.has(question)).length;
+    const percent = scoredAnswered ? Math.round(correct / scoredAnswered * 100) : null;
+    const score = createTextElement("strong", percent === null ? "—" : `${percent}%`);
+    score.className = "quiz-score-ring";
+    score.style.setProperty("--score", `${percent ?? 0}%`);
+    card.append(score);
     card.append(createTextElement("p", moduleTitle));
+    const answeredLine = createTextElement("p", `${answered} of ${questions.length} answered`);
+    answeredLine.className = "quiz-answered";
+    card.append(answeredLine);
     const results = document.createElement("dl");
     results.className = "quiz-results";
     for (const [label, value] of [["Correct", correct], ["Incorrect", incorrect], ["Skipped", skipped], ["Unscored", unscored]]) {
@@ -230,6 +316,9 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
   function restart(nextQuestions) {
     questions = nextQuestions;
     answers = new Map();
+    // Starting over clears the saved answers, or a reload would bring the old
+    // ones back and contradict what the student just chose.
+    writeSavedAnswers(storeKey, {});
     showFeed();
   }
 
@@ -246,11 +335,11 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
 
     const bar = document.createElement("div");
     bar.className = "mcq-feed-bar";
-    const count = createTextElement("span", `0 of ${questions.length} answered`);
+    const count = createTextElement("span", `${answers.size} of ${questions.length} answered`);
     count.className = "mcq-feed-count";
     const progress = document.createElement("progress");
     progress.max = questions.length;
-    progress.value = 0;
+    progress.value = Math.min(answers.size, questions.length);
     progress.setAttribute("aria-label", "Questions answered");
     bar.append(count, progress);
 
@@ -270,6 +359,7 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
           answers.set(question, value);
           progress.value = answers.size;
           count.textContent = `${answers.size} of ${questions.length} answered`;
+          remember();
         }
       });
 

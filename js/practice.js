@@ -212,15 +212,49 @@ function renderWrittenQuestion(question, index) {
   return card;
 }
 
+// The source files sometimes carry the marked option twice: "ESV", "ESV." and
+// "ESV" again in one question, or the same sentence with and without its full
+// stop. Two options that read the same cannot both be answers, so a student who
+// picked the copy that is not the key was told they were wrong for choosing the
+// right thing. One copy is kept, and it is the copy the key points at.
+function optionKey(text) {
+  return String(text ?? "").trim().toLowerCase().replace(/\s+/g, " ").replace(/[.,;:]+$/, "");
+}
+
+function withUniqueOptions(question) {
+  if (!Array.isArray(question?.options) || question.options.length < 2) return question;
+  const kept = [];
+  const byKey = new Map();
+  for (const option of question.options) {
+    const key = optionKey(option?.text);
+    const existing = byKey.get(key);
+    if (!existing) {
+      byKey.set(key, option);
+      kept.push(option);
+      continue;
+    }
+    // The twin the key points at is the one worth keeping.
+    if (option.id === question.correctOptionId && existing.id !== question.correctOptionId) {
+      kept[kept.indexOf(existing)] = option;
+      byKey.set(key, option);
+    }
+  }
+  return kept.length === question.options.length ? question : { ...question, options: kept };
+}
+
+function withUniqueOptionLists(questions) {
+  return questions.map(withUniqueOptions);
+}
+
 async function loadPracticeQuestions(semester) {
   await loadScript(`content/${semester}/mcqs.js`);
-  if (Array.isArray(window.practiceQuestions)) return window.practiceQuestions;
+  if (Array.isArray(window.practiceQuestions)) return withUniqueOptionLists(window.practiceQuestions);
 
   const legacyBank = window.lectureMcqs;
   if (!legacyBank || typeof legacyBank !== "object" || Array.isArray(legacyBank)) {
     throw new Error("Invalid MCQ bank.");
   }
-  return Object.entries(legacyBank).flatMap(([lectureId, questions]) =>
+  return withUniqueOptionLists(Object.entries(legacyBank).flatMap(([lectureId, questions]) =>
     questions.map(question => ({ ...question, lectureIds: [lectureId] }))
-  );
+  ));
 }

@@ -265,6 +265,7 @@ html[data-semester-owner] .header-semester { display: flex; }
 .quiz-summary { padding: 25px; text-align: center; }
 .quiz-score-ring { width: 100px; height: 100px; border-radius: 50%; display: grid; place-items: center; margin: auto; font-size: 24px; color: var(--accent); background: radial-gradient(closest-side, var(--surface) 85%, transparent 86%), conic-gradient(var(--accent) var(--score), var(--line) 0); }
 .quiz-results { display: flex; justify-content: center; flex-wrap: wrap; gap: 22px; }
+.quiz-summary .quiz-answered { margin: 2px 0 14px; color: var(--muted); font-size: 14px; }
 .quiz-results dd { margin: 0; font-size: 1.4rem; font-weight: 650; }
 .reader-header { margin: 14px 0 20px; padding: 17px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .reader-header h1 { margin: 0; overflow-wrap: anywhere; }
