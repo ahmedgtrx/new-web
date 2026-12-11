@@ -1,6 +1,11 @@
 // What the News page shows for Semester 402: the topics the university has
-// covered so far (with the lecture sheet and the lecture recording) and the
-// subject news a student can tick off.
+// covered so far, and the subject news a student can tick off.
+//
+// Every topic carries a kind, because the class covers a subject twice: once as
+// a lecture and once as a clinical round. The kind comes from where the material
+// sits in the Drive, not from the title: a lecture has a sheet and a theoretical
+// recording, a clinical round has its recording under the subject's OSCE records
+// and, where the class has one, a clinical sheet.
 //
 // Both lists are plain data so a later admin screen can write the same shape.
 // `telegramUrl` is optional: when a lecture's audio is posted to Telegram, that
@@ -9,9 +14,20 @@
 window.newsDataBySemester ??= {};
 window.newsDataBySemester["402"] = {
   semester: "402",
+  subjects: [
+    { id: "med402-1", title: "Medicine 402-1" },
+    { id: "med402-2", title: "Medicine 402-2" },
+    { id: "sur402-1", title: "Surgery 402-1" },
+    { id: "sur402-2", title: "Surgery 402-2" },
+    { id: "ped402", title: "Pediatrics 402" },
+    { id: "gyna402", title: "Gynecology & Obstetrics 402" },
+    { id: "rad402", title: "Radiology 402" }
+  ],
   topics: [
     {
       id: "402-neuro-1-hemiplegia",
+      kind: "lecture",
+      subjectId: "med402-2",
       title: "Introduction & hemiplegia",
       note: "Neurology · lecture 1 · notes by Dr Hoopoe",
       sheetUrl: "https://drive.google.com/file/d/13rvr8kp6L8BMEQuk_NEcZ1t_m97jNwJu/view",
@@ -19,6 +35,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-sur-1-thyroid-1",
+      kind: "lecture",
+      subjectId: "sur402-1",
       title: "Thyroid, part 1",
       note: "Surgery · lecture 1 · lecture slides",
       sheetUrl: "https://docs.google.com/presentation/d/1WsOifJbXGje9fnNlUbVI5uvwJkXqN7MS/edit",
@@ -26,6 +44,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-sur-1-thyroid-2",
+      kind: "lecture",
+      subjectId: "sur402-1",
       title: "Thyroid, part 2 & parathyroid",
       note: "Surgery · lecture 2 · lecture slides",
       sheetUrl: "https://docs.google.com/presentation/d/16yB6iyb4J4mYYyfQdAoViGsAfmAE9ewX/edit",
@@ -33,6 +53,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-sur-1-breast",
+      kind: "lecture",
+      subjectId: "sur402-1",
       title: "Diseases of the breast",
       note: "Surgery · lecture 3 · lecture slides",
       sheetUrl: "https://docs.google.com/presentation/d/12EOefG1URIk3AW1VdBToNiOCKzfVnJPp/edit",
@@ -40,6 +62,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-gyn-1-anatomy",
+      kind: "lecture",
+      subjectId: "gyna402",
       title: "Anatomy of the female genital tract",
       note: "Gynecology · lecture 1 · PowerPoint",
       sheetUrl: "https://drive.google.com/file/d/1_Ebh11MckKws6YAJX9AeeDaX_YWC2Nzj/view",
@@ -47,6 +71,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-gyn-2-early-bleeding",
+      kind: "lecture",
+      subjectId: "gyna402",
       title: "Bleeding in early pregnancy",
       note: "Gynecology · lecture 2 · Kasr Al Ainy book",
       sheetUrl: "https://drive.google.com/file/d/16qCIK_XtFGZhMMfZbotBonMUnb84ebOz/view",
@@ -54,6 +80,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-gyn-3-ectopic",
+      kind: "lecture",
+      subjectId: "gyna402",
       title: "Ectopic pregnancy",
       note: "Gynecology · lecture 3 · Kasr Al Ainy book",
       sheetUrl: "https://drive.google.com/file/d/1__MDeCkyROG5ucsRugDyLOdWe7ovMwFJ/view",
@@ -61,6 +89,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-gyn-4-mole",
+      kind: "lecture",
+      subjectId: "gyna402",
       title: "Gestational trophoblastic disease & vesicular mole",
       note: "Gynecology · lecture 4 · Kasr Al Ainy book",
       sheetUrl: "https://drive.google.com/file/d/1o7mX9_vqJj5zsTT-BhxjcTB1MFiudK5-/view",
@@ -68,6 +98,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-gyn-5-antepartum",
+      kind: "lecture",
+      subjectId: "gyna402",
       title: "Antepartum hemorrhage",
       note: "Gynecology · lecture 5 · Kasr Al Ainy book",
       sheetUrl: "https://drive.google.com/file/d/1ipEu4jEZyE-GXJp3eN-s9_ZbJqyM-la5/view",
@@ -75,6 +107,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-gyn-6-amenorrhea",
+      kind: "lecture",
+      subjectId: "gyna402",
       title: "Amenorrhea",
       note: "Gynecology · lecture 6 · Kasr Al Ainy book",
       sheetUrl: "https://drive.google.com/file/d/1pEfyf14TwLiBEkyiVICmdWIb1pEOjzR3/view",
@@ -82,6 +116,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-pad-1-development",
+      kind: "lecture",
+      subjectId: "ped402",
       title: "Normal child development",
       note: "Pediatrics · lecture 1 · Lissauer pp 37–46",
       sheetUrl: "https://drive.google.com/file/d/1JHZUqMw8mPbgZsXo77mDFYsfAqAWu7-T/view",
@@ -89,6 +125,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-pad-2-growth-curves",
+      kind: "lecture",
+      subjectId: "ped402",
       title: "Normal growth & growth curves",
       note: "Pediatrics · lecture 2 · Lissauer pp 198–202, 546–555",
       sheetUrl: "https://drive.google.com/file/d/1dMXsGWe7H32gtmzyGyd96pam5_zzYNct/view",
@@ -96,6 +134,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-pad-3-growth-disorders",
+      kind: "lecture",
+      subjectId: "ped402",
       title: "Growth disorders in children",
       note: "Pediatrics · lecture 3 · Lissauer",
       sheetUrl: "https://drive.google.com/file/d/1bqSHuIpfUyeVY7vHnwFLo0lrJLaCITNE/view",
@@ -103,6 +143,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-pad-4-puberty",
+      kind: "lecture",
+      subjectId: "ped402",
       title: "Growth & puberty",
       note: "Pediatrics · lecture 4 · Lissauer",
       sheetUrl: "https://drive.google.com/file/d/1grPkqwN0wQ0Nf4PJl26UKmkk8bEb0crm/view",
@@ -110,6 +152,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-pad-5-nutrition",
+      kind: "lecture",
+      subjectId: "ped402",
       title: "Infant feeding & nutrition",
       note: "Pediatrics · lecture 5 · Lissauer",
       sheetUrl: "https://drive.google.com/file/d/1LvrQg_9ZDi4vs7GuT3FoNcxvxTTJShQx/view",
@@ -117,6 +161,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-pad-6-rickets",
+      kind: "lecture",
+      subjectId: "ped402",
       title: "Rickets",
       note: "Pediatrics · lecture 6 · Lissauer",
       sheetUrl: "https://drive.google.com/file/d/1BGqawI3yNf1f2VnKRzWB1I0DE7ufNbhT/view",
@@ -124,6 +170,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-endo-1-acromegaly",
+      kind: "lecture",
+      subjectId: "med402-1",
       title: "Acromegaly",
       note: "Endocrinology · lecture 1 · lecture PDF",
       sheetUrl: "https://drive.google.com/file/d/1RkQHonYsUPasWuc6cazmB_ZSIQu-NPq4/view",
@@ -131,6 +179,8 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-endo-2-prolactin",
+      kind: "lecture",
+      subjectId: "med402-1",
       title: "Hyperprolactinemia",
       note: "Endocrinology · lecture 2 · lecture slides",
       sheetUrl: "https://docs.google.com/presentation/d/1bo_QR3es5vqSQ5qzkzcWGmk4fvKN2FLx/edit",
@@ -138,10 +188,62 @@ window.newsDataBySemester["402"] = {
     },
     {
       id: "402-endo-3-siadh",
+      kind: "lecture",
+      subjectId: "med402-1",
       title: "SIADH & diabetes insipidus",
       note: "Endocrinology · lecture 3 · lecture PDF and slides",
       sheetUrl: "https://drive.google.com/file/d/1qrWg3Ctbq4ZQFnkv4odc5nhAB6lXk64m/view",
       audioUrl: "https://drive.google.com/file/d/1VjXfuxw3jeLY-G7dUpPTYsDoqeAkpsnZ/view"
+    },
+    {
+      id: "402-clin-endo-acromegaly",
+      kind: "clinical",
+      subjectId: "med402-1",
+      title: "Clinical round 1: acromegaly",
+      note: "Endocrinology · clinical round · recording",
+      sheetUrl: "https://drive.google.com/drive/folders/13G5Zub_qA0b4R2cHoYKJ27FSoafRIciR",
+      sheetLabel: "OSCE folder",
+      audioUrl: "https://drive.google.com/file/d/1WFimFwhMjbBlAwCLCCE1VODRRP0Fft6f/view"
+    },
+    {
+      id: "402-clin-neuro-intro",
+      kind: "clinical",
+      subjectId: "med402-2",
+      title: "Clinical round 1: introduction",
+      note: "Neurology · clinical round with Dr Mohamed Saker",
+      sheetUrl: "https://drive.google.com/drive/folders/1NQwYYR2hWQYhMXS9kZP07NzspvG2CmFx",
+      sheetLabel: "OSCE folder",
+      audioUrl: "https://drive.google.com/file/d/1J6WZU53LBZassnpHFDEdiCdIVr_JKEq6/view"
+    },
+    {
+      id: "402-clin-neuro-mse",
+      kind: "clinical",
+      subjectId: "med402-2",
+      title: "Clinical round 2: mental status",
+      note: "Neurology · clinical round",
+      sheetUrl: "https://drive.google.com/drive/folders/1NQwYYR2hWQYhMXS9kZP07NzspvG2CmFx",
+      sheetLabel: "OSCE folder",
+      audioUrl: "https://drive.google.com/file/d/1kLtKS-F56hlw4Uxr-ZQF9OUMCpBexXyC/view"
+    },
+    {
+      id: "402-clin-pad-general-sheet",
+      kind: "clinical",
+      subjectId: "ped402",
+      title: "General sheet round with Dr Mena",
+      note: "Pediatrics · clinical round · sheet and examination",
+      sheetUrl: "https://drive.google.com/file/d/1O3ceF8paRVditYlQqSOQhyCI1sE2diln/view",
+      sheetLabel: "Clinical sheet",
+      audioUrl: "https://drive.google.com/file/d/114OZsb16ug6x-gN86AAnqjl1ccfIyhPD/view"
+    },
+    {
+      id: "402-clin-gyn-round-1",
+      kind: "clinical",
+      subjectId: "gyna402",
+      title: "Clinical round 1: history and examination",
+      note: "Gynecology · clinical round · obstetric history and examination",
+      sheetUrl: "https://docs.google.com/presentation/d/1pukHolRtl4zkowhUxOveUj06ZdPFoPI_/edit",
+      sheetLabel: "Clinical sheet",
+      audioUrl: "https://drive.google.com/file/d/15GCxVWsIR2Pd5SK588nrRtNHdqPZCl78/view"
     }
   ],
   items: [

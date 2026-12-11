@@ -1,5 +1,6 @@
-// The News page: the topics covered so far, then the subject news a student
-// ticks off. Both lists come from content/<semester>/news.js.
+// The News page: the topics covered so far, grouped by subject, then the
+// subject news a student ticks off. Both lists come from
+// content/<semester>/news.js.
 //
 // A tick is kept in this browser first, so it shows up in the same frame as the
 // click. When the account store exists (supabase/news-progress.sql), the same
@@ -9,15 +10,20 @@ const newsSemesterSelect = document.getElementById("news-semester");
 const newsHeading = document.getElementById("news-heading");
 const newsStatus = document.getElementById("news-status");
 const topicsList = document.getElementById("topics-list");
-const itemsList = document.getElementById("items-list");
+const topicFilter = document.getElementById("topic-filter");
 const topicsCount = document.getElementById("topics-count");
+const itemsList = document.getElementById("items-list");
 const itemsCount = document.getElementById("items-count");
 const newsDetails = document.getElementById("news-details");
 
 const NEWS_TICK_PREFIX = "completed-news-";
+const KIND_LABELS = { lecture: "lectures", clinical: "clinical topics" };
 
 let newsRequest = 0;
 let newsSemester = "";
+let newsTopics = [];
+let newsSubjects = [];
+let newsKind = "all";
 let newsItemIds = [];
 let tickedNewsIds = new Set();
 // null: not asked yet. false: this account has no news store, keep ticks local.
@@ -111,7 +117,7 @@ function externalLink(url, label, className) {
 
 function createTopicItem(topic) {
   const item = document.createElement("li");
-  const title = document.createElement("h3");
+  const title = document.createElement("h4");
   const note = document.createElement("p");
   const links = document.createElement("div");
 
@@ -122,7 +128,8 @@ function createTopicItem(topic) {
   note.textContent = topic.note ?? "";
   links.className = "topic-links";
 
-  if (topic.sheetUrl) links.append(externalLink(topic.sheetUrl, "Lecture", "topic-link"));
+  const sheetLabel = topic.sheetLabel ?? "Lecture";
+  if (topic.sheetUrl) links.append(externalLink(topic.sheetUrl, sheetLabel, "topic-link"));
   if (topic.audioUrl) links.append(externalLink(topic.audioUrl, "Audio", "topic-link"));
   if (topic.telegramUrl) links.append(externalLink(topic.telegramUrl, "Telegram", "topic-link"));
 
@@ -167,30 +174,96 @@ function createNewsItem(entry) {
   return item;
 }
 
-function displayNews(data) {
-  const topics = data.topics ?? [];
-  const items = data.items ?? [];
+// Every subject that still has a topic under the current filter, in the order
+// the library lists its subjects. A subject left with nothing drops out whole.
+function visibleGroups() {
+  const shown = newsKind === "all"
+    ? newsTopics
+    : newsTopics.filter((topic) => topic.kind === newsKind);
 
-  topicsList.textContent = "";
-  topicsCount.textContent = topics.length === 0 ? "" : `${topics.length} topics`;
-  if (topics.length === 0) {
-    const empty = document.createElement("li");
-    empty.className = "empty-message";
-    empty.textContent = `No topics for Semester ${data.semester} yet.`;
-    topicsList.append(empty);
-  } else {
-    for (const topic of topics) topicsList.append(createTopicItem(topic));
+  const order = newsSubjects.map((subject) => subject.id);
+  for (const topic of shown) {
+    if (!order.includes(topic.subjectId)) order.push(topic.subjectId);
   }
 
+  return order
+    .map((id) => ({
+      title: newsSubjects.find((subject) => subject.id === id)?.title ?? "",
+      topics: shown.filter((topic) => topic.subjectId === id)
+    }))
+    .filter((group) => group.topics.length > 0);
+}
+
+function renderTopics() {
+  const groups = visibleGroups();
+  topicsList.textContent = "";
+
+  if (groups.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty-message";
+    empty.textContent = newsKind === "all"
+      ? `No topics for Semester ${newsSemester} yet.`
+      : `No ${KIND_LABELS[newsKind] ?? "topics"} yet.`;
+    topicsList.append(empty);
+    topicsCount.textContent = "";
+    return;
+  }
+
+  let shown = 0;
+  for (const group of groups) {
+    const section = document.createElement("section");
+    const heading = document.createElement("h3");
+    const list = document.createElement("ul");
+
+    section.className = "topic-group";
+    heading.className = "topic-group-title";
+    heading.textContent = group.title;
+    list.className = "topic-group-list";
+    for (const topic of group.topics) list.append(createTopicItem(topic));
+    shown += group.topics.length;
+
+    section.append(heading, list);
+    topicsList.append(section);
+  }
+  topicsCount.textContent = `${shown} topic${shown === 1 ? "" : "s"}`;
+}
+
+function updateFilterCounts() {
+  const counts = { all: newsTopics.length, lecture: 0, clinical: 0 };
+  for (const topic of newsTopics) {
+    if (topic.kind === "lecture" || topic.kind === "clinical") counts[topic.kind] += 1;
+  }
+  for (const counter of topicFilter.querySelectorAll("[data-count]")) {
+    counter.textContent = counts[counter.dataset.count] ?? 0;
+  }
+}
+
+function setKind(kind) {
+  newsKind = kind;
+  for (const button of topicFilter.querySelectorAll("[data-kind]")) {
+    const active = button.dataset.kind === kind;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", active ? "true" : "false");
+  }
+  renderTopics();
+}
+
+function displayNews(data) {
+  newsTopics = data.topics ?? [];
+  newsSubjects = data.subjects ?? [];
+  newsItemIds = (data.items ?? []).map((entry) => entry.id);
+
+  updateFilterCounts();
+  renderTopics();
+
   itemsList.textContent = "";
-  newsItemIds = items.map((entry) => entry.id);
-  if (items.length === 0) {
+  if ((data.items ?? []).length === 0) {
     const empty = document.createElement("li");
     empty.className = "empty-message";
     empty.textContent = `No news for Semester ${data.semester} yet.`;
     itemsList.append(empty);
   } else {
-    for (const entry of items) itemsList.append(createNewsItem(entry));
+    for (const entry of data.items) itemsList.append(createNewsItem(entry));
   }
   updateNewsCount();
 }
@@ -228,6 +301,7 @@ async function openNews(semester) {
       topicsList.textContent = "";
       itemsList.textContent = "";
       itemsCount.textContent = "";
+      topicsCount.textContent = "";
     }
   }
 }
@@ -240,6 +314,11 @@ newsSemesterSelect.addEventListener("change", () => {
 
 window.addEventListener("semesterchange", (event) => {
   openNews(event.detail.semester);
+});
+
+topicFilter.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-kind]");
+  if (button) setKind(button.dataset.kind);
 });
 
 if (newsDetails) {

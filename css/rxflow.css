@@ -330,16 +330,35 @@ html[data-semester-owner] .header-semester { display: flex; }
    before the list is opened. */
 .news-app .news-panel + .news-panel { margin-top: 14px; }
 .news-app .panel-heading h2 { font-size: 1.15rem; }
-.news-app .topic-list,
 .news-app .news-items { list-style: none; margin: 0; padding: 8px 19px 18px; display: grid; gap: 10px; }
-/* Nineteen topics would push the news count off a phone screen, so the list
-   scrolls inside its panel and the count stays in reach. */
-.news-app .topic-list { max-height: min(56vh, 480px); overflow-y: auto; overscroll-behavior: contain; }
-.news-app .topic-list::-webkit-scrollbar { width: 8px; }
-.news-app .topic-list::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--line); }
-@media (min-width: 720px) {
-  .news-app .topic-list { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-content: start; }
+/* The topics scroll inside their panel so the news count stays in reach on a
+   phone, and every subject keeps its own heading and its own block of cards. */
+.news-app .topic-groups {
+  padding: 10px 19px 18px;
+  display: grid;
+  gap: 18px;
+  max-height: min(56vh, 480px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
+.news-app .topic-groups::-webkit-scrollbar { width: 8px; }
+.news-app .topic-groups::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--line); }
+.news-app .topic-group-title {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.news-app .topic-group-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+@media (min-width: 720px) {
+  .news-app .topic-group-list { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-content: start; }
+}
+.news-app .topic-filter { margin: 12px 19px 0; max-width: calc(100% - 38px); overflow-x: auto; }
+.news-app .topic-filter .segment-button { min-height: 34px; padding: 6px 11px; font-size: .875rem; white-space: nowrap; }
+.news-app .filter-count { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .8125rem; }
+.news-app .topic-filter .segment-button.active .filter-count { color: var(--accent); }
 .news-app .topic-item,
 .news-app .news-entry { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
 .news-app .topic-title { margin: 0; font-size: 1rem; font-weight: 620; letter-spacing: -.02em; }
