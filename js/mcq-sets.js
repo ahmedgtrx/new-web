@@ -17,10 +17,12 @@ const SET_KIND_LABEL = {
   other: "",
 };
 
-// Upload names that carry no words at all. Resolved once from the Drive file of
-// the same id, so the set keeps its real name instead of "Unnamed source".
-const SET_SOURCE_ALIASES = {
-  "4_5953808116687577059.pdf": "مهمه جدا - 01 - MSK101-1 - Scanned Important PDF - Topic Unreadable.pdf",
+// Upload names that carry no words at all. The Drive file of the same id is
+// called "مهمه جدا - 01 - MSK101-1 - Scanned Important PDF - Topic Unreadable",
+// so the kind comes from that name and the topic is what it says the set is: a
+// scan of the important questions with no readable topic of its own.
+const SET_SOURCE_OVERRIDES = {
+  "4_5953808116687577059.pdf": { name: "مهمه جدا - 01 - MSK101-1 - Scanned Important PDF", topic: "Important scan" },
 };
 
 // Subject names, so a source called "⭐️ - 02 - Pharmacology - Anticoagulants"
@@ -37,7 +39,7 @@ const SET_SUBJECT_LABELS = {
   paediatrics: "Pediatrics", medicine: "Medicine", surgery: "Surgery",
   gynaecology: "Gynaecology", gynecology: "Gynaecology", obstetrics: "Obstetrics",
   radiology: "Radiology", biostatistics: "Biostatistics", biostat: "Biostatistics",
-  embryology: "Embryology", genetics: "Genetics", anat: "Anatomy",
+  embryology: "Embryology", genetics: "Genetics", anat: "Anatomy", metabolism: "Metabolism",
 };
 const SET_SUBJECT_WORDS = new Set(Object.keys(SET_SUBJECT_LABELS));
 
@@ -58,34 +60,82 @@ const SET_STOP_WORDS = new Set([
   "edited", "editied", "night", "old", "online", "trial", "formative", "practice",
   "training", "corrected", "general", "solo", "pdf", "doc", "docx", "pptx",
   "on", "of", "the", "for", "to", "in", "at", "ex", "past", "maybe", "ai", "not",
-  "with", "previous",
+  "with", "previous", "written", "scan", "university",
 ]);
 
 // Stage words survive as a topic when nothing else is left, so a set whose only
 // name is "Final Questions" still reads "Final".
 const SET_STAGE_LABELS = {
-  final: "Final", midterm: "Midterm", mid: "Midterm", exam: "Exam", exams: "Exam",
-  paper: "Paper", papers: "Paper",
+  final: "Final", midterm: "Midterm", midterms: "Midterm", mid: "Midterm", exam: "Exam", exams: "Exam",
 };
 const SET_STAGE_WORDS = new Set(Object.keys(SET_STAGE_LABELS));
 
-// Arabic source labels: what the label says decides the kind, and it becomes the
-// topic only when the name carries nothing else.
-const SET_ARABIC_LABELS = [
-  [/بيجي منها/, "Commonly asked"],
-  [/بتتتكرر|بتتكرر/, "Repeated"],
-  [/جداا+|جدا\s*جدا|جدا/, "Very important"],
-  [/تدريب/, "Training"],
-  [/امتحان/, "Past exams"],
-  [/مهمه|مهم/, "Important"],
-];
+// Arabic source phrases, translated to what they mean. A phrase that names the
+// kind of set carries that kind, so the chip and the label agree.
+const SET_ARABIC_PHRASES = [
+  ["امتحانات سنين فاتت", "Past exams", "past"],
+  ["امتحان سنين فاتت", "Past exams", "past"],
+  ["باست عملي ونظري", "Past practical and theoretical", "past"],
+  ["مهمه بيجي منها", "Commonly asked", "high-yield"],
+  ["مهم بيجي منها", "Commonly asked", "high-yield"],
+  ["مهمه بتتكرر", "Repeated", "high-yield"],
+  ["مهمه بتتتكرر", "Repeated", "high-yield"],
+  ["أسئلة جامعة", "University questions", ""],
+  ["اسئلة جامعة", "University questions", ""],
+  ["ميدات سابقة", "Previous midterms", ""],
+  ["مهمه جدا", "Very important", "high-yield"],
+  ["مهم جدا", "Very important", "high-yield"],
+  ["سنين فاتت", "Past exams", "past"],
+  ["امتحانات", "Exams", "past"],
+  ["امتحان", "Exam", "past"],
+  ["مهمه", "Important", "high-yield"],
+  ["مهم", "Important", "high-yield"],
+  ["تدريب", "Training", "training"],
+  ["فارما", "Pharmacology", ""],
+  ["ريتن", "Written", ""],
+  ["ورق", "Papers", ""],
+  ["أسئلة", "Questions", ""],
+  ["اسئلة", "Questions", ""],
+  ["سابقة", "Previous", ""],
+  ["ميدات", "Midterms", ""],
+  ["عملي", "Practical", ""],
+  ["نظري", "Theoretical", ""],
+  ["دهب", "", ""],
+  ["مصطفى هلال", "", ""],
+  ["مصطفى", "", ""],
+  ["هلال", "", ""],
+  ["د.", "", ""],
+].map(([phrase, english, kind]) => [setArabicForm(phrase), english, kind])
+  .sort((first, second) => second[0].length - first[0].length);
+
+// Names of doctors and authors that appear in the source file names. They say
+// where a set came from, not what it is about.
+const SET_NAME_WORDS = new Set([
+  "abdelaziz", "abdel", "aziz", "ansari", "helal", "sahar", "mahran", "harhash",
+  "eissa", "kasreiny", "nageh", "shaker", "dina", "azim", "mostafa", "mohamed",
+  "pentagram", "penta", "junqueira",
+]);
 
 function setCleanName(raw) {
-  return String(raw ?? "")
+  const text = String(raw ?? "")
     .replace(/\.(pdf|docx?|md|txt|jpe?g|png|webp)$/i, "")
     .replace(/_/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+  // The Arabic sets are named "<module> / <label>"; the module is already the
+  // panel, so only the label names the set.
+  const folder = /[\u0600-\u06FF]/.test(text) && text.includes(" / ");
+  return folder ? text.split(" / ").pop().trim() : text;
+}
+
+// Arabic writes the same letter several ways; matching one spelling misses the
+// others, so the text and the phrase table are compared in one form.
+function setArabicForm(text) {
+  return text
+    .replace(/[\u0653\u0654\u0655]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/[ىئ]/g, "ي")
+    .replace(/ة/g, "ه");
 }
 
 function setKindOf(text) {
@@ -93,7 +143,7 @@ function setKindOf(text) {
   // A trial or formative paper is practice, not a past exam.
   if (/trial|formative/.test(lower)) return "practice";
   if (/training|تدريب/.test(lower)) return "training";
-  if (/👑|past\s*exam|امتحان|سنين فاتت|\bfinal ex\b|\bmidterm ex\b|\bex\s*20\d{2}/.test(lower)) return "past";
+  if (/👑|past\s*exam|past\s*paper|\bfinal ex\b|\bmidterm ex\b|\bex\s*20\d{2}/.test(lower)) return "past";
   if (/\bbank\b|بنك/.test(lower)) return "bank";
   if (/⭐|high.?yield|important|\bimp\b|مهم/.test(lower)) return "high-yield";
   if (/\bexams?\b/.test(lower)) return "past";
@@ -167,6 +217,9 @@ function setEnglishTopic(text, year, kind) {
       continue;
     }
     if (setTokenIsNoise(token)) continue;
+    // "m.shaker" is a name written with an initial; every part of it is one.
+    const nameParts = token.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+    if (SET_NAME_WORDS.has(core) || (nameParts.length && nameParts.every(part => part.length === 1 || SET_NAME_WORDS.has(part)))) continue;
     if (/^[a-z]$/i.test(token)) continue;
     const word = token.replace(/^[-.,;:]+|[-.,;:]+$/g, "");
     if (/[\u0600-\u06FF]/.test(word)) arabicWords.push(word);
@@ -194,29 +247,11 @@ function setEnglishTopic(text, year, kind) {
     .replace(/^[&/]+\s*|\s*[&/]+$/g, "")
     .replace(/\s+(and|or|with)$/i, "")
     .trim();
+  const spaced = topic.replace(/\b([a-z])\.\s*(\S)/gi, (all, initial, next) => `${initial.toUpperCase()}. ${next.toUpperCase()}`);
   return {
-    topic: topic ? topic.charAt(0).toUpperCase() + topic.slice(1) : "",
+    topic: spaced ? spaced.charAt(0).toUpperCase() + spaced.slice(1) : "",
     subject,
   };
-}
-
-function setArabicLabel(text) {
-  const label = text.includes(" / ") ? text.split(" / ").pop().trim() : text;
-  if (!/[\u0600-\u06FF]/.test(label)) return null;
-  const index = label.match(/\((\d+)\)/);
-  let base = "";
-  for (const [pattern, name] of SET_ARABIC_LABELS) {
-    if (pattern.test(label)) {
-      base = name;
-      break;
-    }
-  }
-  const rest = label
-    .replace(/\((\d+)\)/g, " ")
-    .replace(/مهمه|مهم|جداا+|جدا|بتتكرر|بتتتكرر|بيجي منها|تدريب|امتحانات|امتحان|سنين فاتت/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  return { base, rest, index: index?.[1] ?? "" };
 }
 
 const SET_NAME_CACHE = new Map();
@@ -230,11 +265,25 @@ function describeSetName(raw) {
 }
 
 function readSetName(raw) {
-  const aliased = SET_SOURCE_ALIASES[String(raw ?? "").trim()];
-  const text = setCleanName(aliased ?? raw);
-  if (!text) return { kind: "other", topic: "", year: null, subject: "" };
-  const kind = setKindOf(text);
-  const year = setYearOf(text);
+  const override = SET_SOURCE_OVERRIDES[String(raw ?? "").trim()];
+  const original = setCleanName(override?.name ?? raw);
+  if (!original) return { kind: "other", topic: "", year: null, subject: "" };
+  const index = (String(raw ?? "").match(/\((\d+)\)/) ?? [])[1] ?? "";
+  // Arabic phrases become their English meaning before anything else, so the
+  // rest of the naming works on one language.
+  let text = setArabicForm(original);
+  let arabicLabel = "";
+  let arabicKind = "";
+  for (const [phrase, english, kind] of SET_ARABIC_PHRASES) {
+    if (!text.includes(phrase)) continue;
+    text = text.split(phrase).join(english ? ` ${english} ` : " ");
+    if (english && !arabicLabel) arabicLabel = english;
+    if (kind && !arabicKind) arabicKind = kind;
+  }
+  text = text.replace(/\s+/g, " ").trim();
+  const kind = arabicKind || setKindOf(text) || setKindOf(original);
+  const year = setYearOf(original);
+  if (override?.topic) return { kind, topic: override.topic, year, subject: setSubjectOf(text) };
   // Every "Final question bank" file is one bank, not one row per PDF.
   if (kind === "bank") {
     return {
@@ -244,21 +293,21 @@ function readSetName(raw) {
       subject: setSubjectOf(text),
     };
   }
-  const arabic = setArabicLabel(text);
-  // The rest of an Arabic label still holds the real topic when it has one.
-  const fromRest = arabic?.rest ? setEnglishTopic(arabic.rest, year, kind) : { topic: "", subject: "" };
   const fromText = setEnglishTopic(text, year, kind);
-  const subject = fromRest.subject || fromText.subject;
-  let topic = "";
-  if (arabic) {
-    if (fromRest.topic) topic = fromRest.topic;
-    else if (arabic.base) topic = [arabic.base, arabic.index].filter(Boolean).join(" ");
+  let topic = fromText.topic;
+  // An Arabic label beats a bare stage word left in the English part: the set
+  // says "past exams" and the file only adds "Metabolism".
+  if (arabicLabel && (!topic || /^(exam|midterm|final|paper)$/i.test(topic))) {
+    topic = [arabicLabel, index].filter(Boolean).join(" ");
+  } else if (kind === "past" && /^(exam|paper)$/i.test(topic)) {
+    topic = "Past exams";
   }
-  if (!topic) topic = fromText.topic;
-  if (topic) return { kind, topic, year, subject };
-  if (!/[\p{L}]/u.test(text)) return { kind: "other", topic: "Unnamed source", year, subject };
+  if (topic) return { kind, topic, year, subject: fromText.subject };
+  if (!/[\p{L}]/u.test(text)) return { kind: "other", topic: "Unnamed source", year, subject: fromText.subject };
+  // Nothing but a name was left, so the row says what kind of set it is.
   const fallback = { past: "Past paper", practice: "Practice set", training: "Training set", bank: "Question bank", "high-yield": "Important questions" }[kind] ?? "Set";
-  return { kind, topic: fallback, year, subject };
+  const labelled = kind === "past" && year ? `${fallback} ${year}` : fallback;
+  return { kind, topic: labelled, year, subject: fromText.subject };
 }
 
 function setSubjectOf(text) {
