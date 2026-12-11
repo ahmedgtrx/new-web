@@ -2,37 +2,54 @@ function isSessionQuestion(question) {
   return !question.showAsWritten && Array.isArray(question.options) && question.options.length > 1;
 }
 
-const UNLABELLED_COLLECTION = "NL";
 const FEED_CHUNK = 20;
 
-function collectionName(question) {
-  return question.subtopic || UNLABELLED_COLLECTION;
-}
-
-function groupCollections(questions) {
+// One row per set, named "Subject · Topic" from the source names in the bank.
+function groupCollections(questions, subjectTitle, moduleTitle) {
   const groups = new Map();
   for (const question of questions) {
-    const name = collectionName(question);
-    if (!name) continue;
-    if (!groups.has(name)) groups.set(name, []);
-    groups.get(name).push(question);
+    const set = describeQuestionSet(question, subjectTitle);
+    if (!groups.has(set.key)) {
+      groups.set(set.key, {
+        kind: set.kind,
+        topic: set.topic,
+        year: set.year,
+        subject: set.subject || moduleTitle || "",
+        questions: [],
+      });
+    }
+    groups.get(set.key).questions.push(question);
   }
-  return [...groups.entries()]
-    .map(([name, items]) => ({ name, questions: items }))
-    .sort((a, b) => b.questions.length - a.questions.length || a.name.localeCompare(b.name));
+  return [...groups.values()]
+    .map(collection => ({ ...collection, name: setLabel(collection.subject, collection.topic) }))
+    .sort(compareSets);
+}
+
+function createCollectionChip(collection) {
+  const label = setChipLabel(collection.kind, collection.year);
+  if (!label) return null;
+  const chip = createTextElement("span", label);
+  chip.className = "set-chip";
+  chip.dataset.kind = collection.kind;
+  return chip;
 }
 
 function createCollectionRow(collection, moduleTitle, quiz, onExit, onStart) {
   const item = document.createElement("li");
   const row = document.createElement("button");
+  const main = document.createElement("span");
   const name = createTextElement("span", collection.name);
   const total = collection.questions.length;
   const count = createTextElement("span", `${total} ${total === 1 ? "question" : "questions"}`);
   row.type = "button";
   row.className = "collection-row";
+  main.className = "collection-main";
   name.className = "collection-name";
   count.className = "collection-count";
-  row.append(name, count);
+  main.append(name);
+  const chip = createCollectionChip(collection);
+  if (chip) main.append(" ", chip);
+  row.append(main, count);
   row.addEventListener("click", () => {
     onStart();
     openModuleQuiz(quiz, `${moduleTitle} · ${collection.name}`, collection.questions, onExit);
@@ -94,7 +111,7 @@ function createMixedPractice(subjects, moduleTitle, quiz, onExit, onStart, makeD
   const labelByQuestion = new Map();
   for (const topic of topics) {
     for (const question of topic.collection.questions) {
-      if (!labelByQuestion.has(question)) labelByQuestion.set(question, `${topic.subject} · ${topic.collection.name}`);
+      if (!labelByQuestion.has(question)) labelByQuestion.set(question, topic.collection.name);
     }
   }
 

@@ -195,11 +195,15 @@
           groups.push({
             id: "unplaced",
             moduleId: module.id,
-            title: groups.some(group => group.questions.length) ? "Questions with no subject" : module.title,
+            // Sets are named from their own source files, so this panel is the
+            // module's own name when it holds everything, and a neutral bucket
+            // when the module also has subject panels.
+            title: groups.some(group => group.questions.length) ? "Other questions" : module.title,
+            subjectLabel: "",
             questions: unplaced
           });
         }
-        for (const group of groups) group.collections = groupCollections(group.questions);
+        for (const group of groups) group.collections = groupCollections(group.questions, group.subjectLabel ?? group.title, module.title);
         displayPracticeList(practicePanel, groups, module.title, quiz, {
           makeDisclosure: (title, count, name, description) => createDisclosure(title, count, name, description),
           onExit: () => {

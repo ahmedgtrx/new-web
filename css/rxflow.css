@@ -212,8 +212,24 @@ html[data-semester-owner] .header-semester { display: flex; }
   cursor: pointer;
 }
 .outline-lectures button.collection-row:hover { color: var(--accent); }
+.collection-row .collection-main { flex: 1; min-width: 0; }
 .collection-row .collection-name { overflow-wrap: anywhere; }
 .collection-row .collection-count { color: var(--muted); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.set-chip {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.set-chip[data-kind="past"] { border-color: var(--accent); background: var(--soft); color: var(--accent); }
+.set-chip[data-kind="high-yield"] { border-color: var(--highlight); color: var(--highlight); }
+.set-chip[data-kind="bank"], .set-chip[data-kind="training"] { border-style: dashed; }
 .mixed-form { padding: 4px 0 2px; }
 .mixed-subject { margin: 12px 0 4px; color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .mixed-subject:first-child { margin-top: 0; }
