@@ -366,8 +366,8 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
       if (options.topicOf) {
         const topic = createTextElement("p", options.topicOf(question));
         topic.className = "mcq-feed-topic";
-        const legend = card.querySelector("legend");
-        if (legend) legend.after(topic);
+        const prompt = card.querySelector(".mcq-prompt");
+        if (prompt) prompt.after(topic);
         else card.prepend(topic);
       }
 

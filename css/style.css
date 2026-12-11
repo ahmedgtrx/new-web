@@ -435,8 +435,8 @@ a.segment-button {
     border-radius: 12px;
 }
 
-.mcq-question legend {
-    padding: 0 6px;
+.mcq-question .mcq-prompt {
+    margin: 0 0 10px;
     font-weight: bold;
 }
 

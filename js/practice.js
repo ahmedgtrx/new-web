@@ -121,18 +121,31 @@ function createCitations(question) {
   return box;
 }
 
+// One card per question. The prompt used to be a <legend>, which the browser lays
+// out in the fieldset's border area: the card's own background started below it,
+// so the first line of the question sat on the page background, looked detached
+// from the options, and could be clipped by the sticky bar above it. A section
+// with its own heading keeps the stem, the options and the feedback inside one
+// card, and the radio group keeps its name through aria-labelledby.
+let renderedQuestionCount = 0;
+
 function renderQuestion(question, index, session) {
-  const fieldset = document.createElement("fieldset");
-  const legend = createTextElement("legend", `${index + 1}. ${question.question}`);
+  const card = document.createElement("section");
+  const prompt = createTextElement("h3", `${index + 1}. ${question.question}`);
   const feedback = document.createElement("p");
   const citations = createCitations(question);
   const options = [];
-  fieldset.className = "mcq-question";
+  card.className = "mcq-question";
+  prompt.className = "mcq-prompt";
+  renderedQuestionCount += 1;
+  prompt.id = `mcq-prompt-${renderedQuestionCount}`;
+  card.setAttribute("role", "group");
+  card.setAttribute("aria-labelledby", prompt.id);
   feedback.className = "mcq-feedback";
   feedback.setAttribute("role", "status");
-  fieldset.append(legend);
+  card.append(prompt);
   const badge = createQuestionBadge(question);
-  if (badge) fieldset.append(badge);
+  if (badge) card.append(badge);
 
   function revealAnswer(value) {
     if (!question.correctOptionId) {
@@ -170,7 +183,7 @@ function renderQuestion(question, index, session) {
     });
     label.append(input, createTextElement("span", option.text));
     options.push(input);
-    fieldset.append(label);
+    card.append(label);
   }
 
   if (session && !session.instant) {
@@ -184,12 +197,12 @@ function renderQuestion(question, index, session) {
       revealAnswer(selected.value);
       session.onAnswer(selected.value);
     });
-    fieldset.append(check);
+    card.append(check);
   }
-  fieldset.append(feedback);
-  if (citations) fieldset.append(citations);
+  card.append(feedback);
+  if (citations) card.append(citations);
   if (session && session.answer !== undefined) revealAnswer(session.answer);
-  return fieldset;
+  return card;
 }
 
 function renderWrittenQuestion(question, index) {

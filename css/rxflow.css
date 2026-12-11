@@ -251,11 +251,11 @@ html[data-semester-owner] .header-semester { display: flex; }
 .quiz-top, .quiz-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 #module-quiz progress { margin: 10px 0 22px; }
 #module-quiz .mcq-question { background: var(--surface); border-radius: var(--radius); padding: 17px; }
-#module-quiz legend { font-weight: 640; font-size: 1.12rem; }
-#module-quiz fieldset label { padding: 11px; margin: 8px 0; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); }
-#module-quiz fieldset label:has(input:checked) { border-color: var(--accent); background: var(--soft); }
-#module-quiz fieldset label.answer-correct { border-color: var(--success); color: var(--success); }
-#module-quiz fieldset label.answer-incorrect { border-color: var(--error); color: var(--error); }
+#module-quiz .mcq-prompt { margin: 0 0 10px; font-weight: 640; font-size: 1.12rem; }
+#module-quiz .mcq-question label { padding: 11px; margin: 8px 0; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); }
+#module-quiz .mcq-question label:has(input:checked) { border-color: var(--accent); background: var(--soft); }
+#module-quiz .mcq-question label.answer-correct { border-color: var(--success); color: var(--success); }
+#module-quiz .mcq-question label.answer-incorrect { border-color: var(--error); color: var(--error); }
 #module-quiz .mcq-feedback:not(:empty) { padding: 12px; border-radius: 8px; background: var(--soft); }
 .mcq-feed-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 14px; padding: 10px 0 12px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .mcq-feed-count { font-size: 14px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
