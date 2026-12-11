@@ -358,6 +358,55 @@ function createSourceNote(warnings, sourceTexts) {
   return note;
 }
 
+// Search results arrive as ?block=N&q=word+word. The block is highlighted by
+// the code below; these helpers mark the words inside it, so the reader sees
+// the sentence, not just a box.
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function markWords(root, query) {
+  if (!query.length) return;
+  const pattern = new RegExp("(" + query.map(escapeRegExp).join("|") + ")", "gi");
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const parts = node.nodeValue.split(pattern);
+    if (parts.length === 1) continue;
+    const fragment = document.createDocumentFragment();
+    parts.forEach((part, index) => {
+      if (!part) return;
+      if (index % 2) {
+        const mark = document.createElement("mark");
+        mark.textContent = part;
+        fragment.append(mark);
+      } else {
+        fragment.append(document.createTextNode(part));
+      }
+    });
+    node.replaceWith(fragment);
+  }
+}
+
+// An MCQ result opens the question itself: switch to the question view and
+// scroll to the question the index matched.
+async function revealQuestion(questionId) {
+  const button = document.getElementById("mcq-button");
+  if (!button || !questionId) return;
+  button.click();
+  const deadline = Date.now() + 8000;
+  while (Date.now() < deadline) {
+    const target = document.querySelector(`[data-question-id="${questionId}"]`);
+    if (target) {
+      target.classList.add("lecture-block-highlight");
+      target.scrollIntoView({ block: "center" });
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 120));
+  }
+}
+
 async function showLecture(lecture, semester) {
   lectureTitle.textContent = lecture.title;
   document.title = `${lecture.title} | RxFlow`;
@@ -406,12 +455,15 @@ async function showLecture(lecture, semester) {
     }
 
     lectureContent.append(content);
-    const targetBlock = Number(new URLSearchParams(location.search).get("block"));
+    const params = new URLSearchParams(location.search);
+    const targetBlock = Number(params.get("block"));
     const target = renderedBlocks[targetBlock];
-    if (target && new URLSearchParams(location.search).has("block")) {
+    if (target && params.has("block")) {
       if (target === sourceNote) target.open = true;
       target.classList.add("lecture-block-highlight");
       target.scrollIntoView({ block: "center" });
+      // The words from the search that led here.
+      markWords(target, (params.get("q") || "").split(/\s+/).filter(Boolean));
     }
     lectureStatus.textContent = lecture.reviewStatus === "needs-review" ? "Content needs review." : "";
     lectureStatus.hidden = !lectureStatus.textContent;
@@ -527,6 +579,8 @@ async function openLecture() {
   }
   showLecture(lecture, semester);
   setupLectureViews(semester, lecture.id);
+  const mcqTarget = params.get("mcq");
+  if (mcqTarget) void revealQuestion(mcqTarget);
 }
 
 openLecture().catch(() => {

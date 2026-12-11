@@ -40,6 +40,12 @@
           <span aria-hidden="true">Rx</span> RxFlow
         </a>
         <div class="header-actions">
+        <div class="header-search" role="search">
+          <label class="sr-only" for="header-search-input">Search lectures, topics and MCQs</label>
+          <input id="header-search-input" type="search" name="q" autocomplete="off" spellcheck="false"
+                 placeholder="Search lectures, topics, MCQs" aria-controls="search-results" aria-expanded="false">
+          <div id="search-results" class="search-results" role="region" aria-label="Search results" hidden></div>
+        </div>
                     <div class="header-semester">
             <label for="header-semester">Semester</label>
             <select id="header-semester" class="semester-select" aria-label="Semester">
@@ -119,6 +125,7 @@
     <script src="js/auth.js"></script>
     <script src="js/page-utils.js"></script>
     <script src="js/library-catalog.js"></script>
+    <script src="js/search.js"></script>
     <script src="js/semester-navigation.js"></script>
     <script src="js/news-loader.js"></script>
     <script src="js/news.js"></script>
