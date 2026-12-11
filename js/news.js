@@ -23,7 +23,7 @@ let newsRequest = 0;
 let newsSemester = "";
 let newsTopics = [];
 let newsSubjects = [];
-let newsKind = "all";
+let newsKind = null;
 let newsItemIds = [];
 let tickedNewsIds = new Set();
 // null: not asked yet. false: this account has no news store, keep ticks local.
@@ -177,9 +177,9 @@ function createNewsItem(entry) {
 // Every subject that still has a topic under the current filter, in the order
 // the library lists its subjects. A subject left with nothing drops out whole.
 function visibleGroups() {
-  const shown = newsKind === "all"
-    ? newsTopics
-    : newsTopics.filter((topic) => topic.kind === newsKind);
+  const shown = newsKind
+    ? newsTopics.filter((topic) => topic.kind === newsKind)
+    : newsTopics;
 
   const order = newsSubjects.map((subject) => subject.id);
   for (const topic of shown) {
@@ -201,9 +201,9 @@ function renderTopics() {
   if (groups.length === 0) {
     const empty = document.createElement("p");
     empty.className = "empty-message";
-    empty.textContent = newsKind === "all"
-      ? `No topics for Semester ${newsSemester} yet.`
-      : `No ${KIND_LABELS[newsKind] ?? "topics"} yet.`;
+    empty.textContent = newsKind
+      ? `No ${KIND_LABELS[newsKind] ?? "topics"} yet.`
+      : `No topics for Semester ${newsSemester} yet.`;
     topicsList.append(empty);
     topicsCount.textContent = "";
     return;
@@ -229,7 +229,7 @@ function renderTopics() {
 }
 
 function updateFilterCounts() {
-  const counts = { all: newsTopics.length, lecture: 0, clinical: 0 };
+  const counts = { lecture: 0, clinical: 0 };
   for (const topic of newsTopics) {
     if (topic.kind === "lecture" || topic.kind === "clinical") counts[topic.kind] += 1;
   }
@@ -238,10 +238,12 @@ function updateFilterCounts() {
   }
 }
 
+// Two buttons, neither pressed by default: the list then shows every subject.
+// Pressing the pressed button again goes back to that default.
 function setKind(kind) {
-  newsKind = kind;
+  newsKind = newsKind === kind ? null : kind;
   for (const button of topicFilter.querySelectorAll("[data-kind]")) {
-    const active = button.dataset.kind === kind;
+    const active = button.dataset.kind === newsKind;
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", active ? "true" : "false");
   }
