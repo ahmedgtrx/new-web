@@ -36,23 +36,34 @@ function questionKey(question) {
   return String(question?.question ?? "").trim().toLowerCase().replace(/\s+/g, " ").slice(0, 140);
 }
 
-function snapshotAnswers(answers) {
-  const saved = {};
+// One answer per question, written back under the set it belongs to. A session
+// can span several sets (the wrong-answer queue does), so the key is asked for
+// per question, and a stored set is merged rather than replaced.
+function persistAnswers(answers, storeKeyOf) {
+  const byKey = new Map();
   for (const [question, optionId] of answers) {
     const option = (question.options ?? []).find(entry => entry.id === optionId);
     if (!option) continue;
+    const key = storeKeyOf(question);
+    if (!key) continue;
+    if (!byKey.has(key)) byKey.set(key, {});
     // The text is stored with the id: a duplicate option may be dropped later,
     // and the answer still has to point at the copy that stayed.
-    saved[questionKey(question)] = { id: option.id, text: option.text };
+    byKey.get(key)[questionKey(question)] = { id: option.id, text: option.text };
   }
-  return saved;
+  for (const [key, saved] of byKey) {
+    writeSavedAnswers(key, { ...readSavedAnswers(key), ...saved });
+  }
 }
 
-function restoreAnswers(questions, storeKey) {
-  const saved = readSavedAnswers(storeKey);
+function restoreAnswers(questions, storeKeyOf) {
+  const cache = new Map();
   const answers = new Map();
   for (const question of questions) {
-    const entry = saved[questionKey(question)];
+    const key = storeKeyOf(question);
+    if (!key) continue;
+    if (!cache.has(key)) cache.set(key, readSavedAnswers(key));
+    const entry = cache.get(key)[questionKey(question)];
     if (!entry) continue;
     const options = question.options ?? [];
     const match = options.find(option => optionKey(option.text) === optionKey(entry.text)) ??
@@ -212,6 +223,58 @@ function createMixedPractice(subjects, moduleTitle, quiz, onExit, onStart, makeD
   return row.details;
 }
 
+// Questions this module has an answer for, and the answer is wrong. Read back
+// from the saved answers, so the queue shrinks as he gets them right.
+function collectWrongAnswers(subjects, moduleTitle) {
+  const wrong = [];
+  for (const subject of subjects) {
+    for (const collection of subject.collections) {
+      const key = `${moduleTitle}|${collection.key}`;
+      const saved = readSavedAnswers(key);
+      for (const question of collection.questions) {
+        const entry = saved[questionKey(question)];
+        if (!entry || !question.correctOptionId) continue;
+        const options = question.options ?? [];
+        const chosen = options.find(option => optionKey(option.text) === optionKey(entry.text)) ??
+          options.find(option => option.id === entry.id);
+        if (chosen && chosen.id !== question.correctOptionId) wrong.push({ question, key });
+      }
+    }
+  }
+  return wrong;
+}
+
+function createWrongAnswersRow(subjects, moduleTitle, quiz, onExit, onStart, makeDisclosure) {
+  const row = makeDisclosure("Wrong answers", "", "", "The questions you got wrong, ready to run again");
+  const counts = row.counter;
+  const run = () => {
+    row.content.replaceChildren();
+    const wrong = collectWrongAnswers(subjects, moduleTitle);
+    counts.textContent = String(wrong.length);
+    if (!wrong.length) {
+      row.content.append(createTextElement("p", "Nothing wrong saved for this module yet."));
+      return;
+    }
+    const keyOf = new Map(wrong.map(entry => [entry.question, entry.key]));
+    const start = createTextElement("button", `Run ${wrong.length} ${wrong.length === 1 ? "question" : "questions"}`);
+    start.type = "button";
+    start.className = "primary-button";
+    start.addEventListener("click", () => {
+      onStart();
+      openModuleQuiz(quiz, `${moduleTitle} · Wrong answers`, wrong.map(entry => entry.question), onExit, {
+        mode: "step",
+        storeKeyOf: question => keyOf.get(question) ?? ""
+      });
+    });
+    row.content.append(start);
+  };
+  run();
+  // The list re-reads the queue whenever a session ends, so the count follows
+  // what he just answered.
+  row.details.refreshWrong = run;
+  return row.details;
+}
+
 function displayPracticeList(panel, groups, moduleTitle, quiz, { makeDisclosure, onExit, onStart }) {
   panel.replaceChildren();
   const subjects = groups.filter(group => group.collections.length);
@@ -219,31 +282,65 @@ function displayPracticeList(panel, groups, moduleTitle, quiz, { makeDisclosure,
     panel.textContent = "No MCQs have been posted for this module.";
     return;
   }
-  panel.append(createMixedPractice(subjects, moduleTitle, quiz, onExit, onStart, makeDisclosure));
+  // Leaving any session re-reads the wrong-answer queue, so its count is what
+  // the answers say now rather than what they said when the module opened.
+  const queueRow = createWrongAnswersRow(subjects, moduleTitle, quiz, onExit, onStart, makeDisclosure);
+  const leave = () => {
+    onExit();
+    queueRow.refreshWrong?.();
+  };
+  panel.append(createMixedPractice(subjects, moduleTitle, quiz, leave, onStart, makeDisclosure));
+  panel.append(queueRow);
   subjects.forEach((group, position) => {
     const row = makeDisclosure(group.title, `${group.questions.length}`, `mcqs-${group.moduleId}`);
     const list = document.createElement("ul");
     list.className = "outline-lectures collection-list";
     row.details.open = position === 0;
     for (const collection of group.collections) {
-      list.append(createCollectionRow(collection, moduleTitle, quiz, onExit, onStart));
+      list.append(createCollectionRow(collection, moduleTitle, quiz, leave, onStart));
     }
     row.content.append(list);
     panel.append(row.details);
   });
 }
 
+// Which practice mode the student last chose. Step is one question at a time
+// with the answer revealed on tap; paper is the whole set scrolling with nothing
+// revealed until it is submitted.
+const PRACTICE_MODE_KEY = "rxflow-practice-mode";
+
+function readPracticeMode() {
+  try {
+    return localStorage.getItem(PRACTICE_MODE_KEY) === "paper" ? "paper" : "step";
+  } catch {
+    return "step";
+  }
+}
+
+function savePracticeMode(mode) {
+  try {
+    localStorage.setItem(PRACTICE_MODE_KEY, mode);
+  } catch {
+    // Storage blocked: the choice lasts for this session.
+  }
+}
+
 function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
   let questions = selection;
-  const storeKey = options.storeKey ?? "";
+  const storeKeyOf = options.storeKeyOf ?? (() => options.storeKey ?? "");
   // Coming back to a set picks up where it was left: the answers saved against
   // this row are put back before the first question renders.
-  let answers = restoreAnswers(questions, storeKey);
+  let answers = restoreAnswers(questions, storeKeyOf);
+  let mode = options.mode ?? readPracticeMode();
+  let stepIndex = 0;
+  let paperSubmitted = false;
   let feedObserver = null;
+  let keyHandler = null;
+  let renderedCards = new Map();
   quiz.hidden = false;
 
   function remember() {
-    writeSavedAnswers(storeKey, snapshotAnswers(answers));
+    persistAnswers(answers, storeKeyOf);
   }
 
   function button(label, action, className = "segment-button") {
@@ -255,10 +352,25 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
   }
 
   const back = button("← Back to module", () => {
+    stopWatching();
     quiz.hidden = true;
     quiz.replaceChildren();
     onExit();
   });
+
+  // Every view that leaves the questions behind lets go of the scroll watcher
+  // and the arrow keys, or they keep working on a screen that is gone.
+  function stopWatching() {
+    if (feedObserver) {
+      feedObserver.disconnect();
+      feedObserver = null;
+    }
+    if (keyHandler) {
+      document.removeEventListener("keydown", keyHandler);
+      keyHandler = null;
+    }
+    renderedCards = new Map();
+  }
 
   function openHeading(title) {
     const heading = createTextElement("h1", title);
@@ -271,11 +383,53 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
     return Boolean(question.correctOptionId) && question.correctOptionId === answers.get(question);
   }
 
-  function showSummary() {
-    if (feedObserver) {
-      feedObserver.disconnect();
-      feedObserver = null;
+  function modeSwitch() {
+    const group = document.createElement("div");
+    group.className = "segmented-control practice-mode";
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", "Practice mode");
+    for (const [value, label] of [["step", "Step"], ["paper", "Paper"]]) {
+      const control = createTextElement("button", label);
+      control.type = "button";
+      control.className = `segment-button${mode === value ? " active" : ""}`;
+      control.setAttribute("aria-pressed", String(mode === value));
+      control.addEventListener("click", () => {
+        if (mode === value) return;
+        mode = value;
+        savePracticeMode(value);
+        render();
+      });
+      group.append(control);
     }
+    return group;
+  }
+
+  function header() {
+    const top = document.createElement("div");
+    top.className = "quiz-top";
+    top.append(createTextElement("span", moduleTitle), modeSwitch(), button("See results", showSummary));
+    return top;
+  }
+
+  function progressBar() {
+    const bar = document.createElement("div");
+    bar.className = "mcq-feed-bar";
+    const count = createTextElement("span", `${answers.size} of ${questions.length} answered`);
+    count.className = "mcq-feed-count";
+    const progress = document.createElement("progress");
+    progress.max = questions.length;
+    progress.value = Math.min(answers.size, questions.length);
+    progress.setAttribute("aria-label", "Questions answered");
+    bar.append(count, progress);
+    const bump = () => {
+      progress.value = answers.size;
+      count.textContent = `${answers.size} of ${questions.length} answered`;
+    };
+    return { bar, bump };
+  }
+
+  function showSummary() {
+    stopWatching();
     const heading = openHeading("Practice complete");
     const correct = questions.filter(isCorrect).length;
     const incorrect = questions.filter(question => question.correctOptionId && answers.has(question) && !isCorrect(question)).length;
@@ -316,33 +470,86 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
   function restart(nextQuestions) {
     questions = nextQuestions;
     answers = new Map();
-    // Starting over clears the saved answers, or a reload would bring the old
-    // ones back and contradict what the student just chose.
-    writeSavedAnswers(storeKey, {});
-    showFeed();
+    stepIndex = 0;
+    paperSubmitted = false;
+    // Starting over clears the saved answers for a single set, or a reload would
+    // bring the old ones back and contradict what the student just chose.
+    if (options.storeKey) writeSavedAnswers(options.storeKey, {});
+    render();
   }
 
-  function showFeed() {
-    if (feedObserver) {
-      feedObserver.disconnect();
-      feedObserver = null;
-    }
+  // --- step mode: one question per screen -----------------------------------
 
+  function go(index, focusTarget = "") {
+    stepIndex = Math.max(0, Math.min(questions.length - 1, index));
+    showStep(focusTarget);
+  }
+
+  function attachKeys() {
+    if (keyHandler) document.removeEventListener("keydown", keyHandler);
+    keyHandler = event => {
+      if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      // Left and right move between questions here, so the radio group keeps
+      // only its up and down keys.
+      event.preventDefault();
+      const forward = event.key === "ArrowRight";
+      go(stepIndex + (forward ? 1 : -1), forward ? "next" : "prev");
+    };
+    document.addEventListener("keydown", keyHandler);
+  }
+
+  function showStep(focusTarget = "") {
+    stopWatching();
     const heading = openHeading("MCQ practice");
-    const top = document.createElement("div");
-    top.className = "quiz-top";
-    top.append(createTextElement("span", moduleTitle), button("See results", showSummary));
+    const { bar, bump } = progressBar();
+    const question = questions[stepIndex];
+    const card = renderQuestion(question, stepIndex, {
+      instant: true,
+      answer: answers.get(question),
+      onAnswer(value) {
+        answers.set(question, value);
+        bump();
+        remember();
+      }
+    });
+    card.classList.add("step-card");
 
-    const bar = document.createElement("div");
-    bar.className = "mcq-feed-bar";
-    const count = createTextElement("span", `${answers.size} of ${questions.length} answered`);
-    count.className = "mcq-feed-count";
-    const progress = document.createElement("progress");
-    progress.max = questions.length;
-    progress.value = Math.min(answers.size, questions.length);
-    progress.setAttribute("aria-label", "Questions answered");
-    bar.append(count, progress);
+    const nav = document.createElement("div");
+    nav.className = "step-nav";
+    const prev = button("← Previous", () => go(stepIndex - 1, "prev"));
+    const next = button("Next →", () => go(stepIndex + 1, "next"), "primary-button");
+    prev.disabled = stepIndex === 0;
+    next.disabled = stepIndex >= questions.length - 1;
+    const position = createTextElement("span", `${stepIndex + 1} of ${questions.length}`);
+    position.className = "step-count";
+    nav.append(prev, position, next);
 
+    quiz.append(header(), bar, card, nav);
+    attachKeys();
+
+    if (focusTarget === "next" && !next.disabled) next.focus();
+    else if (focusTarget === "prev" && !prev.disabled) prev.focus();
+    else if (focusTarget !== "silent") heading.focus();
+  }
+
+  // --- paper mode: the whole set, nothing revealed until it is submitted -----
+
+  function paperResult() {
+    const correct = questions.filter(isCorrect).length;
+    const answered = questions.filter(question => answers.has(question)).length;
+    const percent = answered ? Math.round((correct / answered) * 100) : null;
+    const box = document.createElement("section");
+    box.className = "rx-panel paper-result";
+    const line = createTextElement("p", `${correct} of ${answered} correct${percent === null ? "" : ` · ${percent}%`}`);
+    box.append(line, button("See full results", showSummary, "primary-button"));
+    return box;
+  }
+
+  function showPaper() {
+    stopWatching();
+    const heading = openHeading("MCQ practice");
+    const { bar, bump } = progressBar();
     const feed = document.createElement("div");
     feed.className = "mcq-feed";
     const sentinel = document.createElement("div");
@@ -351,18 +558,16 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
 
     let rendered = 0;
 
-    function createFeedCard(question, index) {
+    function createCard(question, index) {
       const card = renderQuestion(question, index, {
-        instant: true,
+        paper: true,
         answer: answers.get(question),
         onAnswer(value) {
           answers.set(question, value);
-          progress.value = answers.size;
-          count.textContent = `${answers.size} of ${questions.length} answered`;
+          bump();
           remember();
         }
       });
-
       if (options.topicOf) {
         const topic = createTextElement("p", options.topicOf(question));
         topic.className = "mcq-feed-topic";
@@ -370,17 +575,17 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
         if (prompt) prompt.after(topic);
         else card.prepend(topic);
       }
-
+      renderedCards.set(question, card);
+      if (paperSubmitted) card.reveal?.(answers.get(question));
       return card;
     }
 
     function renderChunk() {
       const chunk = questions.slice(rendered, rendered + FEED_CHUNK);
       for (const question of chunk) {
-        feed.append(createFeedCard(question, rendered));
+        feed.append(createCard(question, rendered));
         rendered += 1;
       }
-
       if (rendered >= questions.length) {
         if (feedObserver) {
           feedObserver.disconnect();
@@ -390,7 +595,22 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
       }
     }
 
-    quiz.append(top, bar, feed, sentinel);
+    let footer;
+    if (paperSubmitted) {
+      footer = paperResult();
+    } else {
+      footer = createTextElement("button", "Submit paper");
+      footer.type = "button";
+      footer.className = "primary-button paper-submit";
+      footer.addEventListener("click", () => {
+        paperSubmitted = true;
+        // Everything is revealed at once, and only now.
+        for (const [question, card] of renderedCards) card.reveal?.(answers.get(question));
+        footer.replaceWith(paperResult());
+      });
+    }
+
+    quiz.append(header(), bar, feed, sentinel, footer);
     renderChunk();
 
     if (typeof IntersectionObserver === "function") {
@@ -405,5 +625,10 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
     heading.focus();
   }
 
-  showFeed();
+  function render() {
+    if (mode === "step") showStep();
+    else showPaper();
+  }
+
+  render();
 }

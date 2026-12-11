@@ -166,8 +166,13 @@ function renderQuestion(question, index, session) {
   if (badge) card.append(badge);
 
   function revealAnswer(value) {
+    const correctOption = (question.options ?? []).find(option => option.id === question.correctOptionId);
     if (!question.correctOptionId) {
       feedback.textContent = question.explanation;
+    } else if (value === undefined) {
+      // Submitted paper, question left blank: say what the answer was instead
+      // of calling a question he never answered incorrect.
+      feedback.textContent = `Not answered. The answer is ${correctOption?.text ?? "the marked option"}. ${question.explanation ?? ""}`;
     } else {
       const result = value === question.correctOptionId ? "Correct." : "Incorrect.";
       feedback.textContent = `${result} ${question.explanation ?? ""}`;
@@ -192,7 +197,13 @@ function renderQuestion(question, index, session) {
     input.name = `question-${index}`;
     input.value = option.id;
     input.addEventListener("change", () => {
-      if (session && !session.instant) {
+      // A paper records the choice and says nothing: the whole set is revealed
+      // together when it is submitted.
+      if (session?.paper) {
+        session.onAnswer(input.value);
+        return;
+      }
+      if (session && !session.instant && !session.paper) {
         check.disabled = false;
         return;
       }
@@ -204,7 +215,7 @@ function renderQuestion(question, index, session) {
     card.append(label);
   }
 
-  if (session && !session.instant) {
+  if (session && !session.instant && !session.paper) {
     check = createTextElement("button", "Check answer");
     check.className = "primary-button";
     check.type = "button";
@@ -219,7 +230,10 @@ function renderQuestion(question, index, session) {
   }
   card.append(feedback);
   if (citations) card.append(citations);
-  if (session && session.answer !== undefined) revealAnswer(session.answer);
+  if (session && session.answer !== undefined && !session.paper) revealAnswer(session.answer);
+  // Paper mode keeps its answer quiet until the paper is submitted, so the card
+  // offers the reveal for the caller to run at that moment.
+  card.reveal = value => revealAnswer(value);
   return card;
 }
 
