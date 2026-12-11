@@ -374,6 +374,10 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
 
   function openHeading(title) {
     const heading = createTextElement("h1", title);
+    // Focus moves here on every re-render so a screen reader starts at the top
+    // of the panel again. The heading is not interactive, so it carries no
+    // visible focus ring: a box around a title reads as a broken control.
+    heading.className = "quiz-heading";
     heading.tabIndex = -1;
     quiz.replaceChildren(back, heading);
     return heading;

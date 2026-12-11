@@ -270,6 +270,10 @@ html[data-semester-owner] .header-semester { display: flex; }
 /* Practice is read one question at a time, so it gets a measure on a wide
    screen instead of running the full width of a laptop. */
 #module-quiz { max-width: 860px; margin-inline: auto; }
+/* The panel heading takes focus on every re-render for screen readers. It is a
+   title, not a control, so it never draws a focus box. */
+#module-quiz .quiz-heading:focus,
+#module-quiz .quiz-heading:focus-visible { outline: none; }
 #module-quiz .practice-mode { margin: 0; }
 #module-quiz .practice-mode .segment-button { min-height: 34px; padding: 5px 12px; }
 .step-card { margin-bottom: 0; }
