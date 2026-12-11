@@ -26,6 +26,10 @@ let newsSubjects = [];
 let newsKind = null;
 let newsItemIds = [];
 let tickedNewsIds = new Set();
+// The topics are the library's lectures, so their ticks live in the same store
+// the lecture page writes: localStorage "rxflow-lectures", one array of ids,
+// mirrored to lecture_progress for the account.
+let lectureCompleted = new Set();
 // null: not asked yet. false: this account has no news store, keep ticks local.
 let newsAccountStore = null;
 
@@ -78,6 +82,13 @@ async function readAccountNewsTicks(semester) {
   return new Set((data ?? []).map((row) => row.news_id));
 }
 
+// The lecture page's own sync, once the session is known.
+async function syncLectureTicksFromAccount() {
+  if (typeof syncLectureCompletionFromAccount !== "function") return null;
+  await waitForAccount();
+  return syncLectureCompletionFromAccount();
+}
+
 async function saveAccountNewsTick(id, ticked) {
   const userId = await waitForAccount();
   if (!userId || newsAccountStore !== true) return;
@@ -117,13 +128,16 @@ function externalLink(url, label, className) {
 
 function createTopicItem(topic) {
   const item = document.createElement("li");
-  const title = document.createElement("h4");
+  const label = document.createElement("label");
+  const title = document.createElement("span");
   const note = document.createElement("p");
   const links = document.createElement("div");
 
   item.className = "topic-item";
+  label.className = "news-entry-head";
   title.className = "topic-title";
   title.textContent = topic.title;
+  label.append(createLectureCompletion(topic.lectureId, topic.title, lectureCompleted), title);
   note.className = "topic-note";
   note.textContent = topic.note ?? "";
   links.className = "topic-links";
@@ -133,7 +147,7 @@ function createTopicItem(topic) {
   if (topic.audioUrl) links.append(externalLink(topic.audioUrl, "Audio", "topic-link"));
   if (topic.telegramUrl) links.append(externalLink(topic.telegramUrl, "Telegram", "topic-link"));
 
-  item.append(title, note, links);
+  item.append(label, note, links);
   return item;
 }
 
@@ -287,14 +301,22 @@ async function openNews(semester) {
     setNavigationSemester(semester);
 
     tickedNewsIds = readCachedNewsTicks(semester);
+    lectureCompleted = readLectureCompletion();
     displayNews(data);
 
-    const accountTicks = await readAccountNewsTicks(semester);
+    const [accountTicks, lectureTicks] = await Promise.all([
+      readAccountNewsTicks(semester),
+      syncLectureTicksFromAccount()
+    ]);
     if (request !== newsRequest) return;
     if (accountTicks) {
       for (const id of accountTicks) tickedNewsIds.add(id);
       cacheNewsTicks(semester, tickedNewsIds);
       displayNews(data);
+    }
+    if (lectureTicks) {
+      lectureCompleted = lectureTicks;
+      renderTopics();
     }
     newsStatus.textContent = "";
   } catch (error) {
