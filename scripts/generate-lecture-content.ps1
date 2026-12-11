@@ -70,7 +70,10 @@ foreach ($entry in $catalog.lectures) {
         }
         # Every field the lecture page renders has to survive this projection, or a
         # re-run would drop nested lists, expandable blocks, callout variants and
-        # figure credits from pages that already have them.
+        # figure credits from pages that already have them. A block of type
+        # "source" carries extraction provenance (warnings, page and slide
+        # references); the lecture page keeps it out of the reading and shows it
+        # in the source note, so its text, title and items must survive here too.
         $block | Select-Object type, level, text, items, ordered, itemNumbers, columns, rows, layout, nested, variant, title, summary, credit, creditUrl
     }
 

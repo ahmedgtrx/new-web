@@ -153,6 +153,70 @@ function lectureText(tag, value) {
   return createTextElement(tag, cleanExtractedText(value, tag === "li"));
 }
 
+// Extraction provenance: the page and slide references, the placeholders for
+// slides whose text never came through, and the extractor's notes about itself.
+// None of it is medicine, so none of it belongs in the reading. A future
+// extraction can emit a block of type "source" and be handled without matching
+// any wording; the rules below cover the lectures already stored, which arrived
+// in seven different vocabularies from seven generations of the pipeline.
+//
+// Returns null for ordinary content, "" for a line that is provenance only, or
+// the replacement text when a marker is attached to a real title.
+function textWithoutSourceMarker(value) {
+  let match = value.match(/^Slide\s*\d+\s*[·]\s*Original PowerPoint\s*$/i);
+  if (match) return "";
+  match = value.match(/^Slide\s*\d+\s*[—–-]\s*(?:Visual-only slide.*|text unavailable|No extractable slide text.*)$/i);
+  if (match) return "";
+  match = value.match(/^Slide\s*\d+\s*[—–-]\s*(.+)$/);
+  if (match) return match[1].trim();
+  match = value.match(/^Slide\s*\d+\s*$/i);
+  if (match) return "";
+  match = value.match(/^Slide\/page\s*\d+\s*:?\s*(.*)$/i);
+  if (match) return match[1].trim();
+  match = value.match(/^Original PDF\s*·\s*page\s*\d+\s*(.*)$/i);
+  if (match) return match[1].trim();
+  match = value.match(/^Open original source\s*[—–-]\s*(?:page|slide)\s*\d+\s*$/i);
+  if (match) return "";
+  match = value.match(/^Page\s*\d+\s*[—–-]\s*\(printed book page\s*\d+\)\s*[—–-]\s*(.+)$/i);
+  if (match) return match[1].trim();
+  match = value.match(/^Page\s*\d+\s*[—–-]\s*(.+)$/i);
+  if (match) return /^(?:Page\s*\d+|text unavailable|Page\s*\d+\s*[—–-]\s*Page\s*\d+)$/i.test(match[1].trim()) ? "" : match[1].trim();
+  match = value.match(/^Page\s*\d+\s*$/i);
+  if (match) return "";
+  if (/^Contains\s+\d+\s+visual element/i.test(value)) return "";
+  if (/^Contains .*image content/i.test(value)) return "";
+  if (/^Pages used\s*:/i.test(value)) return "";
+  if (/^No extractable slide text/i.test(value)) return "";
+  if (/^Diagram\/photo\/table information/i.test(value)) return "";
+  if (/^[\u25B3\u25B2\u26A0]?\s*Visual content:\s*This page/i.test(value)) return "";
+  if (/^Source (?:class|ID|caution|folder)\s*:/i.test(value)) return "";
+  if (/^Slide branding fragment\s*:/i.test(value)) return "";
+  if (/^Slides with speaker notes extracted\s*:/i.test(value)) return "";
+  return null;
+}
+
+// What one block contributes to the reading: text to put in the source note,
+// text to print in its place, or nothing at all.
+function resolveSourceBlock(block) {
+  if (block.type === "source") {
+    const text = block.text ?? (block.items ?? []).join("\n");
+    return text ? { note: text } : { drop: true };
+  }
+  if (block.type === "details") {
+    return block.text ? { note: block.text } : { drop: true };
+  }
+  if (block.type !== "paragraph" && block.type !== "heading" && block.type !== "citation") return null;
+  const value = cleanExtractedText(block.text ?? "").trim();
+  if (!value) return null;
+  const replaced = textWithoutSourceMarker(value);
+  if (replaced === null) {
+    // A citation block is a page or slide reference by type, whatever it says.
+    return block.type === "citation" ? { note: value } : null;
+  }
+  if (replaced === "") return { note: value };
+  return replaced === value ? null : { text: replaced };
+}
+
 function renderTable(block) {
   const wrapper = document.createElement("div");
   const table = document.createElement("table");
@@ -225,6 +289,11 @@ function renderBlock(block) {
     // in the reading; showLecture moves it into the source note at the end.
     case "details":
       return null;
+    // Provenance an extraction wants to keep but never show as body text:
+    // warnings, page and slide references, notes about the source. Anything a
+    // future extraction marks this way lands in the source note.
+    case "source":
+      return null;
     case "figure": {
       const figure = document.createElement("figure");
       const image = document.createElement("img");
@@ -273,7 +342,9 @@ function renderBlock(block) {
 function createSourceNote(warnings, sourceTexts) {
   const note = document.createElement("details");
   note.className = "lecture-source-note";
-  note.append(createTextElement("summary", "Source note"));
+  const lineCount = sourceTexts.reduce((count, text) => count + text.split("\n").filter(Boolean).length, 0);
+  const total = lineCount + warnings.length;
+  note.append(createTextElement("summary", total ? `Source note (${total})` : "Source note"));
   for (const warning of warnings) {
     const paragraph = createTextElement("p", warning);
     paragraph.className = "lecture-source-warning";
@@ -304,13 +375,19 @@ async function showLecture(lecture, semester) {
     const renderedBlocks = [];
     let bodyBlocks = 0;
     for (const [index, block] of data.blocks.entries()) {
-      if (block.type === "details") {
-        if (block.text) sourceTexts.push(block.text);
+      const resolved = resolveSourceBlock(block);
+      if (resolved?.note) {
+        sourceTexts.push(resolved.note);
         sourceBlockIndexes.push(index);
         renderedBlocks.push(null);
         continue;
       }
-      const element = renderBlock(block);
+      if (resolved?.drop) {
+        renderedBlocks.push(null);
+        continue;
+      }
+      const effective = resolved?.text === undefined ? block : { ...block, text: resolved.text };
+      const element = renderBlock(effective);
       renderedBlocks.push(element ?? null);
       if (element) {
         bodyBlocks += 1;
@@ -321,9 +398,9 @@ async function showLecture(lecture, semester) {
     let sourceNote = null;
     if (warnings.length || sourceTexts.length) {
       sourceNote = createSourceNote(warnings, sourceTexts);
-      // A lecture whose only text was its own extraction notes would otherwise
-      // read as a blank page.
-      if (bodyBlocks === 0) sourceNote.open = true;
+      // A lecture that is almost all provenance opens the note: on those pages
+      // the slide record is the only thing that explains what is missing.
+      if (bodyBlocks < 3) sourceNote.open = true;
       content.append(sourceNote);
       for (const index of sourceBlockIndexes) renderedBlocks[index] = sourceNote;
     }
