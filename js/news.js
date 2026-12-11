@@ -1,6 +1,10 @@
 // The News page: the topics covered so far, grouped by subject, then the
-// subject news a student ticks off. Both lists come from
-// content/<semester>/news.js.
+// subject news a student ticks off.
+//
+// Both lists come from the account store (js/news-store.js) when it has rows,
+// and from content/<semester>/news.js otherwise, which is also the fallback
+// when the store is not installed at all. An admin's add, edit and delete go
+// to the store, so everyone sees the change.
 //
 // A tick is kept in this browser first, so it shows up in the same frame as the
 // click. When the account store exists (supabase/news-progress.sql), the same
@@ -30,6 +34,9 @@ let tickedNewsIds = new Set();
 // the lecture page writes: localStorage "rxflow-lectures", one array of ids,
 // mirrored to lecture_progress for the account.
 let lectureCompleted = new Set();
+let newsData = null;
+let newsStatic = null;
+let newsIsAdmin = false;
 // null: not asked yet. false: this account has no news store, keep ticks local.
 let newsAccountStore = null;
 
@@ -142,12 +149,13 @@ function createTopicItem(topic) {
   note.textContent = topic.note ?? "";
   links.className = "topic-links";
 
-  const sheetLabel = topic.sheetLabel ?? "Lecture";
+  const sheetLabel = topic.sheetLabel || "Lecture";
   if (topic.sheetUrl) links.append(externalLink(topic.sheetUrl, sheetLabel, "topic-link"));
   if (topic.audioUrl) links.append(externalLink(topic.audioUrl, "Audio", "topic-link"));
   if (topic.telegramUrl) links.append(externalLink(topic.telegramUrl, "Telegram", "topic-link"));
 
   item.append(label, note, links);
+  if (newsIsAdmin && window.rxNewsAdmin) item.append(window.rxNewsAdmin.topicControls(topic));
   return item;
 }
 
@@ -185,6 +193,7 @@ function createNewsItem(entry) {
     void saveAccountNewsTick(entry.id, checkbox.checked);
   });
 
+  if (newsIsAdmin && window.rxNewsAdmin) item.append(window.rxNewsAdmin.itemControls(entry));
   return item;
 }
 
@@ -265,6 +274,7 @@ function setKind(kind) {
 }
 
 function displayNews(data) {
+  newsData = data;
   newsTopics = data.topics ?? [];
   newsSubjects = data.subjects ?? [];
   newsItemIds = (data.items ?? []).map((entry) => entry.id);
@@ -284,12 +294,45 @@ function displayNews(data) {
   updateNewsCount();
 }
 
+// The account copy wins when it has anything in it. The static file is what
+// the page shows until then, and stays the answer when there is no store. An
+// admin's first visit copies the static file in, once.
+async function resolveNewsData(semester, staticData) {
+  newsStatic = staticData;
+  if (typeof loadNewsFromStore !== "function") return staticData;
+
+  let stored = await loadNewsFromStore(semester);
+  if (!stored) return staticData;
+
+  if (stored.rowCount === 0 && newsIsAdmin && window.rxNewsAdmin?.seed) {
+    try {
+      await window.rxNewsAdmin.seed(staticData, semester);
+      stored = await loadNewsFromStore(semester);
+    } catch (error) {
+      console.warn("The static news was not copied to the account:", error.message);
+    }
+  }
+  if (!stored || stored.rowCount === 0) return staticData;
+
+  return {
+    semester,
+    subjects: staticData.subjects ?? [],
+    topics: stored.topics,
+    items: stored.items
+  };
+}
+
 async function openNews(semester) {
   const request = ++newsRequest;
   newsStatus.textContent = `Loading Semester ${semester} news…`;
 
   try {
-    const data = await loadNewsData(semester);
+    const staticData = await loadNewsData(semester);
+    if (request !== newsRequest) {
+      return;
+    }
+
+    const data = await resolveNewsData(semester, staticData);
     if (request !== newsRequest) {
       return;
     }
@@ -351,4 +394,54 @@ if (newsDetails) {
   newsDetails.open = false;
 }
 
-openNews(initialNewsSemester);
+// The page is the same page for everyone; the only difference for an admin is
+// the add, edit and delete controls. Whether this account gets them is decided
+// by the database (supabase/news-admin.sql), not by anything in this file.
+window.rxNews = {
+  reload: () => openNews(newsSemester || initialNewsSemester),
+  // The store is filled before the first edit lands, so an edit can never be
+  // the only row in a table that was never seeded.
+  ensureStored: async () => {
+    if (!newsIsAdmin || !window.rxNewsAdmin?.seed || !newsStatic) return;
+    const stored = typeof loadNewsFromStore === "function" ? await loadNewsFromStore(newsSemester) : null;
+    if (stored && stored.rowCount > 0) return;
+    await window.rxNewsAdmin.seed(newsStatic, newsSemester);
+  },
+  semester: () => newsSemester || initialNewsSemester,
+  subjects: () => newsSubjects,
+  topics: () => newsTopics,
+  items: () => newsData?.items ?? [],
+  isAdmin: () => newsIsAdmin
+};
+
+function startNews() {
+  const answer = window.rxNewsAdminReady ?? Promise.resolve(false);
+  let drawn = false;
+
+  const draw = (isAdmin) => {
+    if (drawn) {
+      // A late yes after the page already drew as a visitor: add the controls
+      // and redraw, so the admin is not left without them.
+      if (isAdmin === true && !newsIsAdmin) {
+        newsIsAdmin = true;
+        window.rxNewsAdmin?.init?.();
+        openNews(newsSemester || initialNewsSemester);
+      }
+      return;
+    }
+    drawn = true;
+    newsIsAdmin = isAdmin === true;
+    if (newsIsAdmin) window.rxNewsAdmin?.init?.();
+    openNews(initialNewsSemester);
+  };
+
+  answer.then(draw);
+  // One round trip must not hold the page: draw as a visitor after three
+  // seconds and upgrade if the answer lands later.
+  Promise.race([
+    answer,
+    new Promise((resolve) => setTimeout(() => resolve(false), 3000))
+  ]).then(draw);
+}
+
+startNews();
