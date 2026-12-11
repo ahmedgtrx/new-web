@@ -129,6 +129,22 @@ function createCitations(question) {
 // card, and the radio group keeps its name through aria-labelledby.
 let renderedQuestionCount = 0;
 
+// A search result can point at one question (?mcq=<key>). The bank carries no
+// ids of its own, so the key is a hash of the question text, computed the same
+// way by scripts/build-search-index.mjs. Hashing the text rather than counting
+// position means a result still finds its question after the bank is reordered
+// or a question is inserted above it.
+function questionKey(question) {
+  if (question.id) return question.id;
+  const text = String(question.question ?? "");
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return `q${hash.toString(16).padStart(8, "0")}`;
+}
+
 function renderQuestion(question, index, session) {
   const card = document.createElement("section");
   const prompt = createTextElement("h3", `${index + 1}. ${question.question}`);
@@ -136,6 +152,8 @@ function renderQuestion(question, index, session) {
   const citations = createCitations(question);
   const options = [];
   card.className = "mcq-question";
+  // So a search result can land on this exact question.
+  card.dataset.questionId = questionKey(question);
   prompt.className = "mcq-prompt";
   renderedQuestionCount += 1;
   prompt.id = `mcq-prompt-${renderedQuestionCount}`;
