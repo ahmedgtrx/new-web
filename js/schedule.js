@@ -56,8 +56,24 @@ function getTodayIndex() {
   return (new Date().getDay() + 1) % 7;
 }
 
+// Which semester is happening this week belongs to the account, not to the page:
+// a student on 201 gets the now line on 201 and not on a semester they are only
+// browsing. The profile arrives after the first paint, so this is read again
+// once the session is known.
+function accountSemester() {
+  const profileSemester = typeof rxProfile !== "undefined" ? rxProfile?.semester : null;
+  if (isSupportedSemester(profileSemester)) return profileSemester;
+  try {
+    const saved = localStorage.getItem("rxflow-semester");
+    if (isSupportedSemester(saved)) return saved;
+  } catch {
+    // No stored semester: fall back to the default.
+  }
+  return defaultSemester;
+}
+
 function showsCurrentWeek() {
-  return Boolean(currentSchedule) && currentSchedule.semester === defaultSemester;
+  return Boolean(currentSchedule) && currentSchedule.semester === accountSemester();
 }
 
 function getGroupsForKind(kind) {
@@ -493,6 +509,15 @@ async function openSemester(semester) {
 }
 
 setInterval(updateNowLine, 60000);
+
+// The schedule is drawn before the account is known, so the now line may have
+// been decided without it. Decide it again once, and let the minute timer carry
+// it from there.
+if (typeof rxAuthReady !== "undefined") {
+  rxAuthReady.then(() => {
+    if (currentSchedule) displayNowLine(showsCurrentWeek() ? getNowMinutes() : null);
+  });
+}
 
 const initialScheduleSemester = getSelectedSemester();
 populateSemesterSelect(semesterSelect, initialScheduleSemester);

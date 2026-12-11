@@ -270,6 +270,17 @@ html[data-semester-owner] .header-semester { display: flex; }
 .reader-header { margin: 14px 0 20px; padding: 17px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .reader-header h1 { margin: 0; overflow-wrap: anywhere; }
 #lecture-completion { display: inline-flex; gap: 8px; align-items: center; margin-top: 10px; color: var(--muted); cursor: pointer; }
+/* One line of orientation under the lecture title: the timetable right now and
+   what comes next. Text and a hairline, never a second panel. */
+.lecture-live { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; margin: 10px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.lecture-live-text { color: var(--text); font-weight: 600; }
+.lecture-live-next { color: var(--muted); }
+.lecture-live-dot { position: relative; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+.lecture-live-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--success); opacity: .5; animation: lecture-live-pulse 1.8s ease-out infinite; }
+@keyframes lecture-live-pulse { from { transform: scale(.6); opacity: .55; } to { transform: scale(1.6); opacity: 0; } }
+.lecture-live-track { flex: 1 1 72px; min-width: 56px; max-width: 200px; height: 3px; overflow: hidden; border-radius: 2px; background: var(--line); }
+.lecture-live-fill { display: block; height: 100%; border-radius: 2px; background: var(--success); transition: width 1s linear; }
+@media (prefers-reduced-motion: reduce) { .lecture-live-dot::after { animation: none; } .lecture-live-fill { transition: none; } }
 #lecture-content { overflow-wrap: anywhere; }
 .rx-app.embedded .reader-header { padding: 0; border: 0; background: transparent; }
 .rx-app.embedded main { padding-bottom: 16px; }

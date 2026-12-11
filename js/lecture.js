@@ -321,6 +321,7 @@ async function openLecture() {
   }
   showLecture(lecture, semester);
   setupLectureViews(semester, lecture.id);
+  showLectureLiveLine(semester);
 }
 
 openLecture().catch(() => {
