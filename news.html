@@ -91,7 +91,24 @@
         <select id="news-semester" class="semester-select" hidden></select>
       </div>
       <p id="news-status" class="empty-message" role="status">Loading news…</p>
-      <section id="news-list" aria-label="Semester news"></section>
+
+      <section class="rx-panel news-panel" aria-labelledby="topics-heading">
+        <div class="panel-heading">
+          <h2 id="topics-heading">Covered topics</h2>
+          <span id="topics-count" class="news-count"></span>
+        </div>
+        <ul id="topics-list" class="topic-list"></ul>
+      </section>
+
+      <section class="rx-panel news-panel" aria-labelledby="subject-news-heading">
+        <details id="news-details" class="news-details">
+          <summary class="news-summary">
+            <h2 id="subject-news-heading">Subject news</h2>
+            <span id="items-count" class="news-count"></span>
+          </summary>
+          <ul id="items-list" class="news-items"></ul>
+        </details>
+      </section>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="js/supabase-client.js"></script>
