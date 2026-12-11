@@ -362,9 +362,11 @@ html[data-semester-owner] .header-semester { display: flex; }
 .news-app .topic-filter .segment-button.active .filter-count { color: var(--accent); }
 .news-app .topic-item,
 .news-app .news-entry { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
-.news-app .topic-title { margin: 0; font-size: 1rem; font-weight: 620; letter-spacing: -.02em; }
-.news-app .topic-note { margin: 3px 0 0; color: var(--muted); font-size: .875rem; }
-.news-app .topic-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.news-app .topic-title { font-size: 1rem; font-weight: 620; letter-spacing: -.02em; }
+.news-app .topic-item .news-entry-head { align-items: center; }
+.news-app .news-entry-head input:checked + .topic-title { color: var(--muted); }
+.news-app .topic-note { margin: 4px 0 0 28px; color: var(--muted); font-size: .875rem; }
+.news-app .topic-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 9px 0 0 28px; }
 .news-app .topic-link {
   display: inline-flex;
   align-items: center;

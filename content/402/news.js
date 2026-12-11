@@ -27,6 +27,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-neuro-1-hemiplegia",
       kind: "lecture",
+      lectureId: "402-med402-2-012",
       subjectId: "med402-2",
       title: "Introduction & hemiplegia",
       note: "Neurology · lecture 1 · notes by Dr Hoopoe",
@@ -36,6 +37,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-sur-1-thyroid-1",
       kind: "lecture",
+      lectureId: "402-sur402-1-007",
       subjectId: "sur402-1",
       title: "Thyroid, part 1",
       note: "Surgery · lecture 1 · lecture slides",
@@ -45,6 +47,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-sur-1-thyroid-2",
       kind: "lecture",
+      lectureId: "402-sur-1-thyroid-2",
       subjectId: "sur402-1",
       title: "Thyroid, part 2 & parathyroid",
       note: "Surgery · lecture 2 · lecture slides",
@@ -54,6 +57,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-sur-1-breast",
       kind: "lecture",
+      lectureId: "402-sur402-1-003",
       subjectId: "sur402-1",
       title: "Diseases of the breast",
       note: "Surgery · lecture 3 · lecture slides",
@@ -63,6 +67,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-gyn-1-anatomy",
       kind: "lecture",
+      lectureId: "402-gyna402-001",
       subjectId: "gyna402",
       title: "Anatomy of the female genital tract",
       note: "Gynecology · lecture 1 · PowerPoint",
@@ -72,6 +77,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-gyn-2-early-bleeding",
       kind: "lecture",
+      lectureId: "402-gyn-2-early-bleeding",
       subjectId: "gyna402",
       title: "Bleeding in early pregnancy",
       note: "Gynecology · lecture 2 · Kasr Al Ainy book",
@@ -81,6 +87,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-gyn-3-ectopic",
       kind: "lecture",
+      lectureId: "402-gyna402-013",
       subjectId: "gyna402",
       title: "Ectopic pregnancy",
       note: "Gynecology · lecture 3 · Kasr Al Ainy book",
@@ -90,6 +97,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-gyn-4-mole",
       kind: "lecture",
+      lectureId: "402-gyna402-007",
       subjectId: "gyna402",
       title: "Gestational trophoblastic disease & vesicular mole",
       note: "Gynecology · lecture 4 · Kasr Al Ainy book",
@@ -99,6 +107,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-gyn-5-antepartum",
       kind: "lecture",
+      lectureId: "402-gyna402-009",
       subjectId: "gyna402",
       title: "Antepartum hemorrhage",
       note: "Gynecology · lecture 5 · Kasr Al Ainy book",
@@ -108,6 +117,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-gyn-6-amenorrhea",
       kind: "lecture",
+      lectureId: "402-gyna402-008",
       subjectId: "gyna402",
       title: "Amenorrhea",
       note: "Gynecology · lecture 6 · Kasr Al Ainy book",
@@ -117,6 +127,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-pad-1-development",
       kind: "lecture",
+      lectureId: "402-pad-1-development",
       subjectId: "ped402",
       title: "Normal child development",
       note: "Pediatrics · lecture 1 · Lissauer pp 37–46",
@@ -126,6 +137,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-pad-2-growth-curves",
       kind: "lecture",
+      lectureId: "402-ped402-010",
       subjectId: "ped402",
       title: "Normal growth & growth curves",
       note: "Pediatrics · lecture 2 · Lissauer pp 198–202, 546–555",
@@ -135,6 +147,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-pad-3-growth-disorders",
       kind: "lecture",
+      lectureId: "402-pad-3-growth-disorders",
       subjectId: "ped402",
       title: "Growth disorders in children",
       note: "Pediatrics · lecture 3 · Lissauer",
@@ -144,6 +157,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-pad-4-puberty",
       kind: "lecture",
+      lectureId: "402-pad-4-puberty",
       subjectId: "ped402",
       title: "Growth & puberty",
       note: "Pediatrics · lecture 4 · Lissauer",
@@ -153,6 +167,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-pad-5-nutrition",
       kind: "lecture",
+      lectureId: "402-pad-5-nutrition",
       subjectId: "ped402",
       title: "Infant feeding & nutrition",
       note: "Pediatrics · lecture 5 · Lissauer",
@@ -162,6 +177,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-pad-6-rickets",
       kind: "lecture",
+      lectureId: "402-ped402-018",
       subjectId: "ped402",
       title: "Rickets",
       note: "Pediatrics · lecture 6 · Lissauer",
@@ -171,6 +187,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-endo-1-acromegaly",
       kind: "lecture",
+      lectureId: "402-med402-1-021",
       subjectId: "med402-1",
       title: "Acromegaly",
       note: "Endocrinology · lecture 1 · lecture PDF",
@@ -180,6 +197,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-endo-2-prolactin",
       kind: "lecture",
+      lectureId: "402-med402-1-010",
       subjectId: "med402-1",
       title: "Hyperprolactinemia",
       note: "Endocrinology · lecture 2 · lecture slides",
@@ -189,15 +207,27 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-endo-3-siadh",
       kind: "lecture",
+      lectureId: "402-med402-1-020",
       subjectId: "med402-1",
-      title: "SIADH & diabetes insipidus",
-      note: "Endocrinology · lecture 3 · lecture PDF and slides",
+      title: "SIADH",
+      note: "Endocrinology · lecture 3 · lecture PDF",
       sheetUrl: "https://drive.google.com/file/d/1qrWg3Ctbq4ZQFnkv4odc5nhAB6lXk64m/view",
+      audioUrl: "https://drive.google.com/file/d/1VjXfuxw3jeLY-G7dUpPTYsDoqeAkpsnZ/view"
+    },
+    {
+      id: "402-endo-4-diabetes-insipidus",
+      kind: "lecture",
+      lectureId: "402-med402-1-008",
+      subjectId: "med402-1",
+      title: "Diabetes insipidus",
+      note: "Endocrinology · lecture 3 · lecture slides",
+      sheetUrl: "https://docs.google.com/presentation/d/1AGuFx1C3QGZ3K6_4HRr3gS_DTN1RYvjp/edit",
       audioUrl: "https://drive.google.com/file/d/1VjXfuxw3jeLY-G7dUpPTYsDoqeAkpsnZ/view"
     },
     {
       id: "402-clin-endo-acromegaly",
       kind: "clinical",
+      lectureId: "402-clin-endo-acromegaly",
       subjectId: "med402-1",
       title: "Clinical round 1: acromegaly",
       note: "Endocrinology · clinical round · recording",
@@ -208,6 +238,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-clin-neuro-intro",
       kind: "clinical",
+      lectureId: "402-clin-neuro-intro",
       subjectId: "med402-2",
       title: "Clinical round 1: introduction",
       note: "Neurology · clinical round with Dr Mohamed Saker",
@@ -218,6 +249,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-clin-neuro-mse",
       kind: "clinical",
+      lectureId: "402-clin-neuro-mse",
       subjectId: "med402-2",
       title: "Clinical round 2: mental status",
       note: "Neurology · clinical round",
@@ -228,6 +260,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-clin-pad-general-sheet",
       kind: "clinical",
+      lectureId: "402-clin-pad-general-sheet",
       subjectId: "ped402",
       title: "General sheet round with Dr Mena",
       note: "Pediatrics · clinical round · sheet and examination",
@@ -238,6 +271,7 @@ window.newsDataBySemester["402"] = {
     {
       id: "402-clin-gyn-round-1",
       kind: "clinical",
+      lectureId: "402-gyna402-018",
       subjectId: "gyna402",
       title: "Clinical round 1: history and examination",
       note: "Gynecology · clinical round · obstetric history and examination",
