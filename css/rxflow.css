@@ -452,6 +452,11 @@ html[data-semester-owner] .header-semester { display: flex; }
 }
 .header-search input::placeholder { color: var(--muted); }
 .header-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* The placeholder is the only hint the box carries, so on a wide screen the
+   field is wide enough to show all of it instead of cutting it mid-word. */
+@media (min-width: 720px) {
+  .header-search { flex: 1 1 260px; min-width: 260px; }
+}
 .search-results {
   position: absolute;
   inset-inline-start: 0;
