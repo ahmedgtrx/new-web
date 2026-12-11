@@ -65,6 +65,94 @@ function setupLectureViews(semester, lectureId) {
   viewSwitch.hidden = false;
 }
 
+// Extracted text sometimes carries symbol-font character codes. A source PDF or
+// PowerPoint drew its bullets with a symbol font, so a bullet arrives as a
+// private-use character (U+F0B7 and friends) and prints as an empty box; a few
+// of those codes stand for a letter or a sign inside a word instead.
+const SYMBOL_SIGNS = {
+  "\uF0B0": "°",
+  "\uF0B1": "±",
+  "\uF0B3": "≥",
+  "\uF0A3": "≤",
+  "\uF0B4": "×",
+  "\uF0B5": "∝",
+  "\uF0B6": "∂",
+  "\uF0B8": "÷",
+  "\uF0B9": "≠",
+  "\uF0BB": "≈",
+  "\uF0D7": "·",
+  "\uF0AC": "←",
+  "\uF0AD": "↑",
+  "\uF0AE": "→",
+  "\uF0AF": "↓",
+  "\uF0C5": "⊕",
+  "\uF0C7": "∩",
+  "\uF0C8": "∪",
+  "\uF0CE": "∈",
+  "\uF0D6": "√",
+  "\uF0DE": "⇒",
+};
+
+// Only used where the character sits inside a word ("TNF\uF061 blockers"): a
+// symbol code in that position is a Greek letter, never a bullet.
+const SYMBOL_LETTERS = {
+  "\uF061": "α",
+  "\uF062": "β",
+  "\uF063": "χ",
+  "\uF064": "δ",
+  "\uF065": "ε",
+  "\uF066": "φ",
+  "\uF067": "γ",
+  "\uF06A": "ϕ",
+  "\uF06B": "κ",
+  "\uF06D": "μ",
+  "\uF072": "ρ",
+  "\uF073": "σ",
+  "\uF074": "τ",
+  "\uF077": "ω",
+  "\uF078": "ξ",
+  "\uF079": "ψ",
+  "\uF07A": "ζ",
+};
+
+const SYMBOL_GLYPH = /[\uF000-\uF0FF]/;
+const WORD_CHARACTER = /[0-9A-Za-z\u0370-\u03FF]/;
+
+// A bullet that arrives as a symbol code becomes a real bullet; a code that
+// stands for a sign or a letter becomes that character. Anything else is left
+// alone rather than guessed at: a wrong Greek letter is worse than a box.
+function cleanExtractedText(value, isListItem = false) {
+  const text = String(value ?? "");
+  if (!SYMBOL_GLYPH.test(text)) return text;
+
+  let cleaned = "";
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    const code = character.charCodeAt(0);
+    if (code < 0xf000 || code > 0xf0ff) {
+      cleaned += character;
+      continue;
+    }
+    const previous = text[index - 1] ?? " ";
+    const next = text[index + 1] ?? " ";
+    const insideWord = WORD_CHARACTER.test(previous) || WORD_CHARACTER.test(next);
+    if (SYMBOL_SIGNS[character]) {
+      cleaned += SYMBOL_SIGNS[character];
+    } else if (insideWord) {
+      cleaned += SYMBOL_LETTERS[character] ?? character;
+    } else if (!cleaned.endsWith("• ")) {
+      cleaned += "• ";
+    }
+  }
+  const trimmed = cleaned.replace(/[ \t]{2,}/g, " ");
+  return isListItem ? trimmed.replace(/^\s*•\s*/, "") : trimmed;
+}
+
+// Every string the reader draws goes through the glyph repair above.
+function lectureText(tag, value) {
+  return createTextElement(tag, cleanExtractedText(value, tag === "li"));
+}
+
 function renderTable(block) {
   const wrapper = document.createElement("div");
   const table = document.createElement("table");
@@ -73,14 +161,14 @@ function renderTable(block) {
 
   wrapper.className = "lecture-table";
   for (const column of block.columns) {
-    const cell = createTextElement("th", column);
+    const cell = lectureText("th", column);
     cell.scope = "col";
     header.append(cell);
   }
   for (const values of block.rows) {
     const row = body.insertRow();
     for (const value of values) {
-      row.insertCell().textContent = value;
+      row.insertCell().textContent = cleanExtractedText(value);
     }
   }
   wrapper.append(table);
@@ -91,12 +179,12 @@ function renderBlock(block) {
   switch (block.type) {
     case "heading": {
       const level = Math.min(6, Math.max(2, block.level || 2));
-      return createTextElement(`h${level}`, block.text);
+      return lectureText(`h${level}`, block.text);
     }
     case "paragraph":
-      return createTextElement("p", block.text);
+      return lectureText("p", block.text);
     case "citation": {
-      const citation = createTextElement("p", block.text);
+      const citation = lectureText("p", block.text);
       citation.className = "lecture-citation";
       return citation;
     }
@@ -104,11 +192,11 @@ function renderBlock(block) {
       const list = document.createElement(block.ordered ? "ol" : "ul");
       if (block.layout === "columns") list.className = "lecture-list-columns";
       for (const [index, text] of block.items.entries()) {
-        const item = createTextElement("li", text);
+        const item = lectureText("li", text);
         const nested = block.nested?.[index];
         if (nested?.length) {
           const sublist = document.createElement("ul");
-          for (const subText of nested) sublist.append(createTextElement("li", subText));
+          for (const subText of nested) sublist.append(lectureText("li", subText));
           item.append(sublist);
         }
         const number = block.itemNumbers?.[index];
@@ -124,22 +212,19 @@ function renderBlock(block) {
     case "callout": {
       const box = document.createElement("aside");
       box.className = `lecture-callout lecture-callout-${block.variant || "key"}`;
-      if (block.title) box.append(createTextElement("h2", block.title));
-      if (block.text) box.append(createTextElement("p", block.text));
+      if (block.title) box.append(lectureText("h2", block.title));
+      if (block.text) box.append(lectureText("p", block.text));
       if (block.items) {
         const list = document.createElement("ul");
-        for (const text of block.items) list.append(createTextElement("li", text));
+        for (const text of block.items) list.append(lectureText("li", text));
         box.append(list);
       }
       return box;
     }
-    case "details": {
-      const details = document.createElement("details");
-      details.className = "lecture-details";
-      details.append(createTextElement("summary", block.summary));
-      details.append(createTextElement("p", block.text));
-      return details;
-    }
+    // The old per-lecture extraction dump. It is no longer printed where it sat
+    // in the reading; showLecture moves it into the source note at the end.
+    case "details":
+      return null;
     case "figure": {
       const figure = document.createElement("figure");
       const image = document.createElement("img");
@@ -158,7 +243,7 @@ function renderBlock(block) {
       } else {
         figure.append(image);
       }
-      if (block.caption) figure.append(createTextElement("figcaption", block.caption));
+      if (block.caption) figure.append(lectureText("figcaption", block.caption));
       if (block.credit) {
         const credit = document.createElement("small");
         credit.className = "lecture-credit";
@@ -180,6 +265,28 @@ function renderBlock(block) {
   }
 }
 
+// Everything an extraction records about itself: its warnings, the raw text of
+// older lectures, and anything a future extraction marks as source material.
+// It sits at the end of the lecture, collapsed, so the reading starts with the
+// medicine. A lecture with no readable body opens it, because then it is the
+// only thing that explains what happened to the source.
+function createSourceNote(warnings, sourceTexts) {
+  const note = document.createElement("details");
+  note.className = "lecture-source-note";
+  note.append(createTextElement("summary", "Source note"));
+  for (const warning of warnings) {
+    const paragraph = createTextElement("p", warning);
+    paragraph.className = "lecture-source-warning";
+    note.append(paragraph);
+  }
+  for (const text of sourceTexts) {
+    const paragraph = createTextElement("p", text);
+    paragraph.className = "lecture-source-text";
+    note.append(paragraph);
+  }
+  return note;
+}
+
 async function showLecture(lecture, semester) {
   lectureTitle.textContent = lecture.title;
   document.title = `${lecture.title} | RxFlow`;
@@ -191,19 +298,41 @@ async function showLecture(lecture, semester) {
     if (data?.id !== lecture.id) throw new Error("Invalid lecture content.");
 
     const content = document.createDocumentFragment();
-    for (const warning of data.contentWarnings) {
-      content.append(createTextElement("p", warning));
-    }
+    const warnings = data.contentWarnings ?? [];
+    const sourceTexts = [];
+    const sourceBlockIndexes = [];
     const renderedBlocks = [];
-    for (const block of data.blocks) {
+    let bodyBlocks = 0;
+    for (const [index, block] of data.blocks.entries()) {
+      if (block.type === "details") {
+        if (block.text) sourceTexts.push(block.text);
+        sourceBlockIndexes.push(index);
+        renderedBlocks.push(null);
+        continue;
+      }
       const element = renderBlock(block);
       renderedBlocks.push(element ?? null);
-      if (element) content.append(element);
+      if (element) {
+        bodyBlocks += 1;
+        content.append(element);
+      }
     }
+
+    let sourceNote = null;
+    if (warnings.length || sourceTexts.length) {
+      sourceNote = createSourceNote(warnings, sourceTexts);
+      // A lecture whose only text was its own extraction notes would otherwise
+      // read as a blank page.
+      if (bodyBlocks === 0) sourceNote.open = true;
+      content.append(sourceNote);
+      for (const index of sourceBlockIndexes) renderedBlocks[index] = sourceNote;
+    }
+
     lectureContent.append(content);
     const targetBlock = Number(new URLSearchParams(location.search).get("block"));
     const target = renderedBlocks[targetBlock];
     if (target && new URLSearchParams(location.search).has("block")) {
+      if (target === sourceNote) target.open = true;
       target.classList.add("lecture-block-highlight");
       target.scrollIntoView({ block: "center" });
     }
