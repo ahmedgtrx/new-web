@@ -1,0 +1,68 @@
+/* The whole byline is a link. The student's account stays in the dock. */
+.rx-creator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  max-width: 100%;
+  color: var(--accent);
+  font: 600 .9rem/1.4 var(--font);
+  letter-spacing: -.018em;
+  text-decoration: none;
+  text-align: left;
+  border-radius: 12px;
+  -webkit-tap-highlight-color: transparent;
+}
+.rx-creator:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.rx-creator .creator-photo {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  width: 29px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--soft);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px color-mix(in srgb, var(--accent) 46%, transparent);
+}
+.rx-creator .creator-photo img {
+  position: absolute;
+  width: 405%;
+  height: auto;
+  max-width: none;
+  left: 50%;
+  top: 50%;
+  transform: translate(-49%, -42.8%);
+}
+.rx-creator .creator-more {
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 1.7px 1.7px 0 0;
+  transform: rotate(45deg);
+  margin: 0 3px 0 -3px;
+  flex: none;
+}
+.premium-copy .hero-credit { margin: 9px 0 0; }
+.rx-creator .creator-ink { white-space: nowrap; position: relative; }
+.creator-ink svg { width: 106%; position: absolute; inset: 96% auto auto -3%; color: var(--accent); pointer-events: none; }
+.creator-footer { text-align: center; margin: 24px auto 10px; }
+.creator-footer .rx-creator { min-height: 52px; gap: 14px; padding: 3px 10px; }
+.creator-footer .creator-photo { width: 39px; }
+.creator-footer .creator-text { display: grid; gap: 1px; font-size: .875rem; font-weight: 550; }
+.creator-text strong { color: var(--text); font-size: .97rem; font-weight: 680; }
+/* RxFlow hides the module list while loading or taking a quiz. */
+#library-modules[hidden] ~ .creator-footer,
+#module-quiz:not([hidden]) ~ .creator-footer { display: none; }
+@media (hover: hover) {
+  .rx-creator:hover .creator-photo { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--accent); }
+  .rx-creator:hover .creator-more { transform: translateX(3px) rotate(45deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rx-creator .creator-photo { transition: box-shadow .18s; }
+  .rx-creator .creator-more { transition: transform .18s ease-out; }
+  .rx-creator:active { transform: scale(.985); }
+}
+@media(max-width: 360px) {
+  .hero-credit .rx-creator { font-size: .845rem; gap: 8px; }
+}
