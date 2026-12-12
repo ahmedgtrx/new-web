@@ -12,7 +12,8 @@ function readSavedAnswers(storeKey) {
   if (!storeKey) return {};
   try {
     const raw = localStorage.getItem(answersKey(storeKey)) ??
-      localStorage.getItem(accountKey("rxflow-mcq-answers:" + storeKey));
+      localStorage.getItem(accountKey("rxflow-mcq-answers:" + storeKey)) ??
+      localStorage.getItem("rxflow-mcq-answers:" + storeKey);
     const parsed = raw ? JSON.parse(raw) : null;
     return parsed && typeof parsed === "object" ? parsed : {};
   } catch {
@@ -209,7 +210,8 @@ function createMixedPractice(subjects, moduleTitle, quiz, onExit, onStart, makeD
       getSelectedSemester() === "402" ? oldPromptKey(q) : questionKey(q));
     if (oldKey !== storeKey) {
       try {
-        const imported = localStorage.getItem(accountKey("rxflow-mcq-answers:" + oldKey));
+        const imported = localStorage.getItem(accountKey("rxflow-mcq-answers:" + oldKey)) ??
+          localStorage.getItem("rxflow-mcq-answers:" + storeKey);
         if (imported && !localStorage.getItem(answersKey(storeKey))) {
           localStorage.setItem(answersKey(storeKey), imported);
         }
