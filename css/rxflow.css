@@ -120,7 +120,7 @@ html[data-semester-owner] .header-semester { display: flex; }
   .header-actions { display: contents; }
   .header-semester { grid-column: 2; grid-row: 1; }
   .header-semester label { display: none; }
-  .night-toggle { grid-column: 3; grid-row: 1; width: 38px; height: 38px; }
+  .night-toggle { grid-column: 3; grid-row: 1; width: 44px; height: 44px; margin: -3px; }
   .header-inner .header-search { grid-column: 1 / -1; grid-row: 2; width: 100%; }
   .rx-app main { padding-top: 16px; }
 }
@@ -373,7 +373,7 @@ dialog form .segment-button:last-child { background-color: var(--accent); color:
     height: 26px;
     padding: 3px;
     border-radius: 20px;
-    background-color: var(--muted);
+    background-color: var(--line);
   }
   .profile-row input::before {
     content: "";
@@ -440,7 +440,7 @@ dialog form .segment-button:last-child { background-color: var(--accent); color:
   .panorama { padding: 16px; margin-bottom: 14px; min-height: 100px; }
   .panorama h1 { font-size: clamp(1.2rem, 5vw, 1.6rem); }
   .panorama .eyebrow { font-size: .65rem; }
-  .panorama .campus { height: clamp(68px, 18vw, 94px); right: -5%; mask-image: linear-gradient(90deg, transparent 40%, black 66%); }
+  .panorama .campus { height: clamp(68px, 18vw, 94px); right: 0; mask-image: linear-gradient(90deg, transparent 40%, black 66%); }
   .news-toolbar h1, .exams-app .panorama h1 { max-width: 55%; text-wrap: initial; }
 }
 
