@@ -1,87 +1,129 @@
-:root {
-  --bg: #f8f9f7;
-  --surface: #fff;
-  --text: #202720;
-  --muted: #647066;
-  --line: #dfe4df;
-  --accent: #377451;
-  --accent-text: #fff;
-  --soft: #e5efe6;
-  --highlight: #795916;
-  --dock: #293e30;
-  --dock-gap: 20px;
-  --dock-height: 64px;
-  --dock-active: #415a45;
-  --dock-fg: #b5c6b6;
-  --dock-current: #f4fbf2;
-  --success: #267449;
-  --error: #a43f36;
-  --radius: 14px;
-  color-scheme: light;
-}
-:root[data-theme="night"] {
-  --bg: #101110;
-  --surface: #161816;
-  --text: #f0f3ee;
-  --muted: #a1a7a0;
-  --line: #30342f;
-  --accent: #cce798;
-  --accent-text: #172014;
-  --soft: #293625;
-  --highlight: #f5dfaa;
-  --dock: #222821;
-  --dock-active: #3d4c34;
-  --dock-fg: #a6b39d;
-  --dock-current: #d8f1b0;
-  --success: #afdc9e;
-  --error: #ff9a91;
-  color-scheme: dark;
-}
 * { box-sizing: border-box; }
 .rx-app {
+  --page-width: 1296px;
+  --gutter: clamp(16px, 4vw, 48px);
   margin: 0;
-  font: 16px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font: 16px/1.55 var(--font);
   accent-color: var(--accent);
 }
-.rx-app h1, .rx-app h2, .rx-app h3 { line-height: 1.15; letter-spacing: -.035em; }
-.rx-app h1 { font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 620; }
-.rx-app h2 { font-size: 1.4rem; font-weight: 620; }
-.rx-app a:focus-visible, .rx-app button:focus-visible, .rx-app select:focus-visible, .rx-app input:focus-visible, .rx-app summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
+.rx-app h1, .rx-app h2, .rx-app h3 { line-height: 1.2; letter-spacing: -.035em; text-wrap: balance; }
+.rx-app h1 { font-size: clamp(1.65rem, 3vw, 2.3rem); font-weight: 730; }
+.rx-app h2 { font-size: 1.25rem; font-weight: 700; }
 .rx-app select {
-  min-height: 38px;
+  min-height: 40px;
   max-width: 100%;
   padding: 7px 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--surface);
   color: var(--text);
   font: inherit;
 }
-/* The dock floats over the page, so the content ends above it: gap + dock + margin. */
-.rx-app main { padding: 32px clamp(20px, 2.5vw, 40px) calc(var(--dock-gap) + var(--dock-height) + 24px + env(safe-area-inset-bottom, 0px)); }
-.app-header { border-bottom: 1px solid var(--line); }
-.header-inner {
-  margin: auto;
-  padding: 16px clamp(20px, 2.5vw, 40px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+.rx-app main, .header-inner {
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding: 26px var(--gutter) 48px;
 }
-.app-brand { display: inline-flex; align-items: center; gap: 9px; font-size: 25px; font-weight: 720; letter-spacing: -.07em; color: var(--text); text-decoration: none; }
-.app-brand span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; font-size: 16px; background: var(--accent); color: var(--accent-text); }
-.header-actions { display: flex; align-items: center; gap: 9px; }
-/* Owner-only switcher. The markup marks the account from the stored session
-   before the first paint, so the header is either right from the first frame or
-   never shows the switcher at all. */
-.header-semester { display: none; align-items: center; gap: 9px; }
-html[data-semester-owner] .header-semester { display: flex; }
-.header-actions { flex-wrap: nowrap; min-width: 0; }
-.header-semester { min-width: 0; }
+.rx-app:is(.library-app, .exams-app) main { max-width: 1060px; }
+.rx-app:is(.lecture-app, .exam-practice-app) main, #module-quiz { max-width: 880px; margin-inline: auto; }
+.rx-app.profile-app main { max-width: 720px; }
 
+/* Keep the reading and quiz toolbars at the top of their own scroll views. */
+.app-header {
+  position: relative;
+  z-index: 20;
+  border-bottom: 1px solid var(--line);
+  background-color: var(--surface);
+}
+@media (min-width: 1040px) {
+  .rx-app:not(.lecture-app):not(:has(#module-quiz:not([hidden]))) .app-header { position: sticky; top: 0; }
+  html:has(.rx-app) { scroll-padding-top: 84px; }
+}
+.header-inner, .app-brand, .header-actions, .header-semester { display: flex; align-items: center; gap: 10px; }
+.header-inner { padding-block: 15px; justify-content: space-between; }
+.app-brand {
+  width: fit-content;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -.065em;
+  color: var(--text);
+  text-decoration: none;
+}
+.header-actions { min-width: 0; }
+.header-semester { flex: none; }
+@media (min-width: 1040px) and (max-width: 1160px) {
+  .header-semester label { display: none; }
+  .header-inner .navigation-link { padding-inline: 8px; }
+}
+.header-semester { display: none; }
+html[data-semester-owner] .header-semester { display: flex; }
+.header-semester label { color: var(--muted); font-size: .875rem; }
+.header-semester .semester-select { min-width: 78px; font-size: .9rem; font-weight: 600; }
+.night-toggle {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background-color: var(--surface);
+  color: var(--text);
+}
+.night-toggle svg { width: 21px; height: 21px; }
+.night-toggle[aria-pressed="true"] { color: var(--highlight); background-color: var(--inset); }
+.night-toggle:hover { border-color: var(--accent); }
+.skip-link { position: absolute; left: 8px; top: 8px; transform: translateY(-200%); padding: 8px; background: var(--surface); color: var(--accent); z-index: 30; }
+.skip-link:focus { transform: none; }
+.page-navigation { display: flex; gap: 4px; }
+.navigation-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 clamp(10px, 1vw, 16px);
+  font-size: .94rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 12px;
+  color: var(--muted);
+}
+.navigation-link::after { content: attr(aria-label); }
+.navigation-link svg, .navigation-link .nav-avatar { width: 21px; height: 21px; }
+.navigation-link .nav-avatar { border-radius: 50%; object-fit: cover; }
+.navigation-link:hover { background-color: var(--inset); color: var(--text); }
+.navigation-link[aria-current="page"] { color: var(--accent); background-color: var(--soft); font-weight: 700; }
+
+/* Allow the same four links to form a labelled bottom bar on smaller screens. */
+@media (max-width: 1039px) {
+  html { --dock-space: calc(96px + env(safe-area-inset-bottom, 0px)); scroll-padding-bottom: var(--dock-space); }
+  .rx-app main { padding-bottom: var(--dock-space); }
+  .page-navigation {
+    position: fixed;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(calc(100% - 28px), 390px);
+    padding: 5px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--overlay);
+  }
+  .navigation-link { flex: 1; flex-direction: column; gap: 2px; padding: 6px 2px; min-height: 54px; font-size: .72rem; border-radius: 16px; }
+}
+@media (max-width: 700px) {
+  .header-inner { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; padding-block: 11px; }
+  .app-brand { font-size: 1.35rem; gap: 8px; }
+  .brand-mark { width: 33px; height: 33px; border-radius: 10px; }
+  .header-actions { display: contents; }
+  .header-semester { grid-column: 2; grid-row: 1; }
+  .header-semester label { display: none; }
+  .night-toggle { grid-column: 3; grid-row: 1; width: 38px; height: 38px; }
+  .header-inner .header-search { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+  .rx-app main { padding-top: 16px; }
+}
 /* The page-level semester pickers are moved into the header by the shell
    script, or hidden for accounts without the switcher. Keeping them out of the
    first paint means the body never shows a picker that then jumps into the
@@ -95,42 +137,8 @@ html[data-semester-owner] .header-semester { display: flex; }
 .rx-app main label[for="library-semester"],
 .rx-app main label[for="exams-semester"],
 .rx-app main label[for="news-semester"] { display: none; }
-.header-semester .semester-select { height: 36px; min-height: 36px; min-width: 0; flex: 1 1 auto; }
-.header-semester label { font-size: 14px; color: var(--muted); }
-.night-toggle { width: 36px; height: 36px; flex: none; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); cursor: pointer; }
-.night-toggle svg { width: 20px; height: 20px; vertical-align: middle; }
-.night-toggle:hover { border-color: var(--accent); color: var(--accent); }
-.skip-link { position: absolute; left: 8px; top: 8px; transform: translateY(-200%); padding: 8px; background: var(--surface); color: var(--accent); z-index: 30; }
-.skip-link:focus { transform: none; }
-.rx-app .page-navigation {
-  bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom, 0px));
-  z-index: 25;
-  gap: 4px;
-  padding: 5px;
-  background: var(--dock);
-  border: 1px solid #ffffff12;
-  border-radius: 999px;
-  box-shadow: 0 8px 24px #111b1a26;
-}
-.rx-app .navigation-link {
-  width: 65px;
-  height: 52px;
-  justify-content: center;
-  padding: 0;
-  border-radius: 999px;
-  color: var(--dock-fg);
-}
-.rx-app .navigation-link svg { width: 25px; height: 25px; }
-.rx-app .navigation-link[aria-current="page"], .rx-app .navigation-link:hover {
-  background: var(--dock-active);
-  color: var(--dock-current);
-  box-shadow: none;
-}
-.rx-app .navigation-link:focus-visible { outline-color: var(--dock-current); outline-offset: -3px; }
-.rx-panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.rx-panel { border: 1px solid var(--line); border-radius: var(--radius); background-color: var(--surface); box-shadow: var(--shadow); }
 .eyebrow { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.rx-app .segment-button { display: inline-flex; gap: 7px; align-items: center; justify-content: center; min-height: 38px; }
-.rx-app .segment-button.active, .rx-app .segment-button:hover:not(:disabled) { color: var(--accent); background: var(--soft); box-shadow: none; }
 .rx-app button:disabled { cursor: default; opacity: .55; }
 .primary-button {
   min-height: 44px;
@@ -144,28 +152,49 @@ html[data-semester-owner] .header-semester { display: flex; }
   font-weight: 620;
 }
 .primary-button:hover:not(:disabled) { filter: brightness(1.08); }
-.panel-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 16px 19px 0; }
-.panel-heading h2, .assignment-panel h2 { margin: 0; }
+.panel-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 16px 22px 0; }
+.panel-heading h2, .assignment-panel h2 { margin: 0; display: flex; align-items: center; gap: 10px; }
+.schedule-panel h2::before, .assignment-panel h2::before, .exams-panel h2::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  background: var(--accent);
+  mask: url("../assets/calendar.svg") center / contain no-repeat;
+}
+.assignment-panel h2::before { mask-image: url("../assets/checklist.svg"); }
+.schedule-panel .exam-days, .exams-panel .exam-days { margin-top: 16px; }
+@media (max-width: 700px) {
+  .panel-heading { padding: 16px 14px 0; }
+  .schedule-controls, .schedule-controls .segmented-control { width: 100%; }
+  .schedule-controls .segment-button { flex: 1 1 auto; padding-inline: 5px; white-space: nowrap; }
+  .schedule-controls { gap: 8px; }
+  .schedule-panel .calendar-scroll { margin-top: 12px; }
+}
 .schedule-panel .schedule-status { margin: 6px 19px; }
 .schedule-panel .week-calendar { border-width: 1px 0 0; border-radius: 0; }
 .schedule-panel { overflow: hidden; }
-.calendar-event { background: var(--soft); color: var(--accent); border-left: 3px solid var(--accent); }
-:root[data-theme="night"] .now-line { background: #ff8f7d; }
-:root[data-theme="night"] .calendar-event.practical { background: #253638; color: #c6e5e8; }
-:root:not([data-theme="night"]) .calendar-event.practical { background: #e5edf3; color: #27526f; }
-.assignment-panel { margin-top: 18px; padding: 18px 20px; }
-.assignment-panel li label { display: flex; align-items: baseline; gap: 8px; }
+.assignment-panel { margin-top: 18px; padding: 20px clamp(14px, 2vw, 22px); }
+.assignment-panel li label { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; font-size: .95rem; }
+.assignment-panel input { flex: none; width: 17px; height: 17px; margin: 3px 0; }
+.assignment-panel ul { margin-block: 12px; }
+.assignment-panel details { border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); font-size: .875rem; }
+.assignment-panel summary { width: fit-content; font-weight: 600; }
 .news-app #news-status:not(:empty), .news-item { padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .news-app .news-item + .news-item { margin-top: 12px; }
-/* The overall bar is a summary strip now, not the headline: the modules below
-   each carry their own bar. */
-.progress-panel { display: flex; align-items: center; gap: 14px; padding: 13px 18px; margin-bottom: 14px; }
-.progress-panel > div { flex: 1; }
-.progress-panel .eyebrow { margin: 0 0 3px; font-size: 10px; }
-.progress-panel h1 { margin: 0 0 7px; font-size: 15px; font-weight: 620; }
-.progress-panel > strong { color: var(--accent); font-size: 15px; font-variant-numeric: tabular-nums; }
-.rx-app .outline-bar { margin-top: 9px; }
-.rx-app progress { display: block; width: 100%; height: 8px; border: 0; border-radius: 20px; background: var(--line); appearance: none; }
+/* Let the summary and progress track share the left side of the illustration. */
+.progress-panel { display: flex; align-items: center; gap: 18px; }
+.progress-panel > div { width: min(43%, 360px); }
+.progress-panel > strong {
+  order: -1;
+  color: var(--accent);
+  font-size: clamp(1.6rem, 3vw, 2.35rem);
+  letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums;
+}
+.progress-panel #library-progress-text { margin: 0 0 12px; font-size: clamp(1rem, 2vw, 1.25rem); font-weight: 650; }
+.progress-panel progress { --line: color-mix(in srgb, var(--accent) 20%, var(--sky)); }
+.rx-app .outline-bar { margin-top: 9px; height: 5px; }
+.rx-app progress { display: block; width: 100%; height: 8px; border: 0; border-radius: 20px; background: var(--line); appearance: none; overflow: hidden; }
 .rx-app progress::-webkit-progress-bar { background: var(--line); border-radius: inherit; }
 .rx-app progress::-webkit-progress-value { background: var(--accent); border-radius: inherit; }
 .rx-app progress::-moz-progress-bar { background: var(--accent); border-radius: inherit; }
@@ -184,7 +213,23 @@ html[data-semester-owner] .header-semester { display: flex; }
 .module-outline details[open] > summary::before, .module-outline[open] > summary::before { transform: rotate(45deg); }
 .module-outline[open] > summary, .module-outline summary:hover { background: var(--soft); }
 .module-outline summary:focus-visible { outline-offset: -3px; }
-.module-outline > summary { min-height: 76px; }
+.module-outline > summary { min-height: 76px; padding: 16px 22px; gap: 18px; }
+.module-outline > summary::before { order: 2; margin-right: 3px; }
+.module-outline > summary::after {
+  content: "";
+  order: -1;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 11px;
+  border-radius: 14px;
+  background: var(--soft) url("../assets/book.svg") center / 24px no-repeat;
+}
+.module-outline > summary .outline-title { font-size: 1.05rem; letter-spacing: -.02em; font-weight: 700; }
+.module-outline > summary .outline-count { width: 4ch; text-align: right; }
+@media (max-width: 480px) {
+  .module-outline > summary::after { display: none; }
+}
 .outline-copy { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .outline-title { font-weight: 620; overflow-wrap: anywhere; }
 .outline-copy small { margin-top: 2px; color: var(--muted); }
@@ -250,13 +295,6 @@ html[data-semester-owner] .header-semester { display: flex; }
 .study-link { color: var(--accent); display: inline-block; margin-top: 6px; }
 .quiz-top, .quiz-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 #module-quiz progress { margin: 10px 0 22px; }
-#module-quiz .mcq-question { background: var(--surface); border-radius: var(--radius); padding: 17px; }
-#module-quiz .mcq-prompt { margin: 0 0 10px; font-weight: 640; font-size: 1.12rem; }
-#module-quiz .mcq-question label { padding: 11px; margin: 8px 0; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); }
-#module-quiz .mcq-question label:has(input:checked) { border-color: var(--accent); background: var(--soft); }
-#module-quiz .mcq-question label.answer-correct { border-color: var(--success); color: var(--success); }
-#module-quiz .mcq-question label.answer-incorrect { border-color: var(--error); color: var(--error); }
-#module-quiz .mcq-feedback:not(:empty) { padding: 12px; border-radius: 8px; background: var(--soft); }
 .mcq-feed-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 14px; padding: 10px 0 12px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .mcq-feed-count { font-size: 14px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 #module-quiz .mcq-feed-bar progress { flex: 1; margin: 0; }
@@ -267,21 +305,52 @@ html[data-semester-owner] .header-semester { display: flex; }
 .quiz-results { display: flex; justify-content: center; flex-wrap: wrap; gap: 22px; }
 .quiz-summary .quiz-answered { margin: 2px 0 14px; color: var(--muted); font-size: 14px; }
 .quiz-results dd { margin: 0; font-size: 1.4rem; font-weight: 650; }
-.reader-header { margin: 14px 0 20px; padding: 17px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.lecture-back { display: inline-block; margin-bottom: 14px; font-weight: 600; font-size: .925rem; text-decoration: none; }
+.lecture-back:hover { text-decoration: underline; }
+.library-toolbar .lecture-back { margin-bottom: 0; }
+.reader-header { padding: clamp(16px, 2vw, 24px); background: var(--sky); border-radius: var(--radius); }
+.lecture-switch { padding-block: 16px; }
+#lecture-status:empty { display: none; }
+#lecture-status:not(:empty) { font-size: .875rem; margin-top: 0; }
+.lecture-table table { width: 100%; }
+.lecture-table th { color: var(--accent); }
+.exam-practice-app h1 { margin: 16px 0 6px; }
+#exam-module { color: var(--muted); margin: 0 0 18px; font-weight: 550; font-size: 1.05rem; }
+#exam-priority-control { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .925rem; cursor: pointer; }
+#exam-priority-control input { width: 17px; height: 17px; }
+#exam-questions > h3 { color: var(--accent); }
 .reader-header h1 { margin: 0; overflow-wrap: anywhere; }
 #lecture-completion { display: inline-flex; gap: 8px; align-items: center; margin-top: 10px; color: var(--muted); cursor: pointer; }
 #lecture-content { overflow-wrap: anywhere; }
 .rx-app.embedded .reader-header { padding: 0; border: 0; background: transparent; }
 .rx-app.embedded main { padding-bottom: 16px; }
-.profile-hero { text-align: center; margin-bottom: 22px; }
-.profile-avatar { width: 68px; height: 68px; display: grid; place-items: center; margin: auto; overflow: hidden; border-radius: 50%; border: 1px solid var(--line); background: var(--soft); color: var(--accent); }
+.profile-hero {
+  text-align: center;
+  margin-bottom: 18px;
+  padding: 30px 16px 22px;
+  border-radius: var(--radius);
+  background: linear-gradient(150deg, var(--sky), var(--surface) 80%);
+  border: 1px solid var(--line);
+}
+.profile-hero #profile-semester { color: var(--muted); }
+.profile-actions .segment-button { background-color: var(--surface); border: 1px solid var(--line); }
+.profile-actions #sign-out { color: var(--error); }
+.profile-actions #sign-out:hover { background-color: var(--surface); border-color: var(--error); }
+dialog.rx-panel, .schedule-event-details { color: var(--text); padding: 24px; box-shadow: var(--overlay); }
+dialog.rx-panel { width: min(90vw, 380px); }
+dialog.rx-panel::backdrop { background: rgb(6 17 31 / 60%); }
+dialog h2 { margin: 0 0 16px; }
+dialog select { width: 100%; }
+dialog form { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+dialog form .segment-button:last-child { background-color: var(--accent); color: var(--accent-text); min-width: 86px; }
+.profile-avatar { width: 68px; height: 68px; display: grid; place-items: center; margin: auto; overflow: hidden; border-radius: 50%; border: 3px solid var(--surface); background: var(--soft); color: var(--accent); }
 .profile-avatar svg { width: 34px; height: 34px; }
 /* The heading holds its line before the name arrives, so nothing moves and no
    placeholder word is ever painted. */
-.profile-name { min-height: 1.15em; }
+.profile-name { min-height: 1.2em; overflow-wrap: anywhere; }
 /* A long name wraps to two lines on a phone, so the space for two lines is
    reserved there: the heading never grows when the name arrives. */
-@media (max-width: 740px) { .profile-name { min-height: 2.3em; } }
+@media (max-width: 740px) { .profile-name { min-height: 2.3em; display: grid; align-items: center; } }
 .profile-avatar { position: relative; }
 .profile-avatar-fallback { grid-area: 1 / 1; }
 .profile-avatar.has-photo .profile-avatar-fallback { display: none; }
@@ -293,17 +362,32 @@ html[data-semester-owner] .header-semester { display: flex; }
 .profile-settings h2 { margin: 0; padding: 16px 18px; }
 .profile-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 15px 18px; }
 .profile-row small { display: block; color: var(--muted); }
-.profile-row input { width: 19px; height: 19px; }
+/* The native checkbox remains the interactive control, including in forced colors. */
+.profile-row { cursor: pointer; }
+@media (forced-colors: none) {
+  .profile-row input {
+    flex: none;
+    border: 0;
+    appearance: none;
+    width: 46px;
+    height: 26px;
+    padding: 3px;
+    border-radius: 20px;
+    background-color: var(--muted);
+  }
+  .profile-row input::before {
+    content: "";
+    display: block;
+    width: 20px;
+    height: 20px;
+    background-color: var(--surface);
+    border-radius: 50%;
+  }
+  .profile-row input:checked { background-color: var(--accent); }
+  .profile-row input:checked::before { transform: translateX(20px); }
+}
 .profile-local-note { text-align: center; }
 @media (max-width: 740px) {
-  .header-inner { padding: 12px 15px; }
-  .header-semester label { display: none; }
-  .app-brand { font-size: 22px; }
-  .rx-app main { padding-inline: 15px; padding-top: 21px; }
-  .rx-app { --dock-gap: 16px; --dock-height: 60px; }
-  .rx-app .page-navigation { bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom, 0px)); }
-  .rx-app .navigation-link { width: clamp(44px, 15vw, 60px); height: 48px; }
-  .progress-panel { padding: 14px; gap: 10px; }
   .outline-content { padding-inline: 12px; }
   .module-outline summary { padding-inline: 13px; gap: 9px; }
 }
@@ -311,10 +395,6 @@ html[data-semester-owner] .header-semester { display: flex; }
   .quiz-fields { grid-template-columns: 1fr; }
 }
 
-.rx-app .nav-avatar { width: 25px; height: 25px; border-radius: 50%; object-fit: cover; }
-.semester-choices { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.semester-choices .semester-choice { min-width: 76px; min-height: 46px; border-radius: 100px; border: 1px solid #d7ddd2; background: #fff; font: inherit; font-weight: 620; cursor: pointer; transition: .2s; }
-.semester-choices .semester-choice:hover { background: #273d2b; color: #fff; border-color: #273d2b; }
 .profile-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
 .profile-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 
@@ -326,6 +406,54 @@ html[data-semester-owner] .header-semester { display: flex; }
 
 .lecture-missing-id { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 
+/* Shared illustrated headings */
+.panorama {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  min-height: 124px;
+  margin: 0 0 20px;
+  padding: 24px 30px;
+  border: 0;
+  border-radius: var(--radius);
+  background: linear-gradient(110deg, var(--sky) 30%, var(--horizon));
+}
+.panorama .campus {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 100%;
+  width: auto;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, black 43%);
+}
+.panorama h1, .panorama .eyebrow { margin: 0; }
+.panorama .eyebrow { margin-bottom: 5px; }
+@media (max-width: 960px) {
+  .panorama { min-height: 108px; padding: 20px; }
+  .panorama .campus { mask-image: linear-gradient(90deg, transparent 20%, black 65%); }
+}
+@media (max-width: 700px) {
+  .progress-panel { gap: 12px; }
+  .progress-panel > div { width: min(62%, 255px); }
+  .progress-panel.panorama .campus { right: -5%; mask-image: linear-gradient(90deg, transparent 57%, black 72%); }
+  .panorama { padding: 16px; margin-bottom: 14px; min-height: 100px; }
+  .panorama h1 { font-size: clamp(1.2rem, 5vw, 1.6rem); }
+  .panorama .eyebrow { font-size: .65rem; }
+  .panorama .campus { height: clamp(68px, 18vw, 94px); right: -5%; mask-image: linear-gradient(90deg, transparent 40%, black 66%); }
+  .news-toolbar h1, .exams-app .panorama h1 { max-width: 55%; text-wrap: initial; }
+}
+
+@media (max-width: 535px) {
+  .progress-panel .campus { display: none; }
+  .progress-panel > div { flex: 1; }
+  .progress-panel > strong { font-size: 1.55rem; }
+}
+@media (max-width: 360px) {
+  .panorama .campus { right: -12%; }
+  .schedule-controls .segment-button { font-size: .76rem; }
+}
+
 /* News: two panels. Covered topics lists what the university has taken; subject
    news is a tick list, and its count sits on the closed summary so it reads
    before the list is opened. */
@@ -335,7 +463,7 @@ html[data-semester-owner] .header-semester { display: flex; }
 /* The topics scroll inside their panel so the news count stays in reach on a
    phone, and every subject keeps its own heading and its own block of cards. */
 .news-app .topic-groups {
-  padding: 10px 19px 18px;
+  padding: 16px 19px 18px;
   display: grid;
   gap: 18px;
   max-height: min(56vh, 480px);
@@ -361,7 +489,7 @@ html[data-semester-owner] .header-semester { display: flex; }
 .news-app .filter-count { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .8125rem; }
 .news-app .topic-filter .segment-button.active .filter-count { color: var(--accent); }
 .news-app .topic-item,
-.news-app .news-entry { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.news-app .news-entry { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--inset); overflow-wrap: anywhere; }
 .news-app .topic-title { font-size: 1rem; font-weight: 620; letter-spacing: -.02em; }
 .news-app .topic-item .news-entry-head { align-items: center; }
 .news-app .news-entry-head input:checked + .topic-title { color: var(--muted); }
@@ -379,6 +507,14 @@ html[data-semester-owner] .header-semester { display: flex; }
   font-size: .875rem;
   font-weight: 600;
   text-decoration: none;
+}
+.news-app .topic-link::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  margin-left: 6px;
+  background: currentColor;
+  clip-path: polygon(20% 0, 100% 0, 100% 80%, 84% 80%, 84% 28%, 11% 100%, 0 89%, 72% 16%, 20% 16%);
 }
 .news-app .topic-link:hover { border-color: var(--accent); background: var(--soft); }
 .news-app .news-details > summary.news-summary {
@@ -435,41 +571,46 @@ html[data-semester-owner] .header-semester { display: flex; }
 }
 .header-search {
   position: relative;
-  flex: 1 1 240px;
   min-width: 0;
-  max-width: 420px;
+  width: clamp(270px, 23vw, 360px);
+}
+.header-search::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  background: var(--muted);
+  mask: url("../assets/search.svg") center / contain no-repeat;
+  pointer-events: none;
 }
 .header-search input {
   width: 100%;
-  height: 36px;
-  padding: 0 12px;
+  height: 42px;
+  padding: 0 14px 0 40px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
+  border-radius: 24px;
+  background-color: var(--inset);
   color: var(--text);
-  font: inherit;
-  font-size: 14px;
+  font: 400 .875rem var(--font);
 }
-.header-search input::placeholder { color: var(--muted); }
+.header-search input::placeholder { color: var(--muted); opacity: 1; }
 .header-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-/* The placeholder is the only hint the box carries, so on a wide screen the
-   field is wide enough to show all of it instead of cutting it mid-word. */
-@media (min-width: 720px) {
-  .header-search { flex: 1 1 260px; min-width: 260px; }
-}
 .search-results {
   position: absolute;
-  inset-inline-start: 0;
+  inset-inline-end: 0;
   top: calc(100% + 8px);
   z-index: 30;
-  width: min(560px, calc(100vw - 30px));
+  width: min(510px, 100% + 140px);
   max-height: min(70vh, 560px);
   overflow-y: auto;
   padding: 6px;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
-  box-shadow: 0 18px 40px rgb(0 0 0 / 0.12);
+  box-shadow: var(--overlay);
 }
 .search-list { list-style: none; margin: 0; padding: 0; }
 .search-result {
@@ -512,12 +653,9 @@ html[data-semester-owner] .header-semester { display: flex; }
 }
 .search-scope:hover { background: var(--soft); }
 @media (max-width: 700px) {
-  .header-inner { flex-wrap: wrap; row-gap: 8px; }
-  .header-actions { flex-wrap: wrap; width: 100%; }
-  .header-search { order: 3; flex: 1 1 100%; max-width: none; }
-  .search-results { width: calc(100vw - 30px); }
+  .search-results { width: 100%; max-height: 60dvh; }
+  .header-search input, .news-app .admin-form :is(input, textarea, select) { font-size: 1rem; }
 }
-
 
 /* News admin: the add, edit and delete controls. Only an account the database
    calls an admin ever gets them, so this only has to look like the rest of the

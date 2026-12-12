@@ -1,0 +1,100 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url("../assets/fonts/dm-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --font: "DM Sans", system-ui, sans-serif;
+  --bg: #f3f7f8;
+  --surface: #ffffff;
+  --inset: #f5f8fa;
+  --line: #dce5e9;
+  --text: #172b38;
+  --muted: #506575;
+  --accent: #087565;
+  --accent-text: #fff;
+  --soft: #dcf4ed;
+  --highlight: #92570c;
+  --success: #126e45;
+  --error: #b03447;
+  --now: #df4a55;
+  --radius: 18px;
+  --shadow: 0 3px 8px #193c4a04, 0 1px 2px #193c4a08;
+  --overlay: 0 12px 36px #122c3e24, 0 2px 6px #122c3e09;
+  --sky: #dff4ef;
+  --horizon: #bfe8ed;
+  --sun: #ffce78;
+  --hill-far: #97cdd3;
+  --hill: #66b6b1;
+  --grove: #369491;
+  --pine: #17696d;
+  --roof: #277b81;
+  --wall: #fff6de;
+  --glass: #548994;
+  --day: 1;
+  --night: 0;
+}
+
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #101821;
+  --surface: #192430;
+  --inset: #202e3c;
+  --line: #30404f;
+  --text: #e8eff5;
+  --muted: #adbfce;
+  --accent: #76dfc3;
+  --accent-text: #0c302c;
+  --soft: #203f40;
+  --highlight: #f4c580;
+  --success: #8fe0a7;
+  --error: #ff9ca8;
+  --now: #ff878b;
+  --shadow: 0 2px 5px #040c131c;
+  --overlay: 0 16px 40px #060d1666;
+  --sky: #1b3842;
+  --horizon: #243e63;
+  --sun: #ffedbf;
+  --hill-far: #355779;
+  --hill: #29536a;
+  --grove: #1b4452;
+  --pine: #112d3c;
+  --roof: #132d49;
+  --wall: #528399;
+  --glass: #ffda93;
+  --day: 0;
+  --night: 1;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--accent); color: var(--accent-text); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+a { color: var(--accent); }
+button, input, select, textarea { font-family: inherit; }
+button, summary, select, input[type="checkbox"], input[type="radio"] { cursor: pointer; }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 12px;
+  color: var(--accent-text);
+  background: var(--accent);
+}
+.brand-mark svg { width: 29px; transform: rotate(-10deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html, body, .app-header, .rx-panel, .navigation-link, .segment-button,
+  .calendar-event, .night-toggle, .header-search input, .page-navigation {
+    transition: color .18s, background-color .18s, border-color .18s, box-shadow .18s;
+  }
+}
