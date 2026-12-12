@@ -2,80 +2,7 @@ const activeList = document.getElementById("active-assignments");
 const completedList = document.getElementById("completed-assignments");
 let assignmentSemester = "";
 let assignments = [];
-let completedAssignmentIds = new Set();
-let assignmentRequest = 0;
-
-function getCompletionKey(semester) {
-  return `completed-assignments-${semester}`;
-}
-
-// The account is the real store. localStorage stays as the first paint and as
-// the fallback when nobody is signed in.
-async function readCompletedAssignments(semester) {
-  const cached = new Set();
-  try {
-    for (const id of JSON.parse(localStorage.getItem(getCompletionKey(semester))) ?? []) cached.add(id);
-  } catch {
-    // No cached copy for this semester.
-  }
-
-  if (typeof rxAuthReady !== "undefined") {
-    try { await rxAuthReady; } catch { /* the guard already redirected */ }
-  }
-  if (typeof rxSession === "undefined" || !rxSession) return cached;
-
-  const { data, error } = await supabaseClient
-    .from("assignment_progress")
-    .select("assignment_id")
-    .eq("user_id", rxSession.user.id)
-    .eq("semester", semester);
-  if (error) {
-    console.warn("Could not read assignment progress:", error.message);
-    return cached;
-  }
-  const completed = new Set((data ?? []).map((row) => row.assignment_id));
-  try {
-    localStorage.setItem(getCompletionKey(semester), JSON.stringify([...completed]));
-  } catch {
-    // The view still shows the account's rows.
-  }
-  return completed;
-}
-
-async function saveCompletedAssignments() {
-  try {
-    localStorage.setItem(
-      getCompletionKey(assignmentSemester),
-      JSON.stringify([...completedAssignmentIds])
-    );
-  } catch {
-    // The page still works when browser storage is unavailable.
-  }
-  if (typeof rxAuthReady !== "undefined") {
-    try { await rxAuthReady; } catch { /* ignore */ }
-  }
-  if (typeof rxSession === "undefined" || !rxSession) return;
-  const rows = [...completedAssignmentIds].map((id) => ({
-    user_id: rxSession.user.id,
-    assignment_id: id,
-    semester: assignmentSemester
-  }));
-  if (rows.length === 0) return;
-  const { error } = await supabaseClient
-    .from("assignment_progress")
-    .upsert(rows, { onConflict: "user_id,assignment_id", ignoreDuplicates: true });
-  if (error) console.warn("Could not save assignment progress:", error.message);
-}
-
-async function deleteAssignmentProgress(id) {
-  if (typeof rxSession === "undefined" || !rxSession) return;
-  const { error } = await supabaseClient
-    .from("assignment_progress")
-    .delete()
-    .eq("user_id", rxSession.user.id)
-    .eq("assignment_id", id);
-  if (error) console.warn("Could not clear assignment progress:", error.message);
-}
+let assignmentProgress;
 
 function createAssignmentItem(assignment, isCompleted) {
   const item = document.createElement("li");
@@ -89,18 +16,10 @@ function createAssignmentItem(assignment, isCompleted) {
   item.append(label);
 
   checkbox.addEventListener("change", () => {
-    if (checkbox.checked) {
-      completedAssignmentIds.add(assignment.id);
-    } else {
-      completedAssignmentIds.delete(assignment.id);
-      void deleteAssignmentProgress(assignment.id);
-    }
-
     const list = item.parentElement;
     const neighbor = item.nextElementSibling ?? item.previousElementSibling;
     const nextId = neighbor?.querySelector("input").dataset.assignmentId;
-    void saveCompletedAssignments();
-    displayAssignments();
+    assignmentProgress.set(assignment.id, checkbox.checked);
 
     if (nextId) {
       [...list.querySelectorAll("input")].find(input => input.dataset.assignmentId === nextId)?.focus();
@@ -134,33 +53,23 @@ function displayAssignments() {
   completedList.textContent = "";
 
   for (const assignment of assignments) {
-    const isCompleted = completedAssignmentIds.has(assignment.id);
+    const isCompleted = assignmentProgress.ids.has(assignment.id);
     const item = createAssignmentItem(assignment, isCompleted);
     (isCompleted ? completedList : activeList).append(item);
   }
 }
 
 async function openAssignments(semester) {
-  const request = ++assignmentRequest;
-  displayAssignmentStatus(`Loading Semester ${semester} assignments…`);
-
+  assignmentSemester = semester;
   try {
-    const data = await loadAssignmentData(semester);
-    if (request !== assignmentRequest) {
-      return;
-    }
-
-    assignmentSemester = semester;
+    const data = await loadSemesterData(semester, "assignments", "assignmentDataBySemester", "Assignments");
     assignments = data.assignments;
-    completedAssignmentIds = await readCompletedAssignments(semester);
+    if (!assignments.length) return displayAssignments();
+    assignmentProgress = progressStore("assignment", semester);
     displayAssignments();
+    assignmentProgress.subscribe(displayAssignments);
+    await assignmentProgress.refresh();
   } catch {
-    if (request === assignmentRequest) {
-      displayAssignmentStatus(`Assignments for Semester ${semester} could not be loaded.`);
-    }
+    displayAssignmentStatus("Could not load assignments.");
   }
 }
-
-window.addEventListener("semesterchange", event => {
-  openAssignments(event.detail.semester);
-});

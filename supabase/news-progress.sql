@@ -23,3 +23,5 @@ create policy "write own news" on public.news_progress
 drop policy if exists "delete own news" on public.news_progress;
 create policy "delete own news" on public.news_progress
   for delete using (auth.uid() = user_id);
+
+grant select, insert, delete on public.news_progress to authenticated;

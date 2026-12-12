@@ -170,6 +170,16 @@ async function openExamPractice() {
   const questionsById = new Map([...bank, ...separateQuestions]
     .filter(question => question.moduleId === moduleId)
     .map(question => [question.id, question]));
+  const target = params.get("mcq");
+  if (target) {
+    const question = questionsById.get(target);
+    examStatus.textContent = question ? "" : "This question is no longer available.";
+    if (question) {
+      const render = question.showAsWritten || !question.options?.length ? renderWrittenQuestion : renderQuestion;
+      examQuestions.replaceChildren(render(question, 0));
+    }
+    return;
+  }
   const moduleQuestions = bank.filter(question => question.moduleId === moduleId);
   const hasTopicPractice = moduleQuestions.some(question => question.showInExamPractice || question.showAsWritten);
   const hasExamStages = moduleQuestions.some(question => question.examStages?.length);
@@ -275,6 +285,6 @@ async function openExamPractice() {
   displayQuestions();
 }
 
-openExamPractice().catch(() => {
+whenSignedIn(openExamPractice).catch(() => {
   examStatus.textContent = "Exam Practice could not be loaded.";
 });

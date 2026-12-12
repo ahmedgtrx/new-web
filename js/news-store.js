@@ -1,45 +1,12 @@
-// The account copy of the News page content: the topics the university has
-// covered and the subject news list, so an admin's add, edit or delete reaches
-// every visitor instead of only the browser it was made in.
-//
-// supabase/news-admin.sql creates the three tables and the rules. The rules are
-// the real lock: the page can only hide buttons, the database decides who may
-// write. Reading the content needs no special account, exactly like the static
-// file it replaces.
-//
-// Until that SQL is run every call here fails quietly and the page keeps
-// showing content/<semester>/news.js, so the site behaves as it did before.
-
-const RX_OWNER_EMAIL = "01030469634ee@gmail.com";
-
-async function rxWaitForSession() {
-  if (typeof rxAuthReady !== "undefined") {
-    try { await rxAuthReady; } catch { /* the page guard already redirected */ }
-  }
-  return typeof rxSession !== "undefined" && rxSession ? rxSession : null;
+function rxAccountEmail() {
+  return String(rxSession?.user.email ?? "").trim().toLowerCase();
 }
 
-async function rxAccountEmail() {
-  const session = await rxWaitForSession();
-  return String(session?.user?.email ?? "").trim().toLowerCase();
-}
-
-// The one question the page asks before it shows any admin control. The owner
-// is an admin without being on the list, which is decided in the database.
 async function rxIsSiteAdmin() {
-  const session = await rxWaitForSession();
-  if (!session) return false;
   try {
     const { data, error } = await supabaseClient.rpc("is_site_admin");
-    if (error) {
-      console.warn("No admin check on this project yet:", error.message);
-      return false;
-    }
-    return data === true;
-  } catch (error) {
-    console.warn("No admin check on this project yet:", error.message);
-    return false;
-  }
+    return !error && data === true;
+  } catch { return false; }
 }
 
 function topicFromRow(row) {
@@ -58,15 +25,13 @@ function topicFromRow(row) {
   };
 }
 
-function topicToRow(topic, semester, email) {
+function topicToRow(topic, semester) {
   return {
     id: topic.id,
     semester,
     kind: topic.kind === "clinical" ? "clinical" : "lecture",
     subject_id: topic.subjectId || null,
-    // The completion tick is keyed on the lecture id, so a topic always carries
-    // one: its own id when the admin leaves the field empty.
-    lecture_id: topic.lectureId || topic.id || null,
+    lecture_id: topic.lectureId === topic.id ? null : topic.lectureId || null,
     title: String(topic.title ?? "").trim(),
     note: topic.note || null,
     sheet_url: topic.sheetUrl || null,
@@ -75,8 +40,7 @@ function topicToRow(topic, semester, email) {
     telegram_url: topic.telegramUrl || null,
     position: Number.isFinite(topic.position) ? topic.position : 0,
     hidden: false,
-    updated_at: new Date().toISOString(),
-    updated_by: email || null
+    updated_at: new Date().toISOString()
   };
 }
 
@@ -91,7 +55,7 @@ function newsItemFromRow(row) {
   };
 }
 
-function newsItemToRow(item, semester, email) {
+function newsItemToRow(item, semester) {
   return {
     id: item.id,
     semester,
@@ -101,76 +65,47 @@ function newsItemToRow(item, semester, email) {
     link_label: item.linkLabel || null,
     position: Number.isFinite(item.position) ? item.position : 0,
     hidden: false,
-    updated_at: new Date().toISOString(),
-    updated_by: email || null
+    updated_at: new Date().toISOString()
   };
 }
 
-// The stored content for one semester, or null when there is no store yet.
-// rowCount counts hidden rows too, so "the admin deleted everything" is not
-// mistaken for "the tables have never been filled".
+// Read only published fields. The marker distinguishes a deliberately empty
+// feed from a semester whose initial import has never run.
 async function loadNewsFromStore(semester) {
-  if (!(await rxWaitForSession())) return null;
-
-  const [topics, items] = await Promise.all([
-    supabaseClient
-      .from("news_topics")
-      .select("*")
-      .eq("semester", semester)
-      .order("position", { ascending: true }),
-    supabaseClient
-      .from("news_items")
-      .select("*")
-      .eq("semester", semester)
-      .order("position", { ascending: true })
+  const [topics, items, imports] = await Promise.all([
+    supabaseClient.from("news_topics")
+      .select("id, kind, subject_id, lecture_id, title, note, sheet_url, sheet_label, audio_url, telegram_url, position")
+      .eq("semester", semester).eq("hidden", false).order("position").order("id"),
+    supabaseClient.from("news_items")
+      .select("id, title, body, link_url, link_label, position")
+      .eq("semester", semester).eq("hidden", false).order("position").order("id"),
+    supabaseClient.from("news_imports").select("semester").eq("semester", semester)
   ]);
-
-  const failure = topics.error ?? items.error;
-  if (failure) {
-    console.warn("News content stays on the static file:", failure.message);
-    return null;
-  }
-
-  const topicRows = topics.data ?? [];
-  const itemRows = items.data ?? [];
+  const missing = error => ["42P01", "PGRST205"].includes(error?.code);
+  if (missing(topics.error) && missing(items.error)) return null;
+  const error = topics.error || items.error || (!missing(imports.error) && imports.error);
+  if (error) throw new Error("News could not be refreshed. Please try again.");
   return {
-    rowCount: topicRows.length + itemRows.length,
-    topics: topicRows.filter((row) => !row.hidden).map(topicFromRow),
-    items: itemRows.filter((row) => !row.hidden).map(newsItemFromRow)
+    imported: Boolean(imports.data?.length),
+    legacy: missing(imports.error),
+    topics: topics.data.map(topicFromRow),
+    items: items.data.map(newsItemFromRow)
   };
 }
 
-// The one-time copy of what the static file holds. Ignoring duplicates keeps a
-// second load, or a second admin loading at the same moment, from writing over
-// an edit that already landed.
 async function seedNewsStore(data, semester) {
-  const email = await rxAccountEmail();
-  const topicRows = (data.topics ?? []).map((topic, index) =>
-    topicToRow({ ...topic, position: index }, semester, email)
-  );
-  const itemRows = (data.items ?? []).map((item, index) =>
-    newsItemToRow({ ...item, position: index }, semester, email)
-  );
-
-  if (topicRows.length > 0) {
-    const { error } = await supabaseClient
-      .from("news_topics")
-      .upsert(topicRows, { onConflict: "id", ignoreDuplicates: true });
-    if (error) throw new Error(error.message);
-  }
-  if (itemRows.length > 0) {
-    const { error } = await supabaseClient
-      .from("news_items")
-      .upsert(itemRows, { onConflict: "id", ignoreDuplicates: true });
-    if (error) throw new Error(error.message);
-  }
+  const { error } = await supabaseClient.rpc("seed_news", {
+    p_semester: semester,
+    p_topics: data.topics.map((topic, position) => topicToRow({ ...topic, position }, semester)),
+    p_items: data.items.map((item, position) => newsItemToRow({ ...item, position }, semester))
+  });
+  if (error) throw new Error("News import failed. Check the database setup and retry.");
 }
 
 async function saveNewsTopic(topic, semester) {
-  const email = await rxAccountEmail();
   const { error } = await supabaseClient
     .from("news_topics")
-    .upsert(topicToRow(topic, semester, email), { onConflict: "id" });
+    .upsert(topicToRow(topic, semester), { onConflict: "id" });
   if (error) throw new Error(`The topic was not saved: ${error.message}`);
 }
 
@@ -185,10 +120,9 @@ async function hideNewsTopic(id) {
 }
 
 async function saveNewsItem(item, semester) {
-  const email = await rxAccountEmail();
   const { error } = await supabaseClient
     .from("news_items")
-    .upsert(newsItemToRow(item, semester, email), { onConflict: "id" });
+    .upsert(newsItemToRow(item, semester), { onConflict: "id" });
   if (error) throw new Error(`The news entry was not saved: ${error.message}`);
 }
 
@@ -216,7 +150,7 @@ async function addSiteAdmin(email) {
   }
   const { error } = await supabaseClient
     .from("site_admins")
-    .insert({ email: clean, added_by: await rxAccountEmail() });
+    .insert({ email: clean, added_by: rxAccountEmail() });
   if (error) {
     if (error.code === "23505") throw new Error("That email is already an admin.");
     throw new Error(`That email was not added: ${error.message}`);
@@ -226,7 +160,7 @@ async function addSiteAdmin(email) {
 
 async function removeSiteAdmin(email) {
   const clean = String(email ?? "").trim().toLowerCase();
-  if (clean === RX_OWNER_EMAIL) throw new Error("The owner cannot be removed.");
+  if (clean === rxAccountEmail()) throw new Error("The owner cannot be removed.");
   const { error } = await supabaseClient
     .from("site_admins")
     .delete()

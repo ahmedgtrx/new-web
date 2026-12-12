@@ -1,5 +1,4 @@
 if (new URLSearchParams(location.search).has("embed")) {
-  document.body.classList.add("embedded");
   document.addEventListener("keydown", event => {
     // "*" because a file:// page has the origin "null", which is not a valid target origin.
     // The parent checks that the message comes from this frame's window.
@@ -19,13 +18,12 @@ function setupLectureViews(semester, lectureId) {
   const readingPanel = document.getElementById("reading-panel");
   const mcqPanel = document.getElementById("mcq-panel");
 
-  let questionsRequested = false;
+  let request;
 
   async function displayQuestions() {
-    questionsRequested = true;
     const status = createTextElement("p", "Loading MCQs…");
     status.setAttribute("role", "status");
-    mcqPanel.append(status);
+    mcqPanel.replaceChildren(status);
 
     try {
       const bank = await loadPracticeQuestions(semester);
@@ -34,10 +32,11 @@ function setupLectureViews(semester, lectureId) {
         status.textContent = "No MCQs for this lecture yet.";
         return;
       }
-      const items = questions.map((question, index) => renderQuestion(question, index));
+      const items = questions.map((question, index) =>
+        question.showAsWritten ? renderWrittenQuestion(question, index) : renderQuestion(question, index));
       mcqPanel.replaceChildren(...items);
     } catch {
-      questionsRequested = false;
+      request = null;
       status.textContent = "MCQs could not be loaded.";
     }
   }
@@ -60,9 +59,19 @@ function setupLectureViews(semester, lectureId) {
   readingButton.addEventListener("click", () => showView(false));
   mcqButton.addEventListener("click", () => {
     showView(true);
-    if (!questionsRequested) displayQuestions();
+    request ??= displayQuestions();
   });
   viewSwitch.hidden = false;
+  return async questionId => {
+    mcqButton.click();
+    await request;
+    const target = [...mcqPanel.querySelectorAll("[data-question-id]")]
+      .find(card => card.dataset.questionId === questionId);
+    if (target) {
+      target.classList.add("lecture-block-highlight");
+      target.scrollIntoView({ block: "center" });
+    }
+  };
 }
 
 // Extracted text sometimes carries symbol-font character codes. A source PDF or
@@ -361,10 +370,6 @@ function createSourceNote(warnings, sourceTexts) {
 // Search results arrive as ?block=N&q=word+word. The block is highlighted by
 // the code below; these helpers mark the words inside it, so the reader sees
 // the sentence, not just a box.
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 function markWords(root, query) {
   if (!query.length) return;
   const pattern = new RegExp("(" + query.map(escapeRegExp).join("|") + ")", "gi");
@@ -386,24 +391,6 @@ function markWords(root, query) {
       }
     });
     node.replaceWith(fragment);
-  }
-}
-
-// An MCQ result opens the question itself: switch to the question view and
-// scroll to the question the index matched.
-async function revealQuestion(questionId) {
-  const button = document.getElementById("mcq-button");
-  if (!button || !questionId) return;
-  button.click();
-  const deadline = Date.now() + 8000;
-  while (Date.now() < deadline) {
-    const target = document.querySelector(`[data-question-id="${questionId}"]`);
-    if (target) {
-      target.classList.add("lecture-block-highlight");
-      target.scrollIntoView({ block: "center" });
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 120));
   }
 }
 
@@ -563,26 +550,25 @@ async function openLecture() {
   }
   const completion = document.getElementById("lecture-completion");
   if (!document.body.classList.contains("embedded")) {
-    const completed = readLectureCompletion();
-    const text = createTextElement("span", completed.has(lecture.id) ? "Completed" : "Mark as complete");
-    const checkbox = createLectureCompletion(lecture.id, lecture.title, completed, checked => {
-      text.textContent = checked ? "Completed" : "Mark as complete";
-    });
+    const progress = progressStore("lecture", semester);
+    const checkbox = createLectureCompletion(lecture.id, lecture.title, progress);
+    const text = createTextElement("span", "");
     completion.append(checkbox, text);
-    syncLectureCompletionFromAccount().then((fresh) => {
-      if (!fresh) return;
-      const done = fresh.has(lecture.id);
-      checkbox.checked = done;
-      text.textContent = done ? "Completed" : "Mark as complete";
-    });
+    const render = () => {
+      checkbox.checked = progress.ids.has(lecture.id);
+      text.textContent = checkbox.checked ? "Completed" : "Mark as complete";
+    };
+    render();
+    progress.subscribe(render);
+    void progress.refresh();
     completion.hidden = false;
   }
-  showLecture(lecture, semester);
-  setupLectureViews(semester, lecture.id);
+  void showLecture(lecture, semester);
+  const revealQuestion = setupLectureViews(semester, lecture.id);
   const mcqTarget = params.get("mcq");
   if (mcqTarget) void revealQuestion(mcqTarget);
 }
 
-openLecture().catch(() => {
+whenSignedIn(openLecture).catch(() => {
   lectureStatus.textContent = "Lecture catalog could not be loaded.";
 });

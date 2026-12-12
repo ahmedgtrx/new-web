@@ -5,89 +5,17 @@
 //   node scripts/build-search-index.mjs 402      one semester
 //
 // Output: content/<semester>/search-index.js, read by js/search.js.
-// Nothing on the site is searched at runtime: the browser only ever reads
-// this file, which is a word -> lecture list, not the text itself.
+// The browser ranks these entries and fetches snippets for the best matches.
 
+import { fileURLToPath } from "node:url";
+import utils from "../js/content-utils.js";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const { resolvePlacements, searchWords, searchText, blockText, questionKey } = utils;
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CONTENT = path.join(ROOT, "content");
-
-const STOP = new Set([
-  "the", "of", "and", "for", "with", "are", "was", "were", "has", "have",
-  "not", "but", "which", "can", "may", "been", "their", "there", "these",
-  "those", "you", "your", "our", "they", "them", "than", "then", "also",
-  "more", "most", "such", "when", "where", "how", "who", "what", "all",
-  "any", "each", "other", "into", "over", "under", "between", "during",
-  "within", "after", "before", "above", "below", "out", "up", "down",
-  "only", "same", "some", "very", "its", "this", "that", "from", "will",
-  "would", "should", "could", "does", "did", "one", "two", "use", "used",
-  "using", "might", "must", "per", "via", "etc",
-]);
-
-// Lines the extraction left behind. They are navigation, not content, and
-// they would otherwise win searches: there are 3,708 slide markers alone,
-// all of them in 402.
-const SKIP = [
-  /^Slide \d+ · Original PowerPoint$/i,
-  /^No extractable slide text/i,
-  /^Contains \d+ visual element/i,
-  /^Page \d+$/i,
-  /^Original extraction/i,
-];
-
-const WORDS = /[a-z0-9\u0600-\u06ff\u0370-\u03ff]{3,}/g;
-
-// Must match questionKey() in js/practice.js: a search result for a question
-// carries this key, and the page finds the card that has it.
-function questionKey(question) {
-  if (question.id) return question.id;
-  const text = String(question.question ?? "");
-  let hash = 0x811c9dc5;
-  for (let index = 0; index < text.length; index += 1) {
-    hash ^= text.charCodeAt(index);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return `q${hash.toString(16).padStart(8, "0")}`;
-}
-
-function words(text) {
-  const out = [];
-  const lower = text.toLowerCase();
-  WORDS.lastIndex = 0;
-  let match;
-  while ((match = WORDS.exec(lower))) {
-    const word = match[0];
-    if (!STOP.has(word)) out.push(word);
-  }
-  return out;
-}
-
-// A block's own text, without the fields that are not prose.
-function blockText(block) {
-  const parts = [];
-  for (const key of ["text", "summary", "title", "caption"]) {
-    if (typeof block[key] === "string") parts.push(block[key]);
-  }
-  if (Array.isArray(block.items)) {
-    for (const item of block.items) if (typeof item === "string") parts.push(item);
-  }
-  if (Array.isArray(block.nested)) {
-    for (const group of block.nested) {
-      if (Array.isArray(group)) parts.push(...group.filter((x) => typeof x === "string"));
-    }
-  }
-  return parts.join(" ");
-}
-
-function indexable(block) {
-  if (block.type === "details") return false; // the raw extraction dump, a duplicate of the page
-  const text = blockText(block).trim();
-  if (!text) return false;
-  return !SKIP.some((pattern) => pattern.test(text));
-}
 
 function readScript(file, key) {
   const source = fs.readFileSync(file, "utf8");
@@ -129,13 +57,6 @@ function learnGlyphs(texts, vocabulary) {
   return map;
 }
 
-function repair(text, map) {
-  if (!map.size) return text;
-  let out = "";
-  for (const ch of text) out += map.get(ch) ?? ch;
-  return out;
-}
-
 function listSemesters() {
   return fs.readdirSync(CONTENT).filter((name) => /^\d{3}$/.test(name)).sort();
 }
@@ -161,8 +82,7 @@ function buildSemester(semester, vocabulary) {
 
     const counts = new Map();
     for (const block of data.blocks) {
-      if (!indexable(block)) continue;
-      for (const word of words(repair(blockText(block), glyphs))) {
+      for (const word of searchWords(searchText(block, glyphs))) {
         counts.set(word, (counts.get(word) ?? 0) + 1);
       }
     }
@@ -187,15 +107,22 @@ function buildSemester(semester, vocabulary) {
 
   // MCQs: the question, its options and its explanation are searchable, and a
   // result opens the lecture's question list at that question.
-  const mcqs = { ids: [], texts: [], topics: [], lectures: [], terms: [], postings: [] };
+  const mcqs = { ids: [], texts: [], topics: [], lectures: [], modules: [], written: [], terms: [], postings: [] };
   const mcqFile = path.join(folder, "mcqs.js");
   if (fs.existsSync(mcqFile)) {
     const bank = readScript(mcqFile, "practiceQuestions");
     const legacy = readScript(mcqFile, "lectureMcqs");
     const questions = Array.isArray(bank)
-      ? bank
+      ? resolvePlacements(bank)
       : Object.entries(legacy ?? {}).flatMap(([lectureId, list]) =>
           list.map((question) => ({ ...question, lectureIds: [lectureId] })));
+    const panels = readScript(mcqFile, "practiceExamPanels") ?? {};
+    for (const panel of Object.values(panels)) {
+      if (panel.separateQuestionFile) {
+        const file = path.join(ROOT, panel.separateQuestionFile);
+        questions.push(...readScript(file, "separateExamQuestions"));
+      }
+    }
     const lectureIndex = new Map(lectures.map((lecture, index) => [lecture.id, index]));
     const byTerm = new Map();
 
@@ -204,10 +131,12 @@ function buildSemester(semester, vocabulary) {
         .filter((part) => typeof part === "string")
         .join(" ");
       const counts = new Map();
-      for (const word of words(text)) counts.set(word, (counts.get(word) ?? 0) + 1);
+      for (const word of searchWords(text)) counts.set(word, (counts.get(word) ?? 0) + 1);
       if (!counts.size) continue;
       const at = mcqs.ids.length;
       mcqs.ids.push(questionKey(question));
+      mcqs.modules.push(question.moduleId ?? "");
+      mcqs.written.push(Boolean(question.showAsWritten));
       mcqs.texts.push(String(question.question ?? "").slice(0, 220));
       mcqs.topics.push(String(question.topic ?? "").slice(0, 80));
       mcqs.lectures.push(lectureIndex.get((question.lectureIds ?? [])[0]) ?? -1);
@@ -223,7 +152,6 @@ function buildSemester(semester, vocabulary) {
   const terms = [...postings.keys()].sort();
   return {
     semester,
-    built: new Date().toISOString().slice(0, 10),
     lectures,
     terms,
     postings: terms.map((term) => postings.get(term)),
@@ -242,7 +170,7 @@ function corpusVocabulary(semesters) {
       for (const block of data?.blocks ?? []) {
         const text = blockText(block);
         if (/[\ue000-\uf8ff]/.test(text)) continue;
-        for (const word of words(text)) vocabulary.add(word);
+        for (const word of searchWords(text)) vocabulary.add(word);
       }
     }
   }
@@ -250,7 +178,7 @@ function corpusVocabulary(semesters) {
 }
 
 const wanted = process.argv[2] ? [process.argv[2]] : listSemesters();
-const vocabulary = corpusVocabulary(wanted);
+const vocabulary = corpusVocabulary(listSemesters());
 let rawTotal = 0;
 let gzipTotal = 0;
 
@@ -274,3 +202,17 @@ for (const semester of wanted) {
 console.log(
   `total ${(rawTotal / 1024 / 1024).toFixed(2)} MB raw, ${(gzipTotal / 1024 / 1024).toFixed(2)} MB gzip`
 );
+
+// Library can offer exam practice without downloading a question bank.
+const examModules = {};
+for (const semester of listSemesters()) {
+  const file = path.join(CONTENT, semester, "mcqs.js");
+  if (!fs.existsSync(file)) continue;
+  const modules = new Set(Object.keys(readScript(file, "practiceExamPanels") ?? {}));
+  for (const q of readScript(file, "practiceQuestions") ?? []) {
+    if (q.moduleId && (q.examStages?.length || q.showAsWritten || q.showInExamPractice)) modules.add(q.moduleId);
+  }
+  examModules[semester] = [...modules].sort();
+}
+fs.writeFileSync(path.join(CONTENT, "exam-modules.js"),
+  "window.examModules = " + JSON.stringify(examModules, null, 2) + ";\n");

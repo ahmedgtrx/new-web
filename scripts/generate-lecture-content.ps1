@@ -1,10 +1,14 @@
 param(
     [ValidatePattern('^\d{3}$')]
     [string]$Semester = '402',
-    [string]$SourceFolder = "E:\website\app2\app\content\study-library\$Semester\lectures"
+    [string]$SourceFolder
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not $SourceFolder) {
+    if (-not $env:RXFLOW_STUDY_LIBRARY) { throw 'Pass -SourceFolder or set RXFLOW_STUDY_LIBRARY.' }
+    $SourceFolder = Join-Path $env:RXFLOW_STUDY_LIBRARY "$Semester/lectures"
+}
 $projectFolder = Split-Path -Parent $PSScriptRoot
 $semesterFolder = Join-Path $projectFolder "content/$Semester"
 $outputFolder = Join-Path $semesterFolder 'lectures'

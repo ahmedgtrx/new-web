@@ -3068,10 +3068,6 @@ window.practiceQuestions = [
         "text": "Spironolactone."
       },
       {
-        "id": "B",
-        "text": "Spironolactone."
-      },
-      {
         "id": "C",
         "text": "Furosemide."
       },
@@ -7693,10 +7689,6 @@ window.practiceQuestions = [
       {
         "id": "C",
         "text": "Dry nose and mouth"
-      },
-      {
-        "id": "D",
-        "text": "Constipation"
       }
     ],
     "correctOptionId": "B",
@@ -13567,10 +13559,6 @@ window.practiceQuestions = [
       {
         "id": "C",
         "text": "Fentanyl"
-      },
-      {
-        "id": "D",
-        "text": "Morphine"
       }
     ],
     "correctOptionId": "C",

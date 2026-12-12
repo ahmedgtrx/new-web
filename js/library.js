@@ -1,7 +1,6 @@
-(() => {
+whenSignedIn(async () => {
   const params = new URLSearchParams(location.search);
   const semester = getSelectedSemester();
-  const semesterSelect = document.getElementById("library-semester");
   const status = document.getElementById("library-status");
   const moduleList = document.getElementById("library-modules");
   const semesterProgress = document.getElementById("library-progress");
@@ -9,29 +8,10 @@
   const progressBar = document.getElementById("library-progress-bar");
   const progressPercent = document.getElementById("library-percent");
   const quiz = document.getElementById("module-quiz");
-  const completed = readLectureCompletion();
-  try {
-    Promise.resolve(syncLectureCompletionFromAccount())
-      .then((fresh) => {
-        if (!fresh) return;
-        for (const id of fresh) completed.add(id);
-        for (const checkbox of moduleList.querySelectorAll("input[data-lecture-id]")) {
-          checkbox.checked = completed.has(checkbox.dataset.lectureId);
-        }
-        updateProgress();
-      })
-      .catch(() => {});
-  } catch {
-    // Account sync is optional; the library still renders from local completion.
-  }
+  const progress = progressStore("lecture", semester);
+  const completed = progress.ids;
   const progressUpdates = [];
   let practiceRequest;
-
-  populateSemesterSelect(semesterSelect, semester);
-  semesterSelect.addEventListener("change", async () => {
-    if (typeof setSemester === "function") await setSemester(semesterSelect.value);
-    location.href = `library.html?semester=${semesterSelect.value}`;
-  });
 
   function groupLectures(lectures, getGroup) {
     const groups = new Map();
@@ -96,7 +76,7 @@
       const item = document.createElement("li");
       const link = createTextElement("a", lecture.title);
       link.href = `lecture.html?id=${encodeURIComponent(lecture.id)}&semester=${encodeURIComponent(semester)}`;
-      item.append(createLectureCompletion(lecture.id, lecture.title, completed, updateProgress), link);
+      item.append(createLectureCompletion(lecture.id, lecture.title, progress), link);
       list.append(item);
     }
     return list;
@@ -256,9 +236,12 @@
         history.replaceState(null, "", `?${new URLSearchParams({ semester, module: module.id, view })}`);
       });
     }
-    row.details.addEventListener("toggle", () => {
-      if (row.details.open) loadPractice();
-    });
+    if (module.lectures.some(lecture => lecture.module) && window.examModules?.[semester]?.includes(module.id)) {
+      const examLink = createTextElement("a", "Exam practice");
+      examLink.className = "segment-button";
+      examLink.href = "exam-practice.html?" + new URLSearchParams({ semester, module: module.id });
+      switcher.append(examLink);
+    }
 
     const requested = params.get("module") === module.id;
     row.details.open = requested || lectureIds.has(returnLecture?.id);
@@ -276,10 +259,7 @@
 
     const subjectById = new Map((catalog.subjects ?? []).map(subject => [subject.id, subject]));
     const getSubject = lecture => subjectById.get(lecture.subjectId) ?? lecture.subject;
-    const groups = groupLectures(lectures, lecture => lecture.module ?? {
-      ...getSubject(lecture),
-      subjectFallback: true
-    });
+    const groups = groupLectures(lectures, lecture => lecture.module ?? getSubject(lecture));
     const returnId = params.get("from");
     const returnLecture = lectures.find(lecture => lecture.id === (catalog.aliases?.[returnId] ?? returnId));
 
@@ -304,13 +284,11 @@
     if (!history.state?.moduleQuiz && !quiz.hidden) quiz.querySelector("button").click();
   });
 
-  window.addEventListener("pageshow", event => {
-    if (!event.persisted) return;
-    completed.clear();
-    for (const id of readLectureCompletion()) completed.add(id);
+  progress.subscribe(() => {
     for (const checkbox of moduleList.querySelectorAll("input[data-lecture-id]")) {
       checkbox.checked = completed.has(checkbox.dataset.lectureId);
     }
     updateProgress();
   });
-})();
+  await progress.refresh();
+});

@@ -14852,22 +14852,6 @@ window.practiceQuestions = [
       {
         "id": "D",
         "text": "area of pressure-volume curve."
-      },
-      {
-        "id": "E",
-        "text": "area of pressure-volume curve"
-      },
-      {
-        "id": "F",
-        "text": "ESV."
-      },
-      {
-        "id": "G",
-        "text": "ESV"
-      },
-      {
-        "id": "H",
-        "text": "slope of end systolic pressure-volume curve."
       }
     ],
     "correctOptionId": "C",
@@ -15567,42 +15551,6 @@ window.practiceQuestions = [
       {
         "id": "C",
         "text": "decrease."
-      },
-      {
-        "id": "D",
-        "text": "increase"
-      },
-      {
-        "id": "E",
-        "text": "increase"
-      },
-      {
-        "id": "F",
-        "text": "decrease."
-      },
-      {
-        "id": "G",
-        "text": "increase"
-      },
-      {
-        "id": "H",
-        "text": "increase"
-      },
-      {
-        "id": "I",
-        "text": "increase."
-      },
-      {
-        "id": "J",
-        "text": "increase"
-      },
-      {
-        "id": "K",
-        "text": "increase"
-      },
-      {
-        "id": "L",
-        "text": "not change."
       }
     ],
     "correctOptionId": "C",
@@ -15987,24 +15935,12 @@ window.practiceQuestions = [
         "text": "isometric relaxation"
       },
       {
-        "id": "C",
-        "text": "isometric relaxation"
-      },
-      {
-        "id": "D",
-        "text": "isometric contraction"
-      },
-      {
         "id": "E",
         "text": "rapid ejection"
       },
       {
         "id": "F",
         "text": "rapid filling"
-      },
-      {
-        "id": "G",
-        "text": "rapid ejection"
       },
       {
         "id": "H",
@@ -18597,16 +18533,12 @@ window.practiceQuestions = [
     "question": "external intercostal muscles attachment with",
     "options": [
       {
-        "id": "A",
+        "id": "C",
         "text": "posterior intercostal membrane"
       },
       {
         "id": "B",
         "text": "middle intercostal membrane"
-      },
-      {
-        "id": "C",
-        "text": "posterior intercostal membrane"
       },
       {
         "id": "D",
@@ -46227,26 +46159,6 @@ window.practiceQuestions = [
       "text": "Past Exams 👑",
       "label": "Past exam"
     },
-    "question": "A 39-year man from Sharkia presented with fever and lymphadenitis. Mild lymphedema was noted in his left leg and hydrocoele. His clinical condition, with geographical area of origin, created a suspicion of a parasitic infection. Which stage of disease is corresponding to this condition?",
-    "options": [
-      {
-        "id": "A",
-        "text": "Acute condition"
-      },
-      {
-        "id": "B",
-        "text": "Carrier state"
-      },
-      {
-        "id": "C",
-        "text": "Chronic condition"
-      },
-      {
-        "id": "D",
-        "text": "Occult state"
-      }
-    ],
-    "correctOptionId": "A",
     "explanation": "Answer taken from the marked answer in the source file: Acute condition",
     "sources": [
       {
@@ -46255,6 +46167,13 @@ window.practiceQuestions = [
         "question": "1",
         "driveId": "15ybrV0fncGGkkvuHg6aS-4oLC1TROs3O"
       }
+    ],
+    "sameQuestionAs": "must201_res_res201_micro04t_016",
+    "optionOrder": [
+      "A",
+      "D",
+      "C",
+      "B"
     ]
   },
   {
@@ -46268,26 +46187,6 @@ window.practiceQuestions = [
       "text": "Past Exams 👑",
       "label": "Past exam"
     },
-    "question": "What is the most reliable test to choose for starting diagnosis of acute bancroftian filariasis?",
-    "options": [
-      {
-        "id": "A",
-        "text": "Wet drop examination"
-      },
-      {
-        "id": "B",
-        "text": "Blood film examination"
-      },
-      {
-        "id": "C",
-        "text": "Nucleopore filteration of blood"
-      },
-      {
-        "id": "D",
-        "text": "Immunochromatographic test"
-      }
-    ],
-    "correctOptionId": "D",
     "explanation": "Answer taken from the marked answer in the source file: Immunochromatographic test",
     "sources": [
       {
@@ -46296,6 +46195,13 @@ window.practiceQuestions = [
         "question": "2",
         "driveId": "15ybrV0fncGGkkvuHg6aS-4oLC1TROs3O"
       }
+    ],
+    "sameQuestionAs": "must201_res_res201_micro04t_009",
+    "optionOrder": [
+      "B",
+      "C",
+      "A",
+      "D"
     ]
   },
   {
@@ -46801,26 +46707,6 @@ window.practiceQuestions = [
       "text": "Past Exams 👑",
       "label": "Past exam"
     },
-    "question": "A man from Central Africa presented with remittent fever and enlarged posterior cervical lymph nodes. There was hepatosplenomegaly. Later on he passed into mental confusion and apathy. There was a history of insect bites. What is the diagnostic stage by direct smear of lymph node aspirate?",
-    "options": [
-      {
-        "id": "A",
-        "text": "Amastigote"
-      },
-      {
-        "id": "B",
-        "text": "Trypomastigote"
-      },
-      {
-        "id": "C",
-        "text": "Epimastigote"
-      },
-      {
-        "id": "D",
-        "text": "Promastigote"
-      }
-    ],
-    "correctOptionId": "B",
     "explanation": "Answer taken from the marked answer in the source file: Trypomastigote",
     "sources": [
       {
@@ -46829,6 +46715,13 @@ window.practiceQuestions = [
         "question": "15",
         "driveId": "15ybrV0fncGGkkvuHg6aS-4oLC1TROs3O"
       }
+    ],
+    "sameQuestionAs": "must201_res_res201_micro04t_007",
+    "optionOrder": [
+      "C",
+      "B",
+      "A",
+      "D"
     ]
   },
   {
@@ -46842,26 +46735,6 @@ window.practiceQuestions = [
       "text": "Past Exams 👑",
       "label": "Past exam"
     },
-    "question": "A man from Central Africa presented with remittent fever and enlarged posterior cervical lymph nodes. There was hepatosplenomegaly. Later on he passed into mental confusion and apathy. There was a history of insect bites. What is the diagnostic stage by culture of patient's blood?",
-    "options": [
-      {
-        "id": "A",
-        "text": "Amastigote"
-      },
-      {
-        "id": "B",
-        "text": "Trypomastigote"
-      },
-      {
-        "id": "C",
-        "text": "Promastigote"
-      },
-      {
-        "id": "D",
-        "text": "Epimastigote"
-      }
-    ],
-    "correctOptionId": "D",
     "explanation": "Answer taken from the marked answer in the source file: Epimastigote",
     "sources": [
       {
@@ -46870,6 +46743,13 @@ window.practiceQuestions = [
         "question": "16",
         "driveId": "15ybrV0fncGGkkvuHg6aS-4oLC1TROs3O"
       }
+    ],
+    "sameQuestionAs": "must201_res_res201_micro04t_015",
+    "optionOrder": [
+      "B",
+      "C",
+      "A",
+      "D"
     ]
   },
   {
@@ -46883,26 +46763,6 @@ window.practiceQuestions = [
       "text": "Past Exams 👑",
       "label": "Past exam"
     },
-    "question": "What is the drug of choice for treatment of stage I of gambiense African sleeping sickness?",
-    "options": [
-      {
-        "id": "A",
-        "text": "Melarsoprol"
-      },
-      {
-        "id": "B",
-        "text": "Suramine"
-      },
-      {
-        "id": "C",
-        "text": "Pentamidine"
-      },
-      {
-        "id": "D",
-        "text": "Metrifonate"
-      }
-    ],
-    "correctOptionId": "C",
     "explanation": "Answer taken from the marked answer in the source file: Pentamidine",
     "sources": [
       {
@@ -46911,6 +46771,13 @@ window.practiceQuestions = [
         "question": "17",
         "driveId": "15ybrV0fncGGkkvuHg6aS-4oLC1TROs3O"
       }
+    ],
+    "sameQuestionAs": "must201_res_res201_micro04t_008",
+    "optionOrder": [
+      "D",
+      "B",
+      "C",
+      "A"
     ]
   },
   {
@@ -46924,26 +46791,6 @@ window.practiceQuestions = [
       "text": "Past Exams 👑",
       "label": "Past exam"
     },
-    "question": "A middle aged Brazilian was admitted with a cardiac problem. He experienced high fever and unilateral oedema of the right eye. There was enlarged lymph nodes and a history of insect bites. What is the most probable parasitic diagnosis?",
-    "options": [
-      {
-        "id": "A",
-        "text": "Sleeping sickness"
-      },
-      {
-        "id": "B",
-        "text": "Lymphatic filariasis"
-      },
-      {
-        "id": "C",
-        "text": "Chagas' disease"
-      },
-      {
-        "id": "D",
-        "text": "Kala-azar"
-      }
-    ],
-    "correctOptionId": "C",
     "explanation": "Answer taken from the marked answer in the source file: Chagas' disease",
     "sources": [
       {
@@ -46952,6 +46799,13 @@ window.practiceQuestions = [
         "question": "18",
         "driveId": "15ybrV0fncGGkkvuHg6aS-4oLC1TROs3O"
       }
+    ],
+    "sameQuestionAs": "must201_res_res201_micro04t_012",
+    "optionOrder": [
+      "D",
+      "A",
+      "C",
+      "B"
     ]
   },
   {
@@ -47584,26 +47438,6 @@ window.practiceQuestions = [
     "topic": "Microbiology - Parasitology",
     "showInExamPractice": true,
     "priority": "normal",
-    "question": "A 15-year-old farmer manifested by itching in his legs, erythema and rash. He gave history of swimming in the canal before his complaint. MOH recommended the use of molluscicides as a method of control of infection. What is the stage of the parasite causing this condition?",
-    "options": [
-      {
-        "id": "A",
-        "text": "Metcercaria"
-      },
-      {
-        "id": "B",
-        "text": "Miracidium"
-      },
-      {
-        "id": "C",
-        "text": "Cercaria"
-      },
-      {
-        "id": "D",
-        "text": "Sporocyst"
-      }
-    ],
-    "correctOptionId": "C",
     "explanation": "Answer taken from the marked answer in the source file: Cercaria",
     "sources": [
       {
@@ -47612,6 +47446,13 @@ window.practiceQuestions = [
         "question": "1",
         "driveId": "1kQRpHQRvM9Yd3Crg7OPTms3v1hYlw1AG"
       }
+    ],
+    "sameQuestionAs": "must201_res_res201_micro04t_017",
+    "optionOrder": [
+      "B",
+      "A",
+      "D",
+      "C"
     ]
   },
   {
@@ -47621,26 +47462,6 @@ window.practiceQuestions = [
     "topic": "Microbiology - Parasitology",
     "showInExamPractice": true,
     "priority": "normal",
-    "question": "A 15-year-old son of a farmer presented to the outpatient clinic complaining of painful frequent micturition which ended by few drops of blood. He added that he is interested in swimming in the water canal outside the village. Urine examination revealed turbidity and high red blood count. Blood picture revealed anaemia and eosinophilia. What is the gold standard lab test?",
-    "options": [
-      {
-        "id": "A",
-        "text": "Antigen detection in urine"
-      },
-      {
-        "id": "B",
-        "text": "Urine test for ova"
-      },
-      {
-        "id": "C",
-        "text": "Complete blood count"
-      },
-      {
-        "id": "D",
-        "text": "Specific antibody detection"
-      }
-    ],
-    "correctOptionId": "B",
     "explanation": "Answer taken from the marked answer in the source file: Urine test for ova",
     "sources": [
       {
@@ -47649,6 +47470,13 @@ window.practiceQuestions = [
         "question": "5",
         "driveId": "1kQRpHQRvM9Yd3Crg7OPTms3v1hYlw1AG"
       }
+    ],
+    "sameQuestionAs": "must201_res_res201_micro04t_014",
+    "optionOrder": [
+      "C",
+      "B",
+      "A",
+      "D"
     ]
   },
   {
@@ -47658,26 +47486,6 @@ window.practiceQuestions = [
     "topic": "Microbiology - Parasitology",
     "showInExamPractice": true,
     "priority": "normal",
-    "question": "A 24-year-old farmer visited PHC because of frequent attacks of dysentery and easy fatigue. Instant stool examination confirmed the presence of helminthic infection. Abdominal examination revealed hepatomegaly. He received a single dose of antiparasitic drug. He gave a history of contact to canal water. What was the antiparasitic prescribed?",
-    "options": [
-      {
-        "id": "A",
-        "text": "Oxaminiquine"
-      },
-      {
-        "id": "B",
-        "text": "Mirazid"
-      },
-      {
-        "id": "C",
-        "text": "Praziquantel"
-      },
-      {
-        "id": "D",
-        "text": "Metrifonate"
-      }
-    ],
-    "correctOptionId": "C",
     "explanation": "Answer taken from the marked answer in the source file: Praziquantel",
     "sources": [
       {
@@ -47686,6 +47494,13 @@ window.practiceQuestions = [
         "question": "7",
         "driveId": "1kQRpHQRvM9Yd3Crg7OPTms3v1hYlw1AG"
       }
+    ],
+    "sameQuestionAs": "must201_res_res201_micro04t_011",
+    "optionOrder": [
+      "D",
+      "B",
+      "A",
+      "C"
     ]
   },
   {
@@ -47695,26 +47510,6 @@ window.practiceQuestions = [
     "topic": "Microbiology - Parasitology",
     "showInExamPractice": true,
     "priority": "normal",
-    "question": "A 24-year-old farmer visited PHC because of frequent attacks of tenesmus, dysentery, pallor and easy fatigue. Instant stool examination confirmed the presence of a diagnostic stage of helminthic infection. He gave a history of frequent use of canal water during his work. What is the most probable cause of easy fatigue?",
-    "options": [
-      {
-        "id": "A",
-        "text": "Hepatomegaly"
-      },
-      {
-        "id": "B",
-        "text": "Haemorrhage"
-      },
-      {
-        "id": "C",
-        "text": "Pneumonia"
-      },
-      {
-        "id": "D",
-        "text": "Tenesmus"
-      }
-    ],
-    "correctOptionId": "B",
     "explanation": "Answer taken from the marked answer in the source file: Haemorrhage",
     "sources": [
       {
@@ -47723,6 +47518,13 @@ window.practiceQuestions = [
         "question": "9",
         "driveId": "1kQRpHQRvM9Yd3Crg7OPTms3v1hYlw1AG"
       }
+    ],
+    "sameQuestionAs": "must201_res_res201_micro04t_018",
+    "optionOrder": [
+      "D",
+      "A",
+      "B",
+      "C"
     ]
   },
   {
@@ -47732,26 +47534,6 @@ window.practiceQuestions = [
     "topic": "Microbiology - Parasitology",
     "showInExamPractice": true,
     "priority": "normal",
-    "question": "In Bancroftian filariasis; the amicrofilaraemic individual is:",
-    "options": [
-      {
-        "id": "A",
-        "text": "Asymptomatic carrier"
-      },
-      {
-        "id": "B",
-        "text": "Patient in acute stage"
-      },
-      {
-        "id": "C",
-        "text": "Patient in chronic stage"
-      },
-      {
-        "id": "D",
-        "text": "Patient at any stage of the disease"
-      }
-    ],
-    "correctOptionId": "C",
     "explanation": "Answer taken from the marked answer in the source file: Patient in chronic stage",
     "sources": [
       {
@@ -47760,6 +47542,13 @@ window.practiceQuestions = [
         "question": "11",
         "driveId": "1kQRpHQRvM9Yd3Crg7OPTms3v1hYlw1AG"
       }
+    ],
+    "sameQuestionAs": "must201_res_res201_micro04t_010",
+    "optionOrder": [
+      "B",
+      "A",
+      "D",
+      "C"
     ]
   },
   {

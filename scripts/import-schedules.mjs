@@ -5,7 +5,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const scriptFolder = path.dirname(fileURLToPath(import.meta.url));
 const projectFolder = path.dirname(scriptFolder);
-const sourceFolder = process.argv[2] ?? "E:\\website\\app2\\app\\src\\data\\schedules";
+const sourceFolder = process.argv[2] ?? process.env.RXFLOW_SCHEDULES;
+if (!sourceFolder) throw new Error("Pass a schedules directory or set RXFLOW_SCHEDULES.");
 
 const sourceConfigs = [
   { semester: "101", lectures: "SECTION_101_LECTURE_SESSIONS", practicals: "SECTION_101_PRACTICAL_SESSIONS", metadata: "SECTION_101_METADATA" },

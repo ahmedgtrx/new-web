@@ -6,12 +6,7 @@
 // supabase/news-admin.sql decide who may write, and they check the account's
 // email in the database, not in the browser.
 
-// Resolved once, before the page draws its lists, so a visitor never watches
-// admin controls appear. False when the store is not installed yet.
-window.rxNewsAdminReady = rxIsSiteAdmin();
-
 let adminWired = false;
-let adminIsOwner = false;
 let adminStatus = null;
 let topicForm = null;
 let itemForm = null;
@@ -145,7 +140,7 @@ function openTopicForm(topic) {
   topicForm.elements.title.value = topic?.title ?? "";
   topicForm.elements.kind.value = topic?.kind === "clinical" ? "clinical" : "lecture";
   fillSubjectSelect(topicForm.elements.subjectId, topic?.subjectId);
-  topicForm.elements.lectureId.value = topic?.lectureId ?? "";
+  topicForm.elements.lectureId.value = topic?.lectureId === topic?.id ? "" : topic?.lectureId ?? "";
   topicForm.elements.note.value = topic?.note ?? "";
   topicForm.elements.sheetLabel.value = topic?.sheetLabel ?? "";
   topicForm.elements.sheetUrl.value = topic?.sheetUrl ?? "";
@@ -175,6 +170,15 @@ async function submitTopicForm(event) {
     return;
   }
   const semester = window.rxNews?.semester?.() ?? "";
+  if (!topicSubjects().some(subject => subject.id === form.elements.subjectId.value)) {
+    formSay(form, "Select a subject or General.", true);
+    return;
+  }
+  const lecture = form.elements.lectureId.value.trim();
+  if (lecture && !window.rxNews.hasLecture(lecture)) {
+    formSay(form, "Choose a lecture ID from this semester or leave it blank.", true);
+    return;
+  }
   const existingId = form.elements.id.value;
   const position = form.dataset.position === "" || form.dataset.position === undefined
     ? nextPosition(window.rxNews?.topics?.() ?? [])
@@ -213,6 +217,7 @@ async function submitTopicForm(event) {
 async function deleteTopic(topic) {
   if (!confirm(`Delete "${topic.title}" from the covered topics?`)) return;
   try {
+    await window.rxNews.ensureStored();
     await hideNewsTopic(topic.id);
     say("Topic deleted.");
     await window.rxNews?.reload?.();
@@ -334,6 +339,7 @@ async function submitItemForm(event) {
 async function deleteItem(entry) {
   if (!confirm(`Delete "${entry.title}" from the news list?`)) return;
   try {
+    await window.rxNews.ensureStored();
     await hideNewsItem(entry.id);
     say("News deleted.");
     await window.rxNews?.reload?.();
@@ -362,7 +368,7 @@ async function refreshAdmins(panel) {
     for (const row of admins) {
       const item = adminEl("li", "admin-row");
       item.append(adminEl("span", "admin-email", row.email));
-      if (row.email === RX_OWNER_EMAIL) {
+      if (row.email === rxAccountEmail()) {
         item.append(adminEl("span", "admin-owner-tag", "Owner"));
       } else {
         item.append(
@@ -410,6 +416,7 @@ function buildAdminsPanel() {
   const form = adminEl("form", "admin-add-form");
   const email = adminInput("email", "email", "name@gmail.com");
   email.required = true;
+  email.setAttribute("aria-label", "New admin email");
   const add = adminEl("button", "primary-button", "Add admin");
   add.type = "submit";
   const status = adminEl("p", "admin-form-status");
@@ -480,13 +487,11 @@ async function init() {
     itemsList.before(itemForm);
   }
 
-  adminIsOwner = (await rxAccountEmail()) === RX_OWNER_EMAIL;
-  if (adminIsOwner) buildAdminsPanel();
+  if (await rxOwnerReady) buildAdminsPanel();
 }
 
 window.rxNewsAdmin = {
   init,
-  seed: seedNewsStore,
   topicControls,
   itemControls
 };

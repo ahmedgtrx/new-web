@@ -8,7 +8,6 @@ const eventDetails = document.getElementById("schedule-event-details");
 const eventTitle = document.getElementById("schedule-event-title");
 const eventTime = document.getElementById("schedule-event-time");
 const eventLocation = document.getElementById("schedule-event-location");
-const semesterSelect = document.getElementById("schedule-semester");
 const calendarScroll = document.querySelector(".calendar-scroll");
 const examList = document.getElementById("exam-list");
 const scheduleTitle = document.getElementById("weekly-schedule");
@@ -37,10 +36,10 @@ function timeToMinutes(time) {
   return hours * 60 + minutes;
 }
 
-function formatTime(minutes) {
-  const hours24 = Math.floor(minutes / 60) % 24;
-  const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
-  return `${hours12} ${hours24 < 12 ? "AM" : "PM"}`;
+function formatTime(minutes, compact = false) {
+  const hours = Math.floor(minutes / 60) % 24;
+  const suffix = compact ? "" : ":" + String(minutes % 60).padStart(2, "0");
+  return (hours % 12 || 12) + suffix + (hours < 12 ? " AM" : " PM");
 }
 
 function formatRange(start, end) {
@@ -79,6 +78,7 @@ function createKindButton(kind, label) {
     selectedKind = kind;
     selectedGroup = getGroupsForKind(kind)[0] ?? "";
     displayControls();
+    scheduleControls.querySelector("[aria-pressed=true]").focus();
     displaySchedule();
   });
   return button;
@@ -89,6 +89,7 @@ function displayControls() {
 
   const kindControl = document.createElement("div");
   kindControl.className = "segmented-control";
+  kindControl.setAttribute("role", "group");
   kindControl.setAttribute("aria-label", "Schedule type");
   kindControl.append(
     createKindButton("lecture", "Lectures"),
@@ -226,57 +227,6 @@ function createEvent({ entry, start, end, lane }, calendarStart, laneCount) {
   return event;
 }
 
-let examDataRequest;
-
-function loadExamData() {
-  if (Array.isArray(window.examScheduleData)) return Promise.resolve();
-  examDataRequest ??= loadScript("content/exams.js").catch(error => {
-    examDataRequest = undefined;
-    throw error;
-  });
-  return examDataRequest;
-}
-
-function parseExamDate(value) {
-  const match = String(value ?? "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match) return null;
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function formatExamTime(value) {
-  const match = String(value ?? "").match(/^(\d{1,2}):(\d{2})$/);
-  if (!match) return "";
-  const hours = Number(match[1]);
-  const minutes = Number(match[2]);
-  if (hours > 23 || minutes > 59) return "";
-  return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${hours < 12 ? "AM" : "PM"}`;
-}
-
-function createExamCard(exam) {
-  const card = document.createElement("article");
-  const copy = document.createElement("div");
-  const subject = document.createElement("h3");
-  const tag = document.createElement("span");
-  card.className = "exam-card";
-  copy.className = "exam-card-copy";
-  subject.textContent = exam.subject;
-  copy.append(subject);
-  const start = formatExamTime(exam.start);
-  const end = formatExamTime(exam.end);
-  const details = [start && end ? `${start}–${end}` : start || end, exam.hall].filter(Boolean);
-  if (details.length) {
-    const detail = document.createElement("p");
-    detail.className = "exam-card-details";
-    detail.textContent = details.join(" · ");
-    copy.append(detail);
-  }
-  tag.className = "exam-card-tag";
-  tag.textContent = exam.type === "finals" ? "Final" : "Midterm";
-  card.append(copy, tag);
-  return card;
-}
-
 // Exam dates are not weekly classes, so they get a dated list in the same
 // panel instead of a place on the week grid.
 async function displayExams() {
@@ -286,16 +236,11 @@ async function displayExams() {
   try {
     await loadExamData();
   } catch {
-    scheduleStatus.textContent = "The exam schedule could not be loaded. Try refreshing the page.";
+    if (selectedKind === "exam") scheduleStatus.textContent = "Could not load exam dates.";
     return;
   }
-
-  const exams = (Array.isArray(window.examScheduleData) ? window.examScheduleData : [])
-    .filter(exam => exam.semester === semester && exam.subject && parseExamDate(exam.date))
-    .sort((first, second) => String(first.date).localeCompare(String(second.date))
-      || String(first.start ?? "").localeCompare(String(second.start ?? "")));
-
-  if (exams.length === 0) {
+  if (selectedKind !== "exam" || currentSchedule?.semester !== semester) return;
+  if (!renderExamList(examList, semester)) {
     scheduleStatus.textContent = `No exam dates for Semester ${semester} yet.`;
     const note = document.createElement("p");
     const link = document.createElement("a");
@@ -308,26 +253,6 @@ async function displayExams() {
   }
 
   scheduleStatus.textContent = "";
-  let currentDate = "";
-  let currentList = null;
-  for (const exam of exams) {
-    if (exam.date !== currentDate) {
-      currentDate = exam.date;
-      const day = document.createElement("section");
-      const heading = document.createElement("h3");
-      const list = document.createElement("div");
-      day.className = "exam-day";
-      heading.className = "exam-day-heading";
-      heading.textContent = new Intl.DateTimeFormat("en-US", {
-        weekday: "long", month: "long", day: "numeric", year: "numeric"
-      }).format(parseExamDate(exam.date));
-      list.className = "exam-day-cards";
-      day.append(heading, list);
-      examList.append(day);
-      currentList = list;
-    }
-    currentList.append(createExamCard(exam));
-  }
 }
 
 function displaySchedule() {
@@ -384,7 +309,7 @@ function displaySchedule() {
     const label = document.createElement("span");
     label.className = "time-label";
     label.style.top = `${(minutes - calendarStart) * pixelsPerMinute}px`;
-    label.textContent = formatTime(minutes);
+    label.textContent = formatTime(minutes, true);
     timeColumn.append(label);
   }
 
@@ -464,14 +389,11 @@ function clearSchedule() {
 async function openSemester(semester) {
   const request = ++loadRequest;
   clearSchedule();
-  semesterSelect.value = semester;
   scheduleHeading.textContent = `Semester ${semester}`;
   scheduleStatus.textContent = `Loading Semester ${semester}…`;
   history.replaceState(null, "", `?semester=${semester}`);
   setNavigationSemester(semester);
-  window.dispatchEvent(new CustomEvent("semesterchange", {
-    detail: { semester }
-  }));
+  void openAssignments(semester);
 
   try {
     const schedule = await loadScheduleData(semester);
@@ -494,10 +416,4 @@ async function openSemester(semester) {
 
 setInterval(updateNowLine, 60000);
 
-const initialScheduleSemester = getSelectedSemester();
-populateSemesterSelect(semesterSelect, initialScheduleSemester);
-semesterSelect.addEventListener("change", () => {
-  openSemester(semesterSelect.value);
-});
-
-openSemester(initialScheduleSemester);
+whenSignedIn(() => openSemester(getSelectedSemester()));
