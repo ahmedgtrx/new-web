@@ -103,12 +103,17 @@ function setNightMode(enabled) {
 
 // Render once as the main element opens. Only static, trusted markup belongs here.
 function renderShell(page) {
+  const navLinks = Object.entries(navigationIcons).map(([href, icon]) => {
+    const active = href === page + ".html";
+    return `<a class="navigation-link${active ? " active" : ""}" href="${href}" aria-label="${icon.label}"${active ? ' aria-current="page"' : ""}>${icon.svg}</a>`;
+  }).join("");
   document.getElementById("main").insertAdjacentHTML("beforebegin", `<a class="skip-link" href="#main">Skip to content</a>
     <header class="app-header">
       <div class="header-inner">
         <a class="app-brand" href="index.html" aria-label="RxFlow landing page">
-          <span aria-hidden="true">Rx</span> RxFlow
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 30 20" fill="none"><path d="M15 10C11 3 3 3 3 10s8 7 12 0 12-7 12 0-8 7-12 0Z" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"/></svg></span> RxFlow
         </a>
+        <nav class="page-navigation" aria-label="Main navigation">${navLinks}</nav>
         <div class="header-actions">
           <div class="header-search" role="search">
             <label class="sr-only" for="header-search-input">Search lectures, topics and MCQs</label>
@@ -125,22 +130,6 @@ function renderShell(page) {
         </div>
       </div>
     </header>`);
-  const nav = document.createElement("nav");
-  nav.className = "page-navigation";
-  nav.setAttribute("aria-label", "Main navigation");
-  for (const [href, icon] of Object.entries(navigationIcons)) {
-    const link = document.createElement("a");
-    link.className = "navigation-link";
-    link.href = href;
-    link.setAttribute("aria-label", icon.label);
-    link.innerHTML = icon.svg;
-    if (href === page + ".html") {
-      link.classList.add("active");
-      link.setAttribute("aria-current", "page");
-    }
-    nav.append(link);
-  }
-  document.getElementById("main").prepend(nav);
   if (new URLSearchParams(location.search).has("embed")) document.body.classList.add("embedded");
   const toggle = document.getElementById("night-toggle");
   toggle.addEventListener("click", () => setNightMode(toggle.getAttribute("aria-pressed") !== "true"));
