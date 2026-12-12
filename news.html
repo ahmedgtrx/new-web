@@ -4,13 +4,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>News | RxFlow</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <script src="js/theme-init.js"></script>
+    <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/rxflow.css">
   </head>
   <body class="rx-app news-app">
     <main id="main">
       <script src="js/semester-navigation.js" data-page="news"></script>
-      <div class="news-toolbar">
+      <div class="news-toolbar panorama">
+        <svg class="campus" aria-hidden="true" viewBox="0 0 720 144"><use href="assets/campus.svg#scene"/></svg>
         <h1 id="news-heading">Semester 402 News</h1>
       </div>
       <p id="news-status" class="empty-message" role="status">Loading news…</p>
