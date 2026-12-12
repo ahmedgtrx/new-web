@@ -24,11 +24,19 @@
           <h2 id="topics-heading">Covered topics</h2>
           <span id="topics-count" class="news-count"></span>
         </div>
-        <div id="topic-filter" class="segmented-control topic-filter" role="group" aria-label="Filter covered topics">
-          <button class="segment-button" type="button" data-kind="lecture" aria-pressed="false">Lectures<span class="filter-count" data-count="lecture">0</span></button>
-          <button class="segment-button" type="button" data-kind="clinical" aria-pressed="false">Clinical<span class="filter-count" data-count="clinical">0</span></button>
+        <div class="topic-groups">
+          <div class="topic-toolbar">
+            <div id="topic-filter" class="segmented-control topic-filter" role="group" aria-label="Filter covered topics">
+              <button class="segment-button" type="button" data-kind="lecture" aria-pressed="false">Lectures<span class="filter-count" data-count="lecture">0</span></button>
+              <button class="segment-button" type="button" data-kind="clinical" aria-pressed="false">Clinical<span class="filter-count" data-count="clinical">0</span></button>
+            </div>
+            <label class="topic-search" for="topic-search">
+              <span class="sr-only">Search covered topics</span>
+              <input id="topic-search" type="search" placeholder="Search topics" autocomplete="off" spellcheck="false">
+            </label>
+          </div>
+          <div id="topics-list" class="topic-list"></div>
         </div>
-        <div id="topics-list" class="topic-groups"></div>
       </section>
 
       <section class="rx-panel news-panel" aria-labelledby="subject-news-heading">

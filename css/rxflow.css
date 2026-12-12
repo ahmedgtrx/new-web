@@ -461,37 +461,97 @@ dialog form .segment-button:last-child { background-color: var(--accent); color:
 .news-app .panel-heading h2 { font-size: 1.15rem; }
 .news-app .news-items { list-style: none; margin: 0; padding: 8px 19px 18px; display: grid; gap: 10px; }
 /* The topics scroll inside their panel so the news count stays in reach on a
-   phone, and every subject keeps its own heading and its own block of cards. */
+   phone. The filter and the search ride at the top of that scroll, and every
+   subject folds away the way the Library page folds its modules. */
 .news-app .topic-groups {
-  padding: 16px 19px 18px;
-  display: grid;
-  gap: 18px;
   max-height: min(56vh, 480px);
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding-bottom: 12px;
 }
 .news-app .topic-groups::-webkit-scrollbar { width: 8px; }
 .news-app .topic-groups::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--line); }
-.news-app .topic-group-title {
-  margin: 0 0 8px;
-  color: var(--muted);
-  font-size: .75rem;
-  font-weight: 700;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+.news-app .topic-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 19px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
 }
-.news-app .topic-group-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-@media (min-width: 720px) {
-  .news-app .topic-group-list { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-content: start; }
-}
-.news-app .topic-filter { margin: 12px 19px 0; max-width: calc(100% - 38px); overflow-x: auto; }
+.news-app .topic-filter { flex: 0 1 auto; margin: 0; max-width: 100%; overflow-x: auto; }
 .news-app .topic-filter .segment-button { min-height: 34px; padding: 6px 11px; font-size: .875rem; white-space: nowrap; }
 .news-app .filter-count { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .8125rem; }
 .news-app .topic-filter .segment-button.active .filter-count { color: var(--accent); }
-.news-app .topic-item,
+.news-app .topic-search { flex: 1 1 200px; min-width: 130px; }
+.news-app .topic-search input {
+  width: 100%;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background-color: var(--inset);
+  color: var(--text);
+  font: 400 .875rem var(--font);
+}
+.news-app .topic-search input::placeholder { color: var(--muted); opacity: 1; }
+.news-app .topic-list { --topic-inset: 19px; padding: 4px var(--topic-inset) 0; }
+.news-app .topic-list > .empty-message { margin: 14px 0; }
+/* A subject row carries the same anatomy as a Library module row: the name,
+   a count, and a chevron that turns as the row opens. */
+.news-app .news-subject { border-top: 1px solid var(--line); }
+.news-app .news-subject:first-child { border-top: 0; }
+.news-app .news-subject > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  margin-inline: calc(var(--topic-inset) * -1);
+  padding: 10px calc(var(--topic-inset) + 2px);
+  list-style: none;
+  cursor: pointer;
+}
+.news-app .news-subject > summary::-webkit-details-marker { display: none; }
+.news-app .news-subject > summary::before {
+  content: "";
+  order: 2;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform .18s ease;
+}
+.news-app .news-subject[open] > summary::before { transform: rotate(45deg); }
+.news-app .news-subject[open] > summary,
+.news-app .news-subject > summary:hover { background: var(--soft); }
+.news-app .news-subject > summary:focus-visible { outline-offset: -3px; }
+.news-app .news-subject > summary .outline-title { font-size: 1rem; letter-spacing: -.02em; font-weight: 680; }
+.news-app .news-subject > summary .outline-count { font-size: .8125rem; font-weight: 650; }
+.news-app .news-subject-content { padding: 0 0 8px; }
+.news-app .news-topic-list { list-style: none; margin: 0; padding: 0; }
+.news-app .news-topic { border-top: 1px solid var(--line); padding: 9px 0; }
+.news-app .news-topic:first-child { border-top: 0; }
+.news-app .news-topic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.news-app .news-topic-text { flex: 1 1 210px; min-width: 0; }
+.news-app .news-topic-head { align-items: center; gap: 10px; font-weight: 600; }
+.news-app .news-topic .topic-title { font-size: .9375rem; font-weight: 620; letter-spacing: -.01em; }
+.news-app .news-topic .topic-note { margin: 2px 0 0 28px; font-size: .8125rem; line-height: 1.35; }
+.news-app .news-topic .topic-links { margin: 0; gap: 6px; }
+.news-app .news-topic .topic-link { min-height: 30px; padding: 0 11px; font-size: .8125rem; }
+@media (max-width: 700px) {
+  .news-app .topic-toolbar { padding-inline: 14px; }
+  .news-app .topic-list { --topic-inset: 14px; }
+  .news-app .news-topic .topic-links { margin-left: 28px; }
+}
 .news-app .news-entry { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--inset); overflow-wrap: anywhere; }
 .news-app .topic-title { font-size: 1rem; font-weight: 620; letter-spacing: -.02em; }
-.news-app .topic-item .news-entry-head { align-items: center; }
 .news-app .news-entry-head input:checked + .topic-title { color: var(--muted); }
 .news-app .topic-note { margin: 4px 0 0 28px; color: var(--muted); font-size: .875rem; }
 .news-app .topic-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 9px 0 0 28px; }
@@ -693,6 +753,41 @@ dialog form .segment-button:last-child { background-color: var(--accent); color:
 .news-app .admin-button:disabled { opacity: .55; cursor: default; }
 .news-app .panel-heading .admin-button { margin-left: auto; }
 .news-app .news-summary .admin-button { flex: none; }
+
+/* Edit and Delete live behind the small menu on an admin's row, so the row a
+   student sees never carries them. */
+.news-app .topic-admin { position: relative; flex: none; margin-left: auto; }
+.news-app .topic-admin-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font: 700 1rem/1 var(--font);
+  cursor: pointer;
+}
+.news-app .topic-admin-toggle:hover,
+.news-app .topic-admin-toggle[aria-expanded="true"] { border-color: var(--accent); background: var(--soft); color: var(--accent); }
+.news-app .topic-admin-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 3;
+  min-width: 132px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--overlay);
+}
+.news-app .topic-admin.menu-up .topic-admin-menu { top: auto; bottom: calc(100% + 6px); }
+.news-app .topic-admin-menu .admin-controls { flex-direction: column; margin: 0; }
+.news-app .topic-admin-menu .admin-button { justify-content: flex-start; width: 100%; border: 0; border-radius: 8px; }
 
 .news-app .admin-form {
   margin: 12px 19px 0;
