@@ -73,28 +73,10 @@
 }
 .app-brand { display: inline-flex; align-items: center; gap: 9px; font-size: 25px; font-weight: 720; letter-spacing: -.07em; color: var(--text); text-decoration: none; }
 .app-brand span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; font-size: 16px; background: var(--accent); color: var(--accent-text); }
-.header-actions { display: flex; align-items: center; gap: 9px; }
-/* Owner-only switcher. The markup marks the account from the stored session
-   before the first paint, so the header is either right from the first frame or
-   never shows the switcher at all. */
-.header-semester { display: none; align-items: center; gap: 9px; }
+.header-actions { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.header-semester { display: none; align-items: center; gap: 9px; min-width: 0; }
 html[data-semester-owner] .header-semester { display: flex; }
-.header-actions { flex-wrap: nowrap; min-width: 0; }
-.header-semester { min-width: 0; }
 
-/* The page-level semester pickers are moved into the header by the shell
-   script, or hidden for accounts without the switcher. Keeping them out of the
-   first paint means the body never shows a picker that then jumps into the
-   header. Scoped to main, so the copy in the header (and the one in the profile
-   dialog) still paints. */
-.rx-app main select#schedule-semester,
-.rx-app main select#library-semester,
-.rx-app main select#exams-semester,
-.rx-app main select#news-semester,
-.rx-app main label[for="schedule-semester"],
-.rx-app main label[for="library-semester"],
-.rx-app main label[for="exams-semester"],
-.rx-app main label[for="news-semester"] { display: none; }
 .header-semester .semester-select { height: 36px; min-height: 36px; min-width: 0; flex: 1 1 auto; }
 .header-semester label { font-size: 14px; color: var(--muted); }
 .night-toggle { width: 36px; height: 36px; flex: none; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); cursor: pointer; }
@@ -240,15 +222,12 @@ html[data-semester-owner] .header-semester { display: flex; }
 .mixed-form .primary-button { margin-top: 12px; width: 100%; }
 .mixed-form .study-hint { min-height: 20px; margin: 8px 0 0; }
 .module-switch { display: flex; gap: 4px; margin: 11px 0 7px; background: var(--bg); }
-.module-switch > button { flex: 1; padding-inline: 5px; }
+.module-switch > .segment-button { flex: 1 1 auto; padding-inline: 5px; }
 .practice-setup { padding: 13px 0; }
 .practice-setup h3, .practice-setup p { margin: 0 0 8px; }
-.quiz-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; margin: 15px 0; }
-.quiz-fields label { display: grid; gap: 5px; min-width: 0; font-size: 14px; font-weight: 600; }
-.study-hint, .quiz-top, .profile-local-note { color: var(--muted); font-size: 14px; }
+.study-hint, .quiz-top { color: var(--muted); font-size: 14px; }
 .practice-setup .study-hint { margin-top: 10px; }
-.study-link { color: var(--accent); display: inline-block; margin-top: 6px; }
-.quiz-top, .quiz-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.quiz-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 #module-quiz progress { margin: 10px 0 22px; }
 #module-quiz .mcq-question { background: var(--surface); border-radius: var(--radius); padding: 17px; }
 #module-quiz .mcq-prompt { margin: 0 0 10px; font-weight: 640; font-size: 1.12rem; }
@@ -288,13 +267,10 @@ html[data-semester-owner] .header-semester { display: flex; }
 .profile-avatar img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; }
 .profile-hero h1 { margin: 12px 0 5px; font-size: 1.55rem; }
 .profile-hero p { margin: 5px 0 12px; }
-.photo-controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; font-size: 14px; }
-.photo-controls input { width: min(100%, 235px); }
 .profile-settings h2 { margin: 0; padding: 16px 18px; }
 .profile-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 15px 18px; }
 .profile-row small { display: block; color: var(--muted); }
 .profile-row input { width: 19px; height: 19px; }
-.profile-local-note { text-align: center; }
 @media (max-width: 740px) {
   .header-inner { padding: 12px 15px; }
   .header-semester label { display: none; }
@@ -307,8 +283,9 @@ html[data-semester-owner] .header-semester { display: flex; }
   .outline-content { padding-inline: 12px; }
   .module-outline summary { padding-inline: 13px; gap: 9px; }
 }
-@media (max-width: 375px) {
-  .quiz-fields { grid-template-columns: 1fr; }
+@media (max-width: 420px) {
+  .module-switch { flex-wrap: wrap; }
+  .module-switch > a.segment-button { flex-basis: 100%; }
 }
 
 .rx-app .nav-avatar { width: 25px; height: 25px; border-radius: 50%; object-fit: cover; }

@@ -21273,26 +21273,6 @@ window.practiceQuestions = [
     "lectureIds": [],
     "topic": "Antibacterial drugs: beta-lactams and cell wall inhibitors",
     "showInExamPractice": true,
-    "question": "A bactericidal drug would be preferred over a bacteriostatic drug in a patient with:",
-    "options": [
-      {
-        "id": "A",
-        "text": "Neutropenia"
-      },
-      {
-        "id": "B",
-        "text": "Cirrhosis"
-      },
-      {
-        "id": "C",
-        "text": "Pneumonia"
-      },
-      {
-        "id": "D",
-        "text": "Heart disease"
-      }
-    ],
-    "correctOptionId": "A",
     "explanation": "Answer taken from the source file's printed answer table: Neutropenia",
     "sources": [
       {
@@ -21300,7 +21280,8 @@ window.practiceQuestions = [
         "question": "42",
         "driveId": "1OGwPtolLkvaaJ5G-C8TqCDraz6lyAVBj"
       }
-    ]
+    ],
+    "sameQuestionAs": "msk1022_anti06_025"
   },
   {
     "id": "fhb1022_tadreeb_043",
@@ -21378,26 +21359,6 @@ window.practiceQuestions = [
     "lectureIds": [],
     "topic": "Antibacterial drugs: beta-lactams and cell wall inhibitors",
     "showInExamPractice": true,
-    "question": "Superinfection is common in:",
-    "options": [
-      {
-        "id": "A",
-        "text": "Narrow spectrum antibiotics"
-      },
-      {
-        "id": "B",
-        "text": "Immunocompromised host"
-      },
-      {
-        "id": "C",
-        "text": "Low spectrum antibiotics"
-      },
-      {
-        "id": "D",
-        "text": "Nutritional deficiency"
-      }
-    ],
-    "correctOptionId": "B",
     "explanation": "Answer taken from the source file's printed answer table: Immunocompromised host",
     "sources": [
       {
@@ -21405,7 +21366,8 @@ window.practiceQuestions = [
         "question": "45",
         "driveId": "1OGwPtolLkvaaJ5G-C8TqCDraz6lyAVBj"
       }
-    ]
+    ],
+    "sameQuestionAs": "msk1022_anti06_019"
   },
   {
     "id": "fhb1022_tadreeb_046",
@@ -37188,10 +37150,6 @@ window.practiceQuestions = [
       {
         "id": "C",
         "text": "Produces very small skin lesions"
-      },
-      {
-        "id": "D",
-        "text": "Occurs in immunocompromised patients"
       },
       {
         "id": "E",

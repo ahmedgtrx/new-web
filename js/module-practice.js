@@ -4,15 +4,15 @@ function isSessionQuestion(question) {
 
 const FEED_CHUNK = 20;
 
-// Answers belong to a set, not to a page load. The set list already gives every
-// row a stable key (subject, kind, year, topic), so the same row opens the same
-// answers, and a reload, a locked phone or coming back tomorrow keeps them.
-const MCQ_ANSWERS_PREFIX = "rxflow-mcq-answers:";
+function answersKey(key) {
+  return accountKey(getSelectedSemester() + ":answers:" + key);
+}
 
 function readSavedAnswers(storeKey) {
   if (!storeKey) return {};
   try {
-    const raw = localStorage.getItem(MCQ_ANSWERS_PREFIX + storeKey);
+    const raw = localStorage.getItem(answersKey(storeKey)) ??
+      localStorage.getItem(accountKey("rxflow-mcq-answers:" + storeKey));
     const parsed = raw ? JSON.parse(raw) : null;
     return parsed && typeof parsed === "object" ? parsed : {};
   } catch {
@@ -23,17 +23,19 @@ function readSavedAnswers(storeKey) {
 function writeSavedAnswers(storeKey, saved) {
   if (!storeKey) return;
   try {
-    localStorage.setItem(MCQ_ANSWERS_PREFIX + storeKey, JSON.stringify(saved));
+    localStorage.setItem(answersKey(storeKey), JSON.stringify(saved));
   } catch {
     // Storage full or blocked: the session still works, it just is not kept.
   }
 }
 
-// A question is identified by its own id when the bank has one, and by its text
-// when it does not, so an answer survives a reload either way.
-function questionKey(question) {
-  if (question?.id) return String(question.id);
-  return String(question?.question ?? "").trim().toLowerCase().replace(/\s+/g, " ").slice(0, 140);
+function uniqueQuestions(questions) {
+  return [...new Map(questions.map(q => [questionKey(q), q])).values()];
+}
+
+// Only used to read a previously claimed local answer from legacy 402 banks.
+function oldPromptKey(question) {
+  return question.question.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 140);
 }
 
 function snapshotAnswers(answers) {
@@ -52,7 +54,7 @@ function restoreAnswers(questions, storeKey) {
   const saved = readSavedAnswers(storeKey);
   const answers = new Map();
   for (const question of questions) {
-    const entry = saved[questionKey(question)];
+    const entry = saved[questionKey(question)] ?? saved[oldPromptKey(question)];
     if (!entry) continue;
     const options = question.options ?? [];
     const match = options.find(option => optionKey(option.text) === optionKey(entry.text)) ??
@@ -64,8 +66,8 @@ function restoreAnswers(questions, storeKey) {
 
 // Mixed practice builds a new list every time, so its key comes from the
 // questions themselves rather than from a row in the list.
-function mixedStoreKey(moduleTitle, questions) {
-  const seed = questions.map(questionKey).sort().join("|");
+function mixedStoreKey(moduleTitle, questions, key = questionKey) {
+  const seed = questions.map(key).sort().join("|");
   let hash = 0;
   for (let index = 0; index < seed.length; index += 1) {
     hash = (hash * 31 + seed.charCodeAt(index)) % 2147483647;
@@ -147,7 +149,7 @@ function createMixedPractice(subjects, moduleTitle, quiz, onExit, onStart, makeD
       topics.push({ subject: subject.title, collection });
     }
   }
-  const total = topics.reduce((sum, topic) => sum + topic.collection.questions.length, 0);
+  const total = uniqueQuestions(topics.flatMap(topic => topic.collection.questions)).length;
   const row = makeDisclosure("Mixed practice", `${total}`, "", "Pick the topics you want mixed into one session");
   const form = document.createElement("form");
   const message = createTextElement("p", "");
@@ -200,11 +202,23 @@ function createMixedPractice(subjects, moduleTitle, quiz, onExit, onStart, makeD
       return;
     }
     message.textContent = "";
-    const questions = shuffleQuestions(selectedQuestions());
+    const pickedQuestions = selectedQuestions();
+    const questions = shuffleQuestions(uniqueQuestions(pickedQuestions));
+    const storeKey = mixedStoreKey(moduleTitle, questions);
+    const oldKey = mixedStoreKey(moduleTitle, pickedQuestions, q =>
+      getSelectedSemester() === "402" ? oldPromptKey(q) : questionKey(q));
+    if (oldKey !== storeKey) {
+      try {
+        const imported = localStorage.getItem(accountKey("rxflow-mcq-answers:" + oldKey));
+        if (imported && !localStorage.getItem(answersKey(storeKey))) {
+          localStorage.setItem(answersKey(storeKey), imported);
+        }
+      } catch { /* Local storage is optional. */ }
+    }
     onStart();
     openModuleQuiz(quiz, `${moduleTitle} · Mixed practice (${picked.length} ${picked.length === 1 ? "topic" : "topics"})`, questions, onExit, {
       topicOf: question => labelByQuestion.get(question) ?? question.subtopic ?? "NL",
-      storeKey: mixedStoreKey(moduleTitle, questions)
+      storeKey
     });
   });
 
@@ -236,6 +250,7 @@ function displayPracticeList(panel, groups, moduleTitle, quiz, { makeDisclosure,
 function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
   let questions = selection;
   const storeKey = options.storeKey ?? "";
+  let retrying = false;
   // Coming back to a set picks up where it was left: the answers saved against
   // this row are put back before the first question renders.
   let answers = restoreAnswers(questions, storeKey);
@@ -243,7 +258,7 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
   quiz.hidden = false;
 
   function remember() {
-    writeSavedAnswers(storeKey, snapshotAnswers(answers));
+    if (!retrying) writeSavedAnswers(storeKey, snapshotAnswers(answers));
   }
 
   function button(label, action, className = "segment-button") {
@@ -255,6 +270,7 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
   }
 
   const back = button("← Back to module", () => {
+    feedObserver?.disconnect();
     quiz.hidden = true;
     quiz.replaceChildren();
     onExit();
@@ -306,19 +322,19 @@ function openModuleQuiz(quiz, moduleTitle, selection, onExit, options = {}) {
       results.append(result);
     }
     card.append(results);
-    const retry = questions.filter(question => question.correctOptionId && !isCorrect(question));
-    if (retry.length) card.append(button("Retry missed questions", () => restart(retry), "primary-button"));
+    const retry = questions.filter(question => question.correctOptionId && answers.has(question) && !isCorrect(question));
+    if (retry.length) card.append(button("Retry missed questions", () => restart(retry, true), "primary-button"));
     card.append(button("Practice again", () => restart(selection)));
     quiz.append(card);
     heading.focus();
   }
 
-  function restart(nextQuestions) {
+  function restart(nextQuestions, isRetry = false) {
     questions = nextQuestions;
     answers = new Map();
-    // Starting over clears the saved answers, or a reload would bring the old
-    // ones back and contradict what the student just chose.
-    writeSavedAnswers(storeKey, {});
+    // Retries are a separate drill. Only an explicit full restart resets the saved set.
+    retrying = isRetry;
+    if (!retrying) writeSavedAnswers(storeKey, {});
     showFeed();
   }
 

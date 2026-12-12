@@ -6,22 +6,6 @@
     <title>RxFlow</title>
     <meta name="description" content="Find your lecture schedule, lecture sheets, assignments, class news, and YouTube links in RxFlow. Spend less time scrolling through group chats and more time studying.">
     <link rel="stylesheet" href="css/landing.css">
-    <script>
-      // The button must never paint a label it may have to retract. The last
-      // visit's answer is in storage, so the right label is in the first frame;
-      // with no answer yet the button holds a neutral, fixed-size state.
-      (function () {
-        var known = { find: 1, continue: 1, finish: 1 };
-        var state = "unknown";
-        try {
-          var saved = localStorage.getItem("rxflow-landing-cta");
-          if (saved && known[saved]) state = saved;
-        } catch (error) {
-          // Storage blocked: stay neutral until the session answers.
-        }
-        document.documentElement.setAttribute("data-cta", state);
-      })();
-    </script>
   </head>
   <body>
     <div class="landing">
@@ -39,11 +23,7 @@
           <h1>Relax.<br><em>Get into flow.</em></h1>
           <p class="hero-description">Find your lecture schedule, lecture sheets, assignments, class news, and YouTube links in RxFlow. Spend less time scrolling through group chats and more time studying.</p>
           <p class="hero-session" id="hero-session" aria-live="polite"></p>
-          <button class="premium-cta" type="button" id="start-btn">
-            <span class="cta-label" data-for="find">Find your flow</span>
-            <span class="cta-label" data-for="continue">Continue to your dashboard</span>
-            <span class="cta-label" data-for="finish">Finish setting up</span>
-          </button>
+          <button class="premium-cta" type="button" id="start-btn" disabled>Checking sign-in…</button>
           <p class="hero-credit">Made by Ahmed Sayed</p>
         </div>
         <img class="premium-visual" src="assets/rxflow-illustration.jpeg" width="1280" height="720" alt="Hand-drawn study resources flowing through RxFlow to a student wearing headphones.">
@@ -53,7 +33,7 @@
         <span>Everything in its flow.</span>
       </footer>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
     <script src="js/supabase-client.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/landing.js"></script>

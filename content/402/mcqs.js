@@ -1,6 +1,7 @@
 window.lectureMcqs = {
   "402-med402-1-009": [
     {
+      id: "qac8be8c5",
       question: "What does insulin resistance mean?",
       options: [
         { id: "kidney-filtration", text: "The kidneys stop filtering glucose" },
@@ -12,6 +13,7 @@ window.lectureMcqs = {
       explanation: "In insulin resistance, cells respond less effectively to the insulin that is present."
     },
     {
+      id: "q7f59c348",
       question: "Which term means excessive thirst?",
       options: [
         { id: "polyuria", text: "Polyuria" },
@@ -23,6 +25,7 @@ window.lectureMcqs = {
       explanation: "Polydipsia means excessive thirst. Polyuria refers to excessive urination."
     },
     {
+      id: "q142dd24d",
       question: "What happens to insulin secretion after eating in normal physiology?",
       options: [
         { id: "increases", text: "It increases above fasting levels" },

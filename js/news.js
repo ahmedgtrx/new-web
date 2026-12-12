@@ -1,16 +1,3 @@
-// The News page: the topics covered so far, grouped by subject, then the
-// subject news a student ticks off.
-//
-// Both lists come from the account store (js/news-store.js) when it has rows,
-// and from content/<semester>/news.js otherwise, which is also the fallback
-// when the store is not installed at all. An admin's add, edit and delete go
-// to the store, so everyone sees the change.
-//
-// A tick is kept in this browser first, so it shows up in the same frame as the
-// click. When the account store exists (supabase/news-progress.sql), the same
-// tick is saved there too and a tick made on another device shows up here.
-
-const newsSemesterSelect = document.getElementById("news-semester");
 const newsHeading = document.getElementById("news-heading");
 const newsStatus = document.getElementById("news-status");
 const topicsList = document.getElementById("topics-list");
@@ -18,98 +5,20 @@ const topicFilter = document.getElementById("topic-filter");
 const topicsCount = document.getElementById("topics-count");
 const itemsList = document.getElementById("items-list");
 const itemsCount = document.getElementById("items-count");
-const newsDetails = document.getElementById("news-details");
-
-const NEWS_TICK_PREFIX = "completed-news-";
 const KIND_LABELS = { lecture: "lectures", clinical: "clinical topics" };
 
-let newsRequest = 0;
 let newsSemester = "";
 let newsTopics = [];
 let newsSubjects = [];
 let newsKind = null;
 let newsItemIds = [];
-let tickedNewsIds = new Set();
-// The topics are the library's lectures, so their ticks live in the same store
-// the lecture page writes: localStorage "rxflow-lectures", one array of ids,
-// mirrored to lecture_progress for the account.
-let lectureCompleted = new Set();
-let newsData = null;
-let newsStatic = null;
+let newsProgress;
+let lectureProgress;
+let lectureIds;
+let newsData;
+let newsStatic;
 let newsIsAdmin = false;
-// null: not asked yet. false: this account has no news store, keep ticks local.
-let newsAccountStore = null;
-
-function newsTickKey(semester) {
-  return `${NEWS_TICK_PREFIX}${semester}`;
-}
-
-function readCachedNewsTicks(semester) {
-  const ids = new Set();
-  try {
-    for (const id of JSON.parse(localStorage.getItem(newsTickKey(semester))) ?? []) ids.add(id);
-  } catch {
-    // No cached copy for this semester.
-  }
-  return ids;
-}
-
-function cacheNewsTicks(semester, ids) {
-  try {
-    localStorage.setItem(newsTickKey(semester), JSON.stringify([...ids]));
-  } catch {
-    // The page still works when browser storage is unavailable.
-  }
-}
-
-async function waitForAccount() {
-  if (typeof rxAuthReady !== "undefined") {
-    try { await rxAuthReady; } catch { /* the guard already redirected */ }
-  }
-  return typeof rxSession !== "undefined" && rxSession ? rxSession.user.id : null;
-}
-
-// The account's ticks, or null when there is no account or no store yet.
-async function readAccountNewsTicks(semester) {
-  const userId = await waitForAccount();
-  if (!userId || newsAccountStore === false) return null;
-
-  const { data, error } = await supabaseClient
-    .from("news_progress")
-    .select("news_id")
-    .eq("user_id", userId)
-    .eq("semester", semester);
-  if (error) {
-    // Until the table is created, ticks live in this browser only.
-    if (newsAccountStore === null) console.warn("News ticks stay in this browser:", error.message);
-    newsAccountStore = false;
-    return null;
-  }
-  newsAccountStore = true;
-  return new Set((data ?? []).map((row) => row.news_id));
-}
-
-// The lecture page's own sync, once the session is known.
-async function syncLectureTicksFromAccount() {
-  if (typeof syncLectureCompletionFromAccount !== "function") return null;
-  await waitForAccount();
-  return syncLectureCompletionFromAccount();
-}
-
-async function saveAccountNewsTick(id, ticked) {
-  const userId = await waitForAccount();
-  if (!userId || newsAccountStore !== true) return;
-
-  const query = ticked
-    ? supabaseClient.from("news_progress").upsert(
-        { user_id: userId, news_id: id, semester: newsSemester },
-        { onConflict: "user_id,news_id", ignoreDuplicates: true }
-      )
-    : supabaseClient.from("news_progress").delete().eq("user_id", userId).eq("news_id", id);
-
-  const { error } = await query;
-  if (error) console.warn("Could not save that tick to the account:", error.message);
-}
+let needsImport = false;
 
 function updateNewsCount() {
   if (newsItemIds.length === 0) {
@@ -117,7 +26,7 @@ function updateNewsCount() {
     itemsCount.classList.remove("is-complete");
     return;
   }
-  const done = newsItemIds.filter((id) => tickedNewsIds.has(id)).length;
+  const done = newsItemIds.filter((id) => newsProgress.ids.has(id)).length;
   const complete = done === newsItemIds.length;
   itemsCount.textContent = complete ? "Complete" : `${done}/${newsItemIds.length}`;
   itemsCount.classList.toggle("is-complete", complete);
@@ -126,7 +35,11 @@ function updateNewsCount() {
 function externalLink(url, label, className) {
   const link = document.createElement("a");
   link.className = className;
-  link.href = url;
+  try {
+    const target = new URL(url);
+    if (target.protocol !== "https:") return document.createTextNode(label);
+    link.href = target.href;
+  } catch { return document.createTextNode(label); }
   link.target = "_blank";
   link.rel = "noopener";
   link.textContent = label;
@@ -144,7 +57,9 @@ function createTopicItem(topic) {
   label.className = "news-entry-head";
   title.className = "topic-title";
   title.textContent = topic.title;
-  label.append(createLectureCompletion(topic.lectureId, topic.title, lectureCompleted), title);
+  const linked = lectureIds.has(topic.lectureId);
+  const id = linked ? topic.lectureId : "topic:" + topic.id;
+  label.append(createLectureCompletion(id, topic.title, linked ? lectureProgress : newsProgress), title);
   note.className = "topic-note";
   note.textContent = topic.note ?? "";
   links.className = "topic-links";
@@ -168,7 +83,7 @@ function createNewsItem(entry) {
   item.className = "news-entry";
   label.className = "news-entry-head";
   checkbox.type = "checkbox";
-  checkbox.checked = tickedNewsIds.has(entry.id);
+  checkbox.checked = newsProgress.ids.has(entry.id);
   checkbox.dataset.newsId = entry.id;
   title.className = "news-entry-title";
   title.textContent = entry.title;
@@ -186,11 +101,7 @@ function createNewsItem(entry) {
   }
 
   checkbox.addEventListener("change", () => {
-    if (checkbox.checked) tickedNewsIds.add(entry.id);
-    else tickedNewsIds.delete(entry.id);
-    cacheNewsTicks(newsSemester, tickedNewsIds);
-    updateNewsCount();
-    void saveAccountNewsTick(entry.id, checkbox.checked);
+    newsProgress.set(entry.id, checkbox.checked);
   });
 
   if (newsIsAdmin && window.rxNewsAdmin) item.append(window.rxNewsAdmin.itemControls(entry));
@@ -211,7 +122,7 @@ function visibleGroups() {
 
   return order
     .map((id) => ({
-      title: newsSubjects.find((subject) => subject.id === id)?.title ?? "",
+      title: newsSubjects.find((subject) => subject.id === id)?.title ?? "General",
       topics: shown.filter((topic) => topic.subjectId === id)
     }))
     .filter((group) => group.topics.length > 0);
@@ -294,154 +205,91 @@ function displayNews(data) {
   updateNewsCount();
 }
 
-// The account copy wins when it has anything in it. The static file is what
-// the page shows until then, and stays the answer when there is no store. An
-// admin's first visit copies the static file in, once.
-async function resolveNewsData(semester, staticData) {
-  newsStatic = staticData;
-  if (typeof loadNewsFromStore !== "function") return staticData;
 
-  let stored = await loadNewsFromStore(semester);
-  if (!stored) return staticData;
-
-  if (stored.rowCount === 0 && newsIsAdmin && window.rxNewsAdmin?.seed) {
-    try {
-      await window.rxNewsAdmin.seed(staticData, semester);
-      stored = await loadNewsFromStore(semester);
-    } catch (error) {
-      console.warn("The static news was not copied to the account:", error.message);
-    }
+function refreshNewsChecks() {
+  for (const checkbox of itemsList.querySelectorAll("input[data-news-id]")) {
+    checkbox.checked = newsProgress.ids.has(checkbox.dataset.newsId);
   }
-  if (!stored || stored.rowCount === 0) return staticData;
-
-  return {
-    semester,
-    subjects: staticData.subjects ?? [],
-    topics: stored.topics,
-    items: stored.items
-  };
+  for (const checkbox of topicsList.querySelectorAll("input[data-lecture-id]")) {
+    const id = checkbox.dataset.lectureId;
+    checkbox.checked = (id.startsWith("topic:") ? newsProgress : lectureProgress).ids.has(id);
+  }
+  updateNewsCount();
 }
 
-async function openNews(semester) {
-  const request = ++newsRequest;
-  newsStatus.textContent = `Loading Semester ${semester} news…`;
+async function ensureStored() {
+  if (!needsImport) return;
+  await seedNewsStore(newsStatic, newsSemester);
+  needsImport = false;
+}
 
+async function openNews() {
+  newsStatus.textContent = "Loading news…";
   try {
-    const staticData = await loadNewsData(semester);
-    if (request !== newsRequest) {
-      return;
+    const stored = await loadNewsFromStore(newsSemester);
+    const populated = stored && (stored.topics.length || stored.items.length);
+    const useStatic = !stored || (!stored.imported && !populated);
+    needsImport = Boolean(stored && !stored.imported && !(stored.legacy && populated));
+    const source = useStatic ? newsStatic : stored;
+    displayNews({ ...source, semester: newsSemester, subjects: newsSubjects });
+    newsStatus.textContent = useStatic ? "Showing the original semester bulletin." : "";
+    if (newsIsAdmin && stored) {
+      await window.rxNewsAdmin.init();
+      if (needsImport && (newsStatic.items.length || newsStatic.topics.length)) {
+        const importButton = adminButton("Import missing bulletin entries", "admin-button", async () => {
+          importButton.disabled = true;
+          try {
+            await ensureStored();
+            await openNews();
+          } catch (error) {
+            importButton.disabled = false;
+            say(error.message, true);
+          }
+        });
+        newsStatus.append(" ", importButton);
+      }
     }
-
-    const data = await resolveNewsData(semester, staticData);
-    if (request !== newsRequest) {
-      return;
-    }
-
-    newsSemester = semester;
-    newsSemesterSelect.value = semester;
-    newsHeading.textContent = `Semester ${semester} News`;
-    history.replaceState(null, "", `?semester=${semester}`);
-    setNavigationSemester(semester);
-
-    tickedNewsIds = readCachedNewsTicks(semester);
-    lectureCompleted = readLectureCompletion();
-    displayNews(data);
-
-    const [accountTicks, lectureTicks] = await Promise.all([
-      readAccountNewsTicks(semester),
-      syncLectureTicksFromAccount()
-    ]);
-    if (request !== newsRequest) return;
-    if (accountTicks) {
-      for (const id of accountTicks) tickedNewsIds.add(id);
-      cacheNewsTicks(semester, tickedNewsIds);
-      displayNews(data);
-    }
-    if (lectureTicks) {
-      lectureCompleted = lectureTicks;
-      renderTopics();
-    }
-    newsStatus.textContent = "";
   } catch (error) {
-    if (request === newsRequest) {
-      newsStatus.textContent = error.message;
-      topicsList.textContent = "";
-      itemsList.textContent = "";
-      itemsCount.textContent = "";
-      topicsCount.textContent = "";
-    }
+    newsStatus.textContent = "Could not refresh news. ";
+    newsStatus.append(adminButton("Retry", "admin-button", openNews));
   }
 }
-
-const initialNewsSemester = getSelectedSemester();
-populateSemesterSelect(newsSemesterSelect, initialNewsSemester);
-newsSemesterSelect.addEventListener("change", () => {
-  openNews(newsSemesterSelect.value);
-});
-
-window.addEventListener("semesterchange", (event) => {
-  openNews(event.detail.semester);
-});
 
 topicFilter.addEventListener("click", (event) => {
   const button = event.target.closest("[data-kind]");
   if (button) setKind(button.dataset.kind);
 });
 
-if (newsDetails) {
-  // The count has to be readable before the list is opened, so the summary
-  // carries it and the list starts closed.
-  newsDetails.open = false;
-}
-
-// The page is the same page for everyone; the only difference for an admin is
-// the add, edit and delete controls. Whether this account gets them is decided
-// by the database (supabase/news-admin.sql), not by anything in this file.
 window.rxNews = {
-  reload: () => openNews(newsSemester || initialNewsSemester),
-  // The store is filled before the first edit lands, so an edit can never be
-  // the only row in a table that was never seeded.
-  ensureStored: async () => {
-    if (!newsIsAdmin || !window.rxNewsAdmin?.seed || !newsStatic) return;
-    const stored = typeof loadNewsFromStore === "function" ? await loadNewsFromStore(newsSemester) : null;
-    if (stored && stored.rowCount > 0) return;
-    await window.rxNewsAdmin.seed(newsStatic, newsSemester);
-  },
-  semester: () => newsSemester || initialNewsSemester,
+  reload: openNews,
+  ensureStored,
+  semester: () => newsSemester,
   subjects: () => newsSubjects,
+  hasLecture: id => lectureIds.has(id),
   topics: () => newsTopics,
-  items: () => newsData?.items ?? [],
-  isAdmin: () => newsIsAdmin
+  items: () => newsData?.items ?? []
 };
 
-function startNews() {
-  const answer = window.rxNewsAdminReady ?? Promise.resolve(false);
-  let drawn = false;
-
-  const draw = (isAdmin) => {
-    if (drawn) {
-      // A late yes after the page already drew as a visitor: add the controls
-      // and redraw, so the admin is not left without them.
-      if (isAdmin === true && !newsIsAdmin) {
-        newsIsAdmin = true;
-        window.rxNewsAdmin?.init?.();
-        openNews(newsSemester || initialNewsSemester);
-      }
-      return;
-    }
-    drawn = true;
-    newsIsAdmin = isAdmin === true;
-    if (newsIsAdmin) window.rxNewsAdmin?.init?.();
-    openNews(initialNewsSemester);
-  };
-
-  answer.then(draw);
-  // One round trip must not hold the page: draw as a visitor after three
-  // seconds and upgrade if the answer lands later.
-  Promise.race([
-    answer,
-    new Promise((resolve) => setTimeout(() => resolve(false), 3000))
-  ]).then(draw);
-}
-
-startNews();
+whenSignedIn(async () => {
+  newsSemester = getSelectedSemester();
+  newsHeading.textContent = "Semester " + newsSemester + " News";
+  const [catalog, bulletin, admin] = await Promise.all([
+    loadCatalog(newsSemester),
+    loadSemesterData(newsSemester, "news", "newsDataBySemester", "News"),
+    rxIsSiteAdmin()
+  ]);
+  newsIsAdmin = admin;
+  newsStatic = bulletin;
+  lectureIds = new Set(catalog.lectures.map(lecture => lecture.id));
+  const subjects = new Map((catalog.subjects ?? []).map(subject => [subject.id, subject]));
+  for (const lecture of catalog.lectures) {
+    if (!subjects.has(lecture.subjectId)) subjects.set(lecture.subjectId, {
+      id: lecture.subjectId, title: lecture.subjectTitle
+    });
+  }
+  newsSubjects = [...subjects.values(), { id: "general", title: "General" }];
+  newsProgress = progressStore("news", newsSemester);
+  lectureProgress = progressStore("lecture", newsSemester);
+  for (const store of [newsProgress, lectureProgress]) store.subscribe(refreshNewsChecks);
+  await Promise.all([openNews(), newsProgress.refresh(), lectureProgress.refresh()]);
+}).catch(() => showRetry("Could not load semester news."));

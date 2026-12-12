@@ -28,16 +28,7 @@ a:focus-visible { outline: 3px solid #5b7a60; outline-offset: 4px; }
 .hero-description { font-size: clamp(16px, 1.65vw, 20px); line-height: 1.65; max-width: 415px; color: #6a7469; margin: 25px 0 30px; }
 .premium-cta { display: inline-flex; align-items: center; min-height: 53px; padding: 14px 28px; background: #273d2b; color: white; border-radius: 100px; font-weight: 630; box-shadow: 0 5px 14px #263e2417; transition: .2s; }
 .premium-cta:hover { background: #405d43; transform: translateY(-2px); }
-/* The call to action shows one label, chosen before the first paint from what
-   the last visit knew. All three labels sit in the same grid cell, so the
-   button is always the width of the widest one and never changes size when the
-   state lands or the label changes. */
-#start-btn { display: inline-grid; align-items: center; justify-items: center; }
-.cta-label { grid-area: 1 / 1; visibility: hidden; }
-html:not([data-cta]) #start-btn .cta-label[data-for="find"],
-html[data-cta="find"] #start-btn .cta-label[data-for="find"],
-html[data-cta="continue"] #start-btn .cta-label[data-for="continue"],
-html[data-cta="finish"] #start-btn .cta-label[data-for="finish"] { visibility: visible; }
+#start-btn:disabled { cursor: wait; }
 .hero-credit { color: #666f64; font-size: 13px; margin: 17px 0 0; }
 .hero-session { color: #4a6a4f; font-size: 14px; font-weight: 620; margin: 0 0 14px; min-height: 1.4em; }
 .premium-visual { display: block; width: 100%; height: auto; max-height: 75svh; object-fit: contain; }

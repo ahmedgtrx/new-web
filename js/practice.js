@@ -129,22 +129,6 @@ function createCitations(question) {
 // card, and the radio group keeps its name through aria-labelledby.
 let renderedQuestionCount = 0;
 
-// A search result can point at one question (?mcq=<key>). The bank carries no
-// ids of its own, so the key is a hash of the question text, computed the same
-// way by scripts/build-search-index.mjs. Hashing the text rather than counting
-// position means a result still finds its question after the bank is reordered
-// or a question is inserted above it.
-function questionKey(question) {
-  if (question.id) return question.id;
-  const text = String(question.question ?? "");
-  let hash = 0x811c9dc5;
-  for (let index = 0; index < text.length; index += 1) {
-    hash ^= text.charCodeAt(index);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return `q${hash.toString(16).padStart(8, "0")}`;
-}
-
 function renderQuestion(question, index, session) {
   const card = document.createElement("section");
   const prompt = createTextElement("h3", `${index + 1}. ${question.question}`);
@@ -226,6 +210,7 @@ function renderQuestion(question, index, session) {
 function renderWrittenQuestion(question, index) {
   const card = document.createElement("article");
   card.className = "mcq-question written-question";
+  card.dataset.questionId = questionKey(question);
   const prompt = createTextElement("p", `${index + 1}. ${question.question}`);
   prompt.className = "written-prompt";
   card.append(prompt);
@@ -279,7 +264,7 @@ function withUniqueOptionLists(questions) {
 
 async function loadPracticeQuestions(semester) {
   await loadScript(`content/${semester}/mcqs.js`);
-  if (Array.isArray(window.practiceQuestions)) return withUniqueOptionLists(window.practiceQuestions);
+  if (Array.isArray(window.practiceQuestions)) return withUniqueOptionLists(resolvePlacements(window.practiceQuestions));
 
   const legacyBank = window.lectureMcqs;
   if (!legacyBank || typeof legacyBank !== "object" || Array.isArray(legacyBank)) {

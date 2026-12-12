@@ -1,14 +1,4 @@
-// Search over every lecture, topic and MCQ in a semester.
-//
-// The index is built by scripts/build-search-index.mjs and shipped as
-// content/<semester>/search-index.js. Nothing here runs until the student
-// touches the box, so the library page never pays for the index.
-//
-// A result is not a lecture title. It is a passage: the search fetches the two
-// or three lectures that scored highest, finds the block that holds the words,
-// and links to lecture.html?id=...&block=N&q=..., which is the page's own
-// jump-to-block mechanism.
-
+// Indexes are loaded on demand. Snippets enhance already usable links.
 const SEARCH = {
   indexes: new Map(),      // semester -> index object
   loading: new Map(),      // semester -> promise
@@ -17,61 +7,18 @@ const SEARCH = {
   active: -1,
   scope: "semester",       // "semester" or "all"
   run: 0,
+  controller: null,
+  timer: 0,
 };
 
-const SEARCH_STOP = new Set([
-  "the", "of", "and", "for", "with", "are", "was", "were", "has", "have",
-  "not", "but", "which", "can", "may", "been", "their", "there", "these",
-  "those", "you", "your", "our", "they", "them", "than", "then", "also",
-  "more", "most", "such", "when", "where", "how", "who", "what", "all",
-  "any", "each", "other", "into", "over", "under", "between", "during",
-  "within", "after", "before", "above", "below", "out", "up", "down",
-  "only", "same", "some", "very", "its", "this", "that", "from", "will",
-  "would", "should", "could", "does", "did", "one", "two", "use", "used",
-  "using", "might", "must", "per", "via", "etc",
-]);
-
-function searchWords(text) {
-  const out = [];
-  for (const raw of String(text).toLowerCase().match(/[a-z0-9\u0600-\u06ff\u0370-\u03ff]{2,}/g) || []) {
-    if (!SEARCH_STOP.has(raw)) out.push(raw);
-  }
-  return out;
-}
-
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 function searchSemester() {
-  return document.documentElement.dataset.semester || "402";
-}
-
-function searchSemesters() {
-  return ["101", "102", "201", "202", "301", "302", "401", "402", "501", "502"];
-}
-
-// Its own loader, so this file works on pages that do not include page-utils.
-function loadSearchScript(src) {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = src;
-    script.addEventListener("load", () => {
-      script.remove();
-      resolve();
-    });
-    script.addEventListener("error", () => {
-      script.remove();
-      reject(new Error(`Could not load ${src}.`));
-    });
-    document.head.append(script);
-  });
+  return document.documentElement.dataset.semester || getSelectedSemester();
 }
 
 async function loadSearchIndex(semester) {
   if (SEARCH.indexes.has(semester)) return SEARCH.indexes.get(semester);
   if (!SEARCH.loading.has(semester)) {
-    const promise = loadSearchScript(`content/${semester}/search-index.js`)
+    const promise = loadScript(`content/${semester}/search-index.js?v=2`)
       .then(() => {
         const index = window.searchIndexBySemester?.[semester];
         if (!index) throw new Error(`No search index for ${semester}.`);
@@ -172,6 +119,8 @@ function rankMcqs(index, query, limit) {
       kind: "mcq",
       semester: index.semester,
       question: mcqs.ids[question],
+      module: mcqs.modules[question],
+      written: mcqs.written[question],
       text: mcqs.texts[question],
       topic: mcqs.topics?.[question] ?? "",
       lecture: mcqs.lectures[question] >= 0 ? index.lectures[mcqs.lectures[question]] : null,
@@ -181,24 +130,12 @@ function rankMcqs(index, query, limit) {
 
 // Fetching a lecture gives the passage text; the index only says where the
 // words are, never what the sentence says.
-async function lectureBlocks(semester, id) {
-  const response = await fetch(`content/${semester}/lectures/${encodeURIComponent(id)}.js`);
+async function lectureBlocks(semester, id, signal) {
+  const response = await fetch(`content/${semester}/lectures/${encodeURIComponent(id)}.js`, { signal });
   if (!response.ok) throw new Error("Lecture could not be loaded.");
   const source = await response.text();
   const start = source.indexOf("{");
   return JSON.parse(source.slice(start, source.lastIndexOf("}") + 1)).blocks;
-}
-
-function blockText(block) {
-  const parts = [];
-  for (const key of ["text", "summary", "title", "caption"]) {
-    if (typeof block[key] === "string") parts.push(block[key]);
-  }
-  if (Array.isArray(block.items)) parts.push(...block.items.filter((item) => typeof item === "string"));
-  if (Array.isArray(block.nested)) {
-    for (const group of block.nested) if (Array.isArray(group)) parts.push(...group.filter((item) => typeof item === "string"));
-  }
-  return parts.join(" ");
 }
 
 // Coverage first, then how close the words sit, then density: a short block
@@ -226,11 +163,12 @@ function scoreBlock(text, query) {
   return { coverage, tightness, density: tokens.length ? [...positions.values()].reduce((n, l) => n + l.length, 0) / Math.sqrt(tokens.length) : 0 };
 }
 
-function bestBlock(blocks, query) {
+function bestBlock(blocks, query, lecture) {
+  const glyphs = new Map((lecture.glyphs ?? []).map(([code, value]) => [String.fromCodePoint(code), value]));
   let best = null;
   blocks.forEach((block, index) => {
     if (block.type === "details") return;
-    const text = blockText(block).trim();
+    const text = searchText(block, glyphs);
     if (!text) return;
     const score = scoreBlock(text, query);
     if (!score) return;
@@ -241,16 +179,6 @@ function bestBlock(blocks, query) {
     }
   });
   return best;
-}
-
-// The same repair the index build applies, so a passage from a lecture whose
-// font replaced letters reads as words instead of boxes.
-function repairText(text, lecture) {
-  if (!lecture?.glyphs?.length) return text;
-  const map = new Map(lecture.glyphs);
-  let out = "";
-  for (const ch of text) out += map.get(ch.codePointAt(0)) ?? ch;
-  return out;
 }
 
 function snippetNodes(text, query, radius = 90) {
@@ -275,16 +203,23 @@ function snippetNodes(text, query, radius = 90) {
 }
 
 function resultLink(result) {
+  const params = new URLSearchParams({ semester: result.semester });
   if (result.kind === "mcq") {
-    const lecture = result.lecture ? result.lecture.id : "";
-    return `lecture.html?id=${encodeURIComponent(lecture)}&mcq=${encodeURIComponent(result.question)}`;
+    params.set("mcq", result.question);
+    if (!result.lecture || result.written) {
+      params.set("module", result.module);
+      return "exam-practice.html?" + params;
+    }
+  } else if (Number.isInteger(result.index)) {
+    params.set("block", result.index);
+    params.set("q", searchWords(SEARCH.query).join(" "));
   }
-  const words = encodeURIComponent(searchWords(SEARCH.query).join(" "));
-  return `lecture.html?id=${encodeURIComponent(result.lecture.id)}&block=${result.index}&q=${words}`;
+  params.set("id", result.lecture.id);
+  return "lecture.html?" + params;
 }
 
 function resultLabel(result) {
-  if (result.kind === "mcq") return "MCQ";
+  if (result.kind === "mcq") return result.written ? "Written" : "MCQ";
   const heading = result.block?.type === "heading";
   return heading ? "Topic" : "Passage";
 }
@@ -297,54 +232,52 @@ function resultWhere(result) {
   return prefix + (parts.length ? parts.join(" · ") : lecture.title || "");
 }
 
-function buildPanel() {
-  const input = document.getElementById("header-search-input");
-  const panel = document.getElementById("search-results");
-  if (!input || !panel) return null;
-  if (panel.dataset.ready) return { input, panel };
-  panel.dataset.ready = "1";
-  panel.hidden = true;
-  return { input, panel };
+function cancelSearch() {
+  clearTimeout(SEARCH.timer);
+  SEARCH.run++;
+  SEARCH.controller?.abort();
+  SEARCH.active = -1;
+  SEARCH.results = [];
 }
 
 function closeSearch() {
+  cancelSearch();
+  SEARCH.scope = "semester";
   const panel = document.getElementById("search-results");
-  const input = document.getElementById("header-search-input");
-  if (panel) {
-    panel.hidden = true;
-    panel.replaceChildren();
-  }
-  if (input) input.setAttribute("aria-expanded", "false");
-  SEARCH.active = -1;
+  panel.hidden = true;
+  panel.replaceChildren();
+  document.getElementById("header-search-input").setAttribute("aria-expanded", "false");
+  document.getElementById("search-status").textContent = "";
 }
 
-function renderSearch() {
-  const panel = document.getElementById("search-results");
-  if (!panel) return;
-  panel.replaceChildren();
-  panel.hidden = false;
+function searchAction(text, action) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "search-scope";
+  button.textContent = text;
+  button.onclick = action;
+  return button;
+}
 
-  if (!SEARCH.results.length) {
+function renderSearch(failed, loaded) {
+  const panel = document.getElementById("search-results");
+  panel.replaceChildren();
+  const status = document.getElementById("search-status");
+  const count = SEARCH.results.length;
+  status.textContent = count + " results";
+  if (failed.length) {
+    const warning = document.createElement("p");
+    warning.className = "search-empty";
+    warning.textContent = "Could not search " + failed.join(", ") + ". ";
+    warning.append(searchAction("Retry", () => runSearch(SEARCH.query)));
+    panel.append(warning);
+    status.textContent += ". " + warning.textContent;
+  }
+  if (!count && loaded) {
     const empty = document.createElement("p");
     empty.className = "search-empty";
-    empty.textContent = SEARCH.scope === "semester"
-      ? `Nothing in ${searchSemester()} for "${SEARCH.query}".`
-      : `Nothing in any semester for "${SEARCH.query}".`;
+    empty.textContent = "No matches in the semesters searched.";
     panel.append(empty);
-    if (SEARCH.scope === "semester") {
-      const all = document.createElement("button");
-      all.type = "button";
-      all.className = "search-scope";
-      all.textContent = "Search all 10 semesters";
-      all.addEventListener("click", () => {
-        SEARCH.scope = "all";
-        void runSearch(SEARCH.query);
-      });
-      panel.append(all);
-    }
-    panel.hidden = false;
-    document.getElementById("header-search-input")?.setAttribute("aria-expanded", "true");
-    return;
   }
 
   const list = document.createElement("ul");
@@ -376,7 +309,7 @@ function renderSearch() {
     if (result.text) {
       passage.append(...snippetNodes(result.text, searchWords(SEARCH.query)));
     } else {
-      passage.textContent = "Open to read the passage.";
+      passage.textContent = "Open lecture.";
     }
 
     link.append(top, title, passage);
@@ -385,40 +318,38 @@ function renderSearch() {
   });
   panel.append(list);
 
-  if (SEARCH.scope === "semester") {
-    const all = document.createElement("button");
-    all.type = "button";
-    all.className = "search-scope";
-    all.textContent = "Search all 10 semesters";
-    all.addEventListener("click", () => {
-      SEARCH.scope = "all";
-      void runSearch(SEARCH.query);
-    });
-    panel.append(all);
-  }
-  document.getElementById("header-search-input")?.setAttribute("aria-expanded", "true");
+  const all = SEARCH.scope === "all";
+  panel.append(searchAction(all ? "Search only " + searchSemester() : "Search all semesters", () => {
+    SEARCH.scope = all ? "semester" : "all";
+    void runSearch(SEARCH.query);
+  }));
 }
 
-function applyPassages(results) {
+function applyPassages(results, words, signal) {
   // Fetch the lectures that scored highest, in parallel, and pull one passage
   // out of each. A lecture that fails to load keeps its title and no passage.
   const seen = new Set();
   const targets = [];
   for (const result of results) {
     if (result.kind !== "passage" || seen.has(result.lecture.id)) continue;
-    if (result.lecture.blocks > 1500) continue; // a whole book is too big to fetch for a snippet
+    if (result.lecture.blocks > 1500) continue; // Retain its title link.
     seen.add(result.lecture.id);
     targets.push(result);
     if (targets.length === 5) break;
   }
   return Promise.all(targets.map(async (result) => {
     try {
-      const blocks = await lectureBlocks(result.semester, result.lecture.id);
-      const best = bestBlock(blocks, searchWords(SEARCH.query));
+      const blocks = await lectureBlocks(result.semester, result.lecture.id, signal);
+      const best = bestBlock(blocks, words, result.lecture);
       if (best) {
         result.index = best.index;
         result.block = best.block;
-        result.text = repairText(best.text, result.lecture);
+        result.text = best.text;
+        if (signal.aborted) return;
+        const link = document.querySelectorAll(".search-result")[results.indexOf(result)];
+        link.href = resultLink(result);
+        link.querySelector(".search-kind").textContent = resultLabel(result);
+        link.querySelector(".search-passage").replaceChildren(...snippetNodes(best.text, words));
       }
     } catch {
       // Leave the result without a passage; the link still opens the lecture.
@@ -434,20 +365,25 @@ async function runSearch(query) {
     closeSearch();
     return;
   }
-  const run = ++SEARCH.run;
+  cancelSearch();
+  const run = SEARCH.run;
+  SEARCH.controller = new AbortController();
   panel.hidden = false;
   panel.replaceChildren(Object.assign(document.createElement("p"), { className: "search-empty", textContent: "Searching…" }));
   document.getElementById("header-search-input")?.setAttribute("aria-expanded", "true");
 
-  const semesters = SEARCH.scope === "all" ? searchSemesters() : [searchSemester()];
+  const queue = SEARCH.scope === "all" ? [...websiteSemesters] : [searchSemester()];
   const indexes = [];
-  for (const semester of semesters) {
-    try {
-      indexes.push(await loadSearchIndex(semester));
-    } catch {
-      // A semester without an index is simply not searched.
+  const failed = [];
+  async function worker() {
+    while (queue.length && run === SEARCH.run) {
+      const semester = queue.shift();
+      try { indexes.push(await loadSearchIndex(semester)); }
+      catch { failed.push(semester); }
     }
   }
+  await Promise.all(Array.from({ length: Math.min(3, queue.length) }, worker));
+  indexes.sort((a, b) => a.semester.localeCompare(b.semester));
   if (run !== SEARCH.run) return;
 
   const lectures = indexes.flatMap((index) => rankLectures(index, query, 8)).sort((a, b) => b.score - a.score);
@@ -455,14 +391,8 @@ async function runSearch(query) {
   const results = [...lectures.slice(0, 8), ...mcqs.slice(0, 2)].sort((a, b) => b.score - a.score);
   SEARCH.results = results;
   SEARCH.active = -1;
-  renderSearch();
-  if (run !== SEARCH.run) return;
-  await applyPassages(results);
-  if (run !== SEARCH.run) return;
-  // Every result has to land on a passage: a lecture whose text could not be
-  // read is dropped rather than opening at the top of the page.
-  SEARCH.results = results.filter((result) => result.kind === "mcq" || result.block);
-  renderSearch();
+  renderSearch(failed, indexes.length);
+  await applyPassages(results, words, SEARCH.controller.signal);
 }
 
 function openActiveResult() {
@@ -473,17 +403,18 @@ function openActiveResult() {
 function moveActive(step) {
   const links = [...document.querySelectorAll(".search-result")];
   if (!links.length) return;
-  SEARCH.active = (SEARCH.active + step + links.length) % links.length;
+  SEARCH.active = SEARCH.active < 0 && step < 0 ? links.length - 1 :
+    (SEARCH.active + step + links.length) % links.length;
+  document.getElementById("search-status").textContent =
+    "Result " + (SEARCH.active + 1) + " of " + links.length + ". " + links[SEARCH.active].textContent;
   links.forEach((link, index) => link.classList.toggle("is-active", index === SEARCH.active));
   links[SEARCH.active].scrollIntoView({ block: "nearest" });
 }
 
 function initializeSearch() {
-  const parts = buildPanel();
-  if (!parts) return;
-  const { input, panel } = parts;
-  let timer = 0;
-
+  const input = document.getElementById("header-search-input");
+  const panel = document.getElementById("search-results");
+  input.disabled = false;
   input.addEventListener("focus", () => {
     // Warm the index on focus, not on page load: the library page stays as
     // fast as it was for anyone who never searches.
@@ -491,13 +422,14 @@ function initializeSearch() {
   });
 
   input.addEventListener("input", () => {
-    clearTimeout(timer);
+    cancelSearch();
+    panel.replaceChildren();
     const value = input.value.trim();
-    if (value.length < 2) {
+    if (!searchWords(value).length) {
       closeSearch();
       return;
     }
-    timer = setTimeout(() => void runSearch(value), 180);
+    SEARCH.timer = setTimeout(() => void runSearch(value), 180);
   });
 
   input.addEventListener("keydown", (event) => {
@@ -512,19 +444,18 @@ function initializeSearch() {
         event.preventDefault();
         openActiveResult();
       }
-    } else if (event.key === "Escape") {
-      closeSearch();
-      input.blur();
     }
   });
 
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && (!panel.hidden || event.target === input)) {
+      closeSearch();
+      input.focus();
+    }
+  });
   document.addEventListener("click", (event) => {
-    if (!panel.hidden && !panel.contains(event.target) && event.target !== input) closeSearch();
+    if (!event.composedPath().includes(panel) && event.target !== input) closeSearch();
   });
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initializeSearch);
-} else {
-  initializeSearch();
-}
+whenSignedIn(initializeSearch);

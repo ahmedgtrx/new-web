@@ -1,10 +1,4 @@
-// First login: choose the semester, save it to the account, go there.
-
-rxAuthReady.then(() => {
-  if (!rxSession) {
-    location.replace("index.html");
-    return;
-  }
+whenSignedIn(() => {
   if (rxProfile?.semester) {
     location.replace(`home.html?semester=${rxProfile.semester}`);
     return;
@@ -28,8 +22,11 @@ function renderChoices() {
 async function chooseSemester(value) {
   const status = document.getElementById("onboarding-status");
   status.textContent = `Saving Semester ${value}\u2026`;
+  const buttons = document.querySelectorAll(".semester-choice");
+  for (const button of buttons) button.disabled = true;
   const saved = await setSemester(value);
   if (!saved) {
+    for (const button of buttons) button.disabled = false;
     status.textContent = "Could not save that. Try again.";
     return;
   }

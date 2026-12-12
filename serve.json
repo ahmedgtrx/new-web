@@ -13,13 +13,7 @@
   "headers": [
     {
       "source": "**/*.{html,js,css,json}",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
-    },
-    {
-      "source": "content/*/search-index.js",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, no-cache" }]
     }
   ]
 }

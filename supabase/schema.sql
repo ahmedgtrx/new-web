@@ -58,7 +58,7 @@ create policy "read own profile" on public.profiles
   for select using (auth.uid() = id);
 drop policy if exists "insert own profile" on public.profiles;
 create policy "insert own profile" on public.profiles
-  for insert with check (auth.uid() = id);
+  for insert with check (auth.uid() = id and semester is null);
 drop policy if exists "update own profile" on public.profiles;
 create policy "update own profile" on public.profiles
   for update using (auth.uid() = id) with check (auth.uid() = id);
@@ -88,3 +88,6 @@ create policy "update own assignments" on public.assignment_progress
 drop policy if exists "delete own assignments" on public.assignment_progress;
 create policy "delete own assignments" on public.assignment_progress
   for delete using (auth.uid() = user_id);
+
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.lecture_progress, public.assignment_progress to authenticated;

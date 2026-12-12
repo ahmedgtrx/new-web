@@ -285,10 +285,6 @@ a.segment-button {
     margin-bottom: 16px;
 }
 
-#library-semester {
-    margin: 0;
-}
-
 .news-toolbar {
     display: flex;
     align-items: center;
@@ -300,25 +296,8 @@ a.segment-button {
     margin-right: auto;
 }
 
-.news-item {
-    margin: 16px 0;
-    padding: 16px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background-color: var(--surface);
-}
-
-.news-item h2 {
-    margin-top: 0;
-}
-
-.news-item time,
 .empty-message {
     color: var(--muted);
-}
-
-.library-toolbar h2 {
-    margin: 0;
 }
 
 .library-back,
@@ -383,18 +362,6 @@ a.segment-button {
     outline-offset: 2px;
 }
 
-.library-lectures {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.library-lecture {
-    padding: 12px 0;
-    border-bottom: 1px solid var(--line);
-}
-
-.library-lecture a,
 .lecture-back {
     color: var(--accent);
     overflow-wrap: anywhere;

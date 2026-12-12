@@ -28,11 +28,11 @@ begin
      set semester = p_semester,
          updated_at = now()
    where id = auth.uid();
-  -- Clear the flag straight away: it must never leak past this statement.
-  perform set_config('rxflow.semester_write', '', true);
+  -- Check the UPDATE before PERFORM changes FOUND.
   if not found then
     raise exception 'No profile row for this account.' using errcode = 'P0002';
   end if;
+  perform set_config('rxflow.semester_write', '', true);
   return p_semester;
 end;
 $$;
