@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Library | RxFlow</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <script src="js/theme-init.js"></script>
+    <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/rxflow.css">
     <script>
@@ -32,21 +35,44 @@
       })();
     </script>
   </head>
-  <body class="rx-app">
+  <body class="rx-app library-app">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="app-header">
       <div class="header-inner">
         <a class="app-brand" href="index.html" aria-label="RxFlow landing page">
-          <span aria-hidden="true">Rx</span> RxFlow
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 30 20" fill="none"><path d="M15 10C11 3 3 3 3 10s8 7 12 0 12-7 12 0-8 7-12 0Z" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"/></svg>
+          </span> RxFlow
         </a>
+        <nav class="page-navigation" aria-label="Main navigation">
+          <a class="navigation-link" href="home.html" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M9.5 20v-5.5h5V20"/></svg></a>
+          <a class="navigation-link active" href="library.html" aria-label="Library" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4v16H4z"/><path d="M10 4h4v16h-4z"/><path d="M15.4 5.2 19 4.1l2.6 15.7-3.6 1.1z"/></svg></a>
+          <a class="navigation-link" href="news.html" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h12v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5z"/><path d="M16 8h3a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2"/><path d="M7 9h6M7 13h6M7 17h4"/></svg></a>
+          <a class="navigation-link" href="profile.html" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></a>
+        </nav>
+        <script>
+          // The dock's photo comes from the last known URL, so the item paints as the
+          // photo instead of swapping from the icon once the image decodes.
+          (function () {
+            var url = document.documentElement.dataset.navAvatar;
+            var link = document.querySelector('.page-navigation a[href^="profile.html"]');
+            if (!url || !link) return;
+            var img = document.createElement("img");
+            img.className = "nav-avatar";
+            img.alt = "";
+            img.referrerPolicy = "no-referrer";
+            img.src = url;
+            link.replaceChildren(img);
+          })();
+        </script>
         <div class="header-actions">
-        <div class="header-search" role="search">
-          <label class="sr-only" for="header-search-input">Search lectures, topics and MCQs</label>
-          <input id="header-search-input" type="search" name="q" autocomplete="off" spellcheck="false"
-                 placeholder="Search lectures, topics, MCQs" aria-controls="search-results" aria-expanded="false">
-          <div id="search-results" class="search-results" role="region" aria-label="Search results" hidden></div>
-        </div>
-                    <div class="header-semester">
+          <div class="header-search" role="search">
+            <label class="sr-only" for="header-search-input">Search lectures, topics and MCQs</label>
+            <input id="header-search-input" type="search" name="q" autocomplete="off" spellcheck="false"
+                   placeholder="Search lectures, topics, MCQs" aria-controls="search-results" aria-expanded="false">
+            <div id="search-results" class="search-results" role="region" aria-label="Search results" hidden></div>
+          </div>
+          <div class="header-semester">
             <label for="header-semester">Semester</label>
             <select id="header-semester" class="semester-select" aria-label="Semester">
               <option value="101">101</option>
@@ -70,30 +96,10 @@
       </div>
     </header>
     <main id="main" class="library-page">
-      <nav class="page-navigation" aria-label="Main navigation">
-        <a class="navigation-link" href="home.html" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M9.5 20v-5.5h5V20"/></svg></a>
-        <a class="navigation-link active" href="library.html" aria-label="Library" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4v16H4z"/><path d="M10 4h4v16h-4z"/><path d="M15.4 5.2 19 4.1l2.6 15.7-3.6 1.1z"/></svg></a>
-        <a class="navigation-link" href="news.html" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h12v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5z"/><path d="M16 8h3a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2"/><path d="M7 9h6M7 13h6M7 17h4"/></svg></a>
-        <a class="navigation-link" href="profile.html" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></a>
-      </nav>
-      <script>
-        // The dock's photo comes from the last known URL, so the item paints as the
-        // photo instead of swapping from the icon once the image decodes.
-        (function () {
-          var url = document.documentElement.dataset.navAvatar;
-          var link = document.querySelector('.page-navigation a[href^="profile.html"]');
-          if (!url || !link) return;
-          var img = document.createElement("img");
-          img.className = "nav-avatar";
-          img.alt = "";
-          img.referrerPolicy = "no-referrer";
-          img.src = url;
-          link.replaceChildren(img);
-        })();
-      </script>
       <label for="library-semester" hidden>Semester</label>
       <select id="library-semester" class="semester-select" hidden></select>
-      <section id="library-progress" class="rx-panel progress-panel" aria-label="Study progress" hidden>
+      <section id="library-progress" class="rx-panel progress-panel panorama" aria-label="Study progress" hidden>
+        <svg class="campus" aria-hidden="true" viewBox="0 0 720 144"><use href="assets/campus.svg#scene"/></svg>
         <div>
           <p class="eyebrow">Study progress</p>
           <h1 id="library-progress-text">Library</h1>
